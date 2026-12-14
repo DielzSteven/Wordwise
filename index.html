@@ -54,7 +54,7 @@ nav .btn{min-height:40px;padding:0 18px;font-size:15px}
 <h1 style="margin-top:16px">Stuck on a word puzzle? <em>Snap it, solve it.</em></h1>
 <p>Upload a screenshot of your word search and every hidden word lights up in seconds. Crack sliding-letter rounds, fill in that last crossword gap, or find your highest-scoring dice word.</p>
 <div class="cta"><a class="btn" href="#solve">Solve a puzzle now</a><a class="btn o" href="#how">See how it works</a></div>
-<div class="stats"><div><b>8</b><span>directions searched</span></div><div><b>100k+</b><span>words in the dictionary</span></div><div><b>0</b><span>sign-ups needed</span></div></div>
+<div class="stats"><div><b>8</b><span>directions searched</span></div><div><b>168k</b><span>words in the dictionary</span></div><div><b>0</b><span>sign-ups needed</span></div></div>
 </div>
 <div class="art"><div class="bar"><i></i><i></i><i></i></div><svg id="heroart" viewBox="0 0 360 360" role="img" aria-label="A word search grid with four found words highlighted"></svg><p>Found: WORD · DICE · SEARCH · TILE</p></div>
 </div></header>
@@ -141,7 +141,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .tile{position:relative;width:46px;height:46px;border-radius:9px;background:linear-gradient(#ffe39a,#f7c55e);color:#5a2a0c;display:grid;place-items:center;font-weight:800;font-size:24px;box-shadow:0 3px 0 #d79a3a}
 .tile sup{position:absolute;top:3px;right:5px;font-size:11px}
 .brd{display:grid;gap:8px;margin-top:10px}
-.brow{display:grid;grid-template-columns:repeat(7,minmax(0,40px)) minmax(62px,1fr);align-items:center;gap:5px}
+.brow{display:grid;grid-template-columns:repeat(7,minmax(0,40px)) minmax(58px,1fr);align-items:center;gap:4px}
 .cell{width:100%;aspect-ratio:1;padding:0;border:0;border-radius:8px;background:light-dark(#dfe7f1,#2c3350);font-weight:800;font-size:13px;color:#fff;cursor:pointer}
 .cell:focus-visible{outline:3px solid var(--acc2)}
 .cell.DL{background:#3b82c4}.cell.TL{background:#86ab36}.cell.QL{background:#45a885}.cell.DW{background:#dd5a46}.cell.TW{background:#ec8a4a}.cell.QW{background:#cf6bbf}
@@ -174,6 +174,31 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .rctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px;font-weight:700;font-size:14px}.rctl .chip{min-height:38px}.hs{border:0;background:none;font:inherit;color:inherit;font-weight:800;cursor:pointer;padding:0}.hs[aria-pressed=true]{color:var(--acc)}.rctl label{display:flex;gap:6px;align-items:center}.rctl input{width:20px;height:20px;accent-color:var(--acc)}
 .status.warn{background:#fff1cc;color:#6b4500;border-radius:14px;padding:12px 14px;font-weight:600}.status.warn b{font-weight:800}
 .sizes{margin-top:12px}.sizes summary{cursor:pointer;font-weight:800;color:var(--acc);min-height:44px;display:flex;align-items:center}.szr{display:flex;align-items:center;gap:10px;padding:4px 0}.szr span{width:56px;font-weight:700}.szr b{min-width:20px;text-align:center;font-size:18px}.szr .chip{min-height:40px;min-width:44px;justify-content:center;font-size:20px}
+.dropx{flex-direction:row;justify-content:flex-start;gap:16px;text-align:left;padding:14px 16px}
+.dropx .shot{width:64px;height:auto;flex:none}
+.dtext{display:flex;flex-direction:column;gap:2px;color:var(--ink)}.dtext b{font-size:17px;margin-bottom:2px;color:var(--acc)}.dtext .ok{color:var(--mute);font-size:13px;line-height:1.35}
+.played{background:#d9f5e5;color:#13512f;border-radius:14px;padding:12px 14px;font-weight:600}.played .chip{min-height:36px;margin-left:6px;vertical-align:middle}
+.bcard{position:relative;margin-top:16px;border:1.5px solid var(--line);border-radius:18px;padding:12px 10px}
+.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:10px}.bline{color:var(--mute);font-size:14px;font-weight:700}.bbtns{margin-left:auto;display:flex;gap:6px}.bcard .used{min-height:34px;font-size:13px;padding:0 8px}.bcard .cell{font-size:12px;border-radius:7px}.bbtns .chip{min-height:38px;font-size:14px}
+.brd:not(.editing) .cell{cursor:default}
+.cell{display:grid;place-items:center;user-select:none}
+.cell.tilef{background:linear-gradient(#ffe39a,#f7c55e);color:#5a2a0c;font-size:16px;box-shadow:0 2px 0 #d79a3a}
+.cell.done{background:linear-gradient(#ffe9b0,#f3d27f);opacity:.8}
+.brd.editing .cell:not(.tilef):not(.done){outline:2px dashed color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:-3px}
+.used.u1{background:#d9f5e5;color:#1d7a4a;border-color:#a9e2c2}.used.u2{background:#fff1cc;color:#8a5a00;border-color:#f0d590}
+.pop{position:absolute;z-index:6;display:grid;grid-template-columns:repeat(4,52px);gap:6px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 30px -10px rgba(20,10,60,.35)}
+.pb{height:44px;border:0;border-radius:10px;font-weight:800;font-size:14px;color:#fff;cursor:pointer}.pb.none{background:light-dark(#dfe7f1,#2c3350);color:var(--ink)}
+.pb.DL{background:#3b82c4}.pb.TL{background:#86ab36}.pb.QL{background:#45a885}.pb.DW{background:#dd5a46}.pb.TW{background:#ec8a4a}.pb.QW{background:#cf6bbf}
+.pb[aria-checked=true]{outline:3px solid var(--ink);outline-offset:1px}.pb:focus-visible{outline:3px solid var(--acc2);outline-offset:1px}
+.preset{gap:10px}.pv{display:inline-flex;flex-direction:column;gap:2px}.pv i{display:block;height:3px;border-radius:2px;background:currentColor;opacity:.7}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"pt pp" "pw pp" "pr play" "py py";column-gap:12px;row-gap:1px;align-items:center;border-radius:16px;padding:12px 14px;background:var(--soft)}
+.pick.hi{background:color-mix(in srgb,#ffc21a 28%,var(--card))}.pick.fi{background:color-mix(in srgb,#3ccf7a 20%,var(--card))}.pick.sa{background:color-mix(in srgb,#2fb8ff 18%,var(--card))}
+.pt{grid-area:pt;font-size:13px;font-weight:800;color:var(--mute)}.pw{grid-area:pw;font-size:22px;letter-spacing:1px;line-height:1.15}.pr{grid-area:pr;font-size:13px;color:var(--mute);font-weight:700}.pp{grid-area:pp;font-size:24px;font-weight:800;text-align:right;line-height:1.1}.pp small{font-size:12px}.pp .incl{display:block;margin:0}.py{grid-area:py;font-size:13px;color:var(--mute);margin-top:4px}
+.pick .play{grid-area:play;justify-self:end}
+.play{min-height:38px;border:0;border-radius:19px;padding:0 14px;background:var(--acc);color:#fff;font-weight:800;cursor:pointer;white-space:nowrap}.pick .play{min-height:40px}.play:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.dt td.pc,.dt th.pc{text-align:right;width:1%}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.how{margin-top:20px;border-top:1px solid var(--line);padding-top:6px}.how summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--acc)}.how .i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;font-size:13px;font-style:italic;font-family:Georgia,serif}.how ul{margin:4px 0 0;padding-left:20px;color:var(--mute);font-size:15px}.how li{margin:6px 0}
 .th3{font-size:18px;font-weight:800;margin:22px 0 4px}
 .prog{display:flex;gap:6px;margin-top:12px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:700}
 .prog i{width:28px;height:10px;border-radius:5px;background:var(--line)}.prog i.on{background:#3ccf7a}
@@ -185,18 +210,34 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .sc{display:inline-grid;place-items:center;min-width:28px;height:24px;border-radius:12px;background:var(--acc);color:#fff;font-size:13px;padding:0 7px}
 </style>
 <div class="pane" id="dc" hidden>
-<label class="drop" id="ddrop" style="margin-top:0;min-height:110px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Scan a game screenshot</b><span>Roll your dice first so the letters show. It reads your dice, the bonus squares and the rows you've filled.</span><input type="file" id="dfile" accept="image/*"></label>
+<label class="drop dropx" id="ddrop" style="margin-top:0"><svg class="shot" viewBox="0 0 74 132" role="img" aria-label="Example: a full game screenshot with the board at the top and rolled dice showing letters at the bottom"><rect x="1" y="1" width="72" height="130" rx="10" fill="#fff" stroke="#c9c3ef" stroke-width="2"/><rect x="8" y="12" width="58" height="56" rx="6" fill="#eef3fb"/><g fill="#c9d6e4"><rect x="12" y="16" width="8" height="8" rx="1.5"/><rect x="21" y="16" width="8" height="8" rx="1.5"/><rect x="30" y="16" width="8" height="8" rx="1.5"/><rect x="12" y="26" width="8" height="8" rx="1.5"/><rect x="21" y="26" width="8" height="8" rx="1.5"/><rect x="30" y="26" width="8" height="8" rx="1.5"/><rect x="12" y="36" width="8" height="8" rx="1.5"/><rect x="21" y="36" width="8" height="8" rx="1.5"/><rect x="30" y="36" width="8" height="8" rx="1.5"/><rect x="39" y="36" width="8" height="8" rx="1.5"/><rect x="12" y="46" width="8" height="8" rx="1.5"/><rect x="21" y="46" width="8" height="8" rx="1.5"/><rect x="30" y="46" width="8" height="8" rx="1.5"/><rect x="48" y="46" width="8" height="8" rx="1.5"/><rect x="12" y="56" width="8" height="8" rx="1.5"/><rect x="21" y="56" width="8" height="8" rx="1.5"/><rect x="30" y="56" width="8" height="8" rx="1.5"/><rect x="39" y="56" width="8" height="8" rx="1.5"/></g><rect x="39" y="26" width="8" height="8" rx="1.5" fill="#cf6bbf"/><rect x="39" y="46" width="8" height="8" rx="1.5" fill="#86ab36"/><rect x="48" y="56" width="8" height="8" rx="1.5" fill="#dd5a46"/><rect x="1" y="84" width="72" height="47" fill="#3a63d6"/><g fill="#f7c55e"><rect x="9" y="89" width="12" height="12" rx="2"/><rect x="24" y="89" width="12" height="12" rx="2"/><rect x="39" y="89" width="12" height="12" rx="2"/><rect x="54" y="89" width="12" height="12" rx="2"/><rect x="16" y="105" width="12" height="12" rx="2"/><rect x="31" y="105" width="12" height="12" rx="2"/><rect x="46" y="105" width="12" height="12" rx="2"/></g><g font-family="sans-serif" font-weight="800" font-size="9" fill="#5a2a0c" text-anchor="middle"><text x="15" y="98.5">W</text><text x="30" y="98.5">O</text><text x="45" y="98.5">R</text><text x="60" y="98.5">D</text><text x="22" y="114.5">S</text><text x="37" y="114.5">E</text><text x="52" y="114.5">A</text></g></svg><span class="dtext"><b>Scan a game screenshot</b><span class="ok">✓ Dice rolled, letters showing</span><span class="ok">✓ Whole screen, not cropped</span><span class="ok">✓ Before you place any letters</span></span><input type="file" id="dfile" accept="image/*"></label>
 <p class="status" id="dscan" style="margin-bottom:12px"></p>
+<p class="status played" id="dplay" hidden></p>
 <div class="rackbar" id="rackbar"><label class="fl" for="rack">Your letters</label>
 <input type="text" id="rack" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Roll, then type" style="font-weight:800;letter-spacing:6px;font-size:22px"></div>
 <div class="rack" id="tiles"></div>
-<p class="fl" style="margin-top:18px">Board</p>
-<p class="note" style="margin-top:0">Tap a square to set its bonus (DL, TL, QL, DW, TW, QW). Bonus squares under tiles you've already played don't matter. After you play a row, tap its button: <b>Full</b> if your word filled every square, <b>Partly</b> if it didn't.</p>
+<div class="bcard">
+<div class="bhead"><p class="fl" style="margin:0">Board</p><span id="bline" class="bline"></span><span class="bbtns"><button class="chip" id="undo" hidden>Undo last move</button><button class="chip" id="bedit" aria-expanded="false">Edit board</button></span></div>
 <div class="brd" id="brd"></div>
-<details class="sizes" id="sizes"><summary>Change row sizes</summary><p class="note" style="margin:4px 0 8px">Some boards have rows of different lengths, like 3-3-4-5-5. A scan sets this for you, or change it here.</p><div id="sz"></div><button class="chip" id="std" style="margin-top:8px">Reset to 3-4-5-6-7</button></details>
+<div id="bpanel" hidden>
+<p class="note" style="margin:10px 0 6px">Tap a square to pick its bonus. Tap a row's status to change it.</p>
+<p class="fl" style="margin:12px 0 6px">Layout</p>
+<div class="chips" id="presets"></div>
+<details class="sizes"><summary>Custom row sizes</summary><div id="sz"></div></details>
+<button class="chip" id="newgame" style="margin-top:10px">Start a new game</button>
+</div>
+<div class="pop" id="pop" hidden role="menu" aria-label="Choose a bonus"></div>
+</div>
 <p class="status" id="dst">Loading the dictionary…</p>
 <div id="dout"></div>
-<p class="note">Letter values follow standard tile points, multiplied by the move number (×1 on move 1, up to ×5 on move 5). The move number goes up each time you mark a row Full or Partly. A word can be shorter than its row, but only a word that fills every square counts toward the +25 / +50 / +100 bar (taken here as 2, 4 and 5 full rows). Words come from ENABLE, the public word list most letter-tile games are built on. Words marked "rare" are valid but less common.</p>
+<details class="how"><summary><span class="i">i</span> How scoring works</summary>
+<ul>
+<li><b>Tile values</b> are standard tile points multiplied by the move number: ×1 on move 1, up to ×5 on move 5.</li>
+<li><b>Bonus squares:</b> DL, TL and QL multiply one letter by 2, 3 or 4. DW, TW and QW multiply the whole word.</li>
+<li><b>Filling a row:</b> a word can be shorter than its row, but only a word that fills every square counts toward the bonus bar: +25 at 2 full rows, +50 at 4, +100 at 5. Points shown as "incl. +50" already include it.</li>
+<li><b>Re-roll chances</b> are estimates. Each die in the game has its own letters, so common letters like E, A, R and S are treated as more likely than Z, J or Q.</li>
+<li><b>Words</b> come from ENABLE, the public word list most letter-tile games are built on. "Rare" words are valid but less common.</li>
+</ul></details>
 </div>
 
 </div>
@@ -396,16 +437,28 @@ $('pat').oninput=$('exc').oninput=$('inc').oninput=csolve;
 // ---- letter dice ----
 const VAL={A:1,B:4,C:4,D:2,E:1,F:4,G:3,H:3,I:1,J:10,K:5,L:2,M:4,N:2,O:1,P:4,Q:10,R:1,S:1,T:1,U:2,V:5,W:4,X:8,Y:3,Z:10};
 const BON=['','DL','TL','QL','DW','TW','QW'],LM={DL:2,TL:3,QL:4},WM={DW:2,TW:3,QW:4};
+const BNAME={'':'No bonus',DL:'Double letter',TL:'Triple letter',QL:'Quad letter',DW:'Double word',TW:'Triple word',QW:'Quad word'};
+const PRESETS=[[3,4,5,6,7],[3,3,4,5,5]];
 const DS=store('dice-solver')||{rack:'BVESLIP',rows:[['','',''],['','','','QW'],['TL','','','',''],['','','','','DL',''],['QL','','','','','','']],used:[0,0,0,0,0]};
+const fixDS=()=>{DS.used=DS.rows.map((r,i)=>DS.used[i]||0);DS.played=DS.rows.map((r,i)=>(DS.played||[])[i]||'');DS.hist=DS.hist||[]};fixDS();
+let EDIT=false;
 const dsave=()=>store('dice-solver',DS);
 const mult=()=>Math.min(DS.used.filter(Boolean).length+1,DS.rows.length);
 $('rack').value=DS.rack;
+const reset=()=>{for(const k in SHOW)delete SHOW[k]};
 function drawDice(){
+ fixDS();
  $('tiles').innerHTML=[...DS.rack].map(ch=>`<span class="tile">${esc(ch)}<sup>${VAL[ch]?VAL[ch]*mult():''}</sup></span>`).join('');
+ const F=DS.used.filter(u=>u===1).length,P=DS.used.filter(u=>u===2).length,bon=DS.rows.flat().filter(Boolean).length;
+ $('bline').textContent=`${DS.rows.map(r=>r.length).join('-')} · ${bon} bonus square${bon===1?'':'s'} · move ${mult()} of ${DS.rows.length}${F?` · ${F} full`:''}${P?` · ${P} partly`:''}`;
+ $('brd').classList.toggle('editing',EDIT);$('bpanel').hidden=!EDIT;$('bedit').textContent=EDIT?'Done':'Edit board';$('bedit').setAttribute('aria-expanded',EDIT);
+ $('undo').hidden=!DS.hist.length;
+ $('brd').innerHTML=DS.rows.map((r,i)=>{const pw=DS.played[i]||'';
+  return`<div class="brow${DS.used[i]?' off':''}">${r.map((b,j)=>{const ch=pw[j]||'',cls=ch?'cell tilef':DS.used[i]&&!pw?'cell done':'cell '+b,txt=ch?esc(ch):(DS.used[i]&&!pw?'':b),lab=`Row ${i+1} square ${j+1}${b?', '+BNAME[b]:''}`;
+   return EDIT?`<button class="${cls}" data-r="${i}" data-c="${j}" aria-label="${lab}. Change bonus" aria-haspopup="menu">${txt}</button>`:`<span class="${cls}" aria-label="${lab}">${txt}</span>`}).join('')}<button class="used u${DS.used[i]||0}" data-u="${i}" aria-label="Row ${i+1}: ${['open','full','partly filled'][DS.used[i]||0]}. Tap to change">${['Open','Full','Partly'][DS.used[i]||0]}</button></div>`}).join('');
+ $('presets').innerHTML=PRESETS.map(p=>{const on=p.join()===DS.rows.map(r=>r.length).join();return`<button class="chip preset" data-p="${p.join('-')}" aria-pressed="${on}"><span class="pv">${p.map(n=>`<i style="width:${n*5}px"></i>`).join('')}</span>${p.join('-')}</button>`}).join('');
  $('sz').innerHTML=DS.rows.map((r,i)=>`<div class="szr"><span>Row ${i+1}</span><button class="chip" data-sz="${i}" data-d="-1" aria-label="Remove a square from row ${i+1}">−</button><b>${r.length}</b><button class="chip" data-sz="${i}" data-d="1" aria-label="Add a square to row ${i+1}">+</button></div>`).join('');
- $('brd').innerHTML=DS.rows.map((r,i)=>`<div class="brow${DS.used[i]?' off':''}">${r.map((b,j)=>`<button class="cell ${b}" data-r="${i}" data-c="${j}" aria-label="Row ${i+1} square ${j+1}${b?', '+b:''}">${b}</button>`).join('')}<button class="used" data-u="${i}" aria-pressed="${!!DS.used[i]}">${['Open','Full','Partly'][DS.used[i]||0]}</button></div>`).join('');
 }
-const real=w=>true; // the ENABLE list has no abbreviations, so every word is playable
 function score(w,row){let s=0,m=1;const k=mult();[...w].forEach((ch,i)=>{const b=row[i]||'';s+=(VAL[ch]||0)*k*(LM[b]||1);m*=WM[b]||1});return s*m}
 const MS={2:25,4:50,5:100};
 const SHOW={},DEF={w:8,r:10};let DN=0,BEAT=true,SORT='best';
@@ -415,23 +468,29 @@ const chance=x=>{const q=Math.pow(x.p,1/x.n)*104;return x.n===1&&q>=6?['good cha
 const rr=x=>{const o=[...new Set(x.outs)];return x.n===1?o.join(' or '):x.outs.length===x.n?x.outs.join(' + '):x.n+' of '+x.outs.join(', ')};
 const shown=k=>SHOW[k]||DEF[k[0]];
 const more=(k,total,cs)=>{const n=shown(k);return total>n?`<tr><td colspan="${cs}" class="moretd"><button class="more" data-k="${k}">Show ${Math.min(25,total-n)} more</button><button class="more" data-k="${k}" data-all="1">Show all ${total}</button></td></tr>`:''};
+const playBtn=(x,i,lab)=>`<button class="play" data-pi="${i}" data-pw="${esc(x.w)}" aria-label="Play ${esc(x.w)} in row ${i+1}">${lab||'Play'}</button>`;
 function dsolve(){
  if(!CW)return;
  const cnt={};for(const ch of DS.rack)cnt[ch]=(cnt[ch]||0)+1;
  const fits=w=>{const c={...cnt};for(const ch of w){if(!c[ch])return false;c[ch]--}return true};
- const allW=[...CL,...RL].filter(w=>w.length>=3&&w.length<=DS.rack.length&&real(w));
+ const allW=[...CL,...RL].filter(w=>w.length>=3&&w.length<=DS.rack.length);
  const pool=allW.filter(fits);
  const F=DS.used.filter(u=>u===1).length,nb=Object.keys(MS).map(Number).find(k=>k>F);
- const prog=`<div class="prog" style="margin-bottom:4px">Move ${mult()} of ${DS.rows.length} · tile values ×${mult()}</div><div class="prog">Full rows: ${DS.rows.map((r,i)=>`<i class="${i<F?'on':''}"></i>`).join('')} ${F} of ${DS.rows.length}${nb?` · next bonus +${MS[nb]} at ${nb} full rows`:' · all bonuses earned'}</div>`;
+ const open=DS.used.filter(u=>!u).length;
+ const prog=`<div class="prog">Full rows: ${DS.rows.map((r,i)=>`<i class="${i<F?'on':''}"></i>`).join('')} ${F} of ${DS.rows.length}${nb?` · next bonus +${MS[nb]} at ${nb} full rows`:' · all bonuses earned'}</div>`;
  const tag=x=>`<b>${esc(x.w)}</b>${x.rare?' <small class="rare">rare</small>':''}`;
- let best=null,totalW=0;const bestFull=[];
+ let totalW=0;const bestFull=[],ALL=[];
  const out=DS.rows.map((row,i)=>{if(DS.used[i])return'';const L=row.length;
   const all=pool.filter(w=>w.length<=L).map(w=>{const full=w.length===L,s=score(w,row),bonus=full?(MS[F+1]||0):0;return{w,s,full,bonus,t:s+bonus,rare:!CW.has(w)}}).sort((a,b)=>b.t-a.t||b.full-a.full||a.rare-b.rare);
   totalW+=all.length;
   const bf=all.find(x=>x.full),nf=all.filter(x=>x.full).length;bestFull[i]=bf?bf.t:-1;
-  if(all[0]&&(!best||all[0].t>best.t))best={...all[0],L,i};
+  for(const x of all)ALL.push({...x,L,i});
   const list=all.slice(0,shown('w'+i));if(bf&&!list.includes(bf))list.push(bf);
-  return`<tr class="grp"><th colspan="3">Row ${i+1} · ${L} squares${row.some(Boolean)?' · '+row.map((b,j)=>b?b+' on '+(j+1):'').filter(Boolean).join(', '):''}<span class="cnt">${all.length} words · ${nf} fill the row</span></th></tr>${list.length?list.map((x,n)=>`<tr${n===0?' class="top"':''}><td>${tag(x)}</td><td class="num">${x.t}${x.bonus?`<small class="incl">incl. +${x.bonus}</small>`:''}</td><td>${x.full?'<span class="yes">Yes</span>':'<span class="no2">No</span>'}</td></tr>`).join('')+more('w'+i,all.length,3)+(bf?'':'<tr><td colspan="3" class="nt">No word fills this whole row with these letters.</td></tr>'):'<tr><td colspan="3" class="nt">No word fits this row with these letters.</td></tr>'}`}).join('');
+  return`<tr class="grp"><th colspan="4">Row ${i+1} · ${L} squares${row.some(Boolean)?' · '+row.map((b,j)=>b?b+' on '+(j+1):'').filter(Boolean).join(', '):''}<span class="cnt">${all.length} words · ${nf} fill the row</span></th></tr>${list.length?list.map((x,n)=>`<tr${n===0?' class="top"':''}><td>${tag(x)}</td><td class="num">${x.t}${x.bonus?`<small class="incl">incl. +${x.bonus}</small>`:''}</td><td>${x.full?'<span class="yes">Yes</span>':'<span class="no2">No</span>'}</td><td class="pc">${playBtn(x,i)}</td></tr>`).join('')+more('w'+i,all.length,4)+(bf?'':'<tr><td colspan="4" class="nt">No word fills this whole row with these letters.</td></tr>'):'<tr><td colspan="4" class="nt">No word fits this row with these letters.</td></tr>'}`}).join('');
+ ALL.sort((a,b)=>b.t-a.t||b.full-a.full||a.rare-b.rare);
+ const best=ALL[0]||null,usedW=new Set(best?[best.w]:[]);
+ const fill=ALL.find(x=>x.full&&!usedW.has(x.w))||null;if(fill)usedW.add(fill.w);
+ const safe=ALL.find(x=>!x.rare&&x.full&&!usedW.has(x.w))||ALL.find(x=>!x.rare&&!usedW.has(x.w))||null;
  // re-roll ideas: every way to change 1, 2 or 3 dice to fill a row
  let rhtml='',totalR=0;
  DS.rows.forEach((row,i)=>{if(DS.used[i]||DS.rack.length<3)return;const L=row.length,g={};
@@ -446,35 +505,66 @@ function dsolve(){
   rhtml+=`<tr class="grp"><th colspan="6">Row ${i+1} · ${L} squares<span class="cnt">${arr.length} ideas</span></th></tr>`+arr.slice(0,shown('r'+i)).map(x=>{x.ws.sort((a,b)=>a.rare-b.rare||b.t-a.t);const c=chance(x),ws=x.ws.slice(0,12).map(y=>`<b>${esc(y.w)}</b>${y.rare?' <small class="rare">rare</small>':''}`).join(', ')+(x.ws.length>12?` <small class="rare">+${x.ws.length-12} more</small>`:'');
    return`<tr><td class="m"><span class="swp">${esc(rr(x))} → ${x.miss.map(esc).join(' + ')}</span><small class="ch ${c[1]}">${c[0]}</small></td><td class="d">${esc(rr(x))}</td><td class="d"><b>${x.miss.map(esc).join(' + ')}</b></td><td>${ws}</td><td class="num">${x.t}</td><td class="d"><small class="ch ${c[1]}">${c[0]}</small></td></tr>`}).join('')+more('r'+i,arr.length,6)});
  const ctl=`<div class="rbar"><div class="rctl"><span>Sort:</span>${[['best','Best bet'],['chance','Chance'],['points','Points']].map(([k,v])=>`<button class="chip" data-sort="${k}" aria-pressed="${SORT===k}">${v}</button>`).join('')}</div><div class="rctl"><span>Dice:</span>${['All',1,2,3].map((v,j)=>`<button class="chip" data-dn="${j}" aria-pressed="${DN===j}">${v}</button>`).join('')}<label><input type="checkbox" id="beat" ${BEAT?'checked':''}> Beats my best now</label></div></div>`;
- const swHtml=`<h3 class="th3">Re-roll ideas <span class="cnt">${totalR} in total</span></h3><p class="note" style="margin:0 0 8px">Re-roll the dice on the left of the arrow, hoping for the letters on the right. Every idea fills a row. Use the bar that stays at the top as you scroll. <b>Best bet</b> weighs points against how likely the letters are. <b>Chance</b> puts good chances first, then fair, then long shots. <b>Points</b> puts the highest scores first. Common letters like E, A, R and S come up more than Z, J or Q.</p>${ctl}`+(rhtml?`<table class="dt"><thead><tr><th class="m">Swap dice</th><th class="d">Re-roll</th><th class="d">You need</th><th>Words you could make</th><th class="num"><button class="hs" data-sort="points" aria-pressed="${SORT==='points'}">Points${SORT==='points'?' ↓':''}</button></th><th class="d"><button class="hs" data-sort="chance" aria-pressed="${SORT==='chance'}">Chance${SORT==='chance'?' ↓':''}</button></th></tr></thead><tbody>${rhtml}</tbody></table>`:'<p class="note">No re-roll ideas match these settings.</p>');
- $('dst').textContent=DS.rack.length<3?'Type at least 3 letters.':'';
- $('dout').innerHTML=prog+(best?`<div class="best">Best move: <b>${esc(best.w)}</b> in row ${best.i+1} (${best.L} squares) for <b>${best.t}</b> points${best.bonus?` (including the +${best.bonus} bonus)`:''}${best.full?'. It fills the row.':`. It doesn't fill the row, so it won't count toward the bonus bar.`}</div>`:'')+`<h3 class="th3">Best words for each row <span class="cnt">${totalW} in total</span></h3><table class="dt"><thead><tr><th>Word</th><th class="num">Points</th><th>Fills row</th></tr></thead><tbody>${out}</tbody></table>`+swHtml;
+ const swHtml=`<h3 class="th3">Re-roll ideas <span class="cnt">${totalR} in total</span></h3><p class="note" style="margin:0 0 8px">Re-roll the dice on the left of the arrow, hoping for the letters on the right. Every idea fills a row.</p>${ctl}`+(rhtml?`<table class="dt"><thead><tr><th class="m">Swap dice</th><th class="d">Re-roll</th><th class="d">You need</th><th>Words you could make</th><th class="num"><button class="hs" data-sort="points" aria-pressed="${SORT==='points'}">Points${SORT==='points'?' ↓':''}</button></th><th class="d"><button class="hs" data-sort="chance" aria-pressed="${SORT==='chance'}">Chance${SORT==='chance'?' ↓':''}</button></th></tr></thead><tbody>${rhtml}</tbody></table>`:'<p class="note">No re-roll ideas match these settings.</p>');
+ if(!open){$('dst').textContent='';$('dout').innerHTML=prog+'<div class="best">Every row is played. Tap <b>Edit board</b> and <b>Start a new game</b> for the next one.</div>';return}
+ $('dst').textContent=DS.rack.length<3?'Roll your dice, then scan a screenshot or type at least 3 letters.':'';
+ if(DS.rack.length<3){$('dout').innerHTML=prog;return}
+ const card=(cls,title,x,why)=>x?`<div class="pick ${cls}"><span class="pt">${title}</span><b class="pw">${esc(x.w)}</b><span class="pr">Row ${x.i+1} · ${x.L} squares${x.rare?' · rare':''}</span><span class="pp">${x.t} <small>pts</small>${x.bonus?`<small class="incl">incl. +${x.bonus} bonus</small>`:''}</span><span class="py">${why}</span>${playBtn(x,x.i,'Play this')}</div>`:'';
+ const picks=[card('hi','Highest score',best,best&&best.full?'Fills the row too.':"Doesn't fill the row, so no bonus-bar progress."),
+  card('fi',best&&best.full?'Next best that fills a row':'Fills the row',fill,'Counts toward the +25 / +50 / +100 bar.'),
+  card('sa','Safest word',safe,safe&&safe.full?'A common word that fills its row.':'The best common word you can play.')].join('');
+ $('dout').innerHTML=prog+`<h3 class="th3">Top picks</h3><div class="picks">${picks}</div><h3 class="th3">Best words for each row <span class="cnt">${totalW} in total</span></h3><table class="dt"><thead><tr><th>Word</th><th class="num">Points</th><th>Fills row</th><th class="pc"><span class="sr">Play</span></th></tr></thead><tbody>${out}</tbody></table>`+swHtml;
 }
-$('dout').addEventListener('click',e=>{const m=e.target.closest('.more'),d=e.target.closest('[data-dn]'),so=e.target.closest('[data-sort]');
+function play(i,w){
+ DS.hist.push({i,used:DS.used[i],played:DS.played[i],rack:DS.rack});if(DS.hist.length>20)DS.hist.shift();
+ const full=w.length===DS.rows[i].length;DS.used[i]=full?1:2;DS.played[i]=w;DS.rack='';$('rack').value='';
+ reset();dsave();drawDice();dsolve();
+ const left=DS.used.filter(u=>!u).length;
+ $('dscan').textContent='';$('dscan').classList.remove('warn');
+ $('dplay').hidden=false;$('dplay').innerHTML=`Played <b>${esc(w)}</b> in row ${i+1} (${full?'filled the row':'partly filled'}). ${left?`Now tap <b>Roll</b> in the game for move ${mult()}, then scan your screenshot or type the new letters.`:'That was your last row.'} <button class="chip" data-undo="1">Undo</button>`;
+ $('dplay').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function undo(){const h=DS.hist.pop();if(!h)return;DS.used[h.i]=h.used;DS.played[h.i]=h.played;DS.rack=h.rack;$('rack').value=h.rack;$('dplay').hidden=true;reset();dsave();drawDice();dsolve()}
+$('dout').addEventListener('click',e=>{const pb=e.target.closest('.play');if(pb){play(+pb.dataset.pi,pb.dataset.pw);return}
+ const m=e.target.closest('.more'),d=e.target.closest('[data-dn]'),so=e.target.closest('[data-sort]');
  if(so){SORT=so.dataset.sort;for(const k in SHOW)if(k[0]==='r')delete SHOW[k];dsolve();return}
  if(m){const k=m.dataset.k;SHOW[k]=m.dataset.all?1e9:shown(k)+25;dsolve()}
  else if(d){DN=+d.dataset.dn;dsolve()}});
 $('dout').addEventListener('change',e=>{if(e.target.id==='beat'){BEAT=e.target.checked;dsolve()}});
-$('rack').oninput=()=>{for(const k in SHOW)delete SHOW[k];const v=$('rack').value.replace(/[^a-z]/gi,'').toUpperCase();$('rack').value=v;DS.rack=v;dsave();drawDice();dsolve()};
-$('brd').onclick=e=>{const c=e.target.closest('.cell'),u=e.target.closest('.used');
- if(c){const r=+c.dataset.r,k=+c.dataset.c;DS.rows[r][k]=BON[(BON.indexOf(DS.rows[r][k])+1)%BON.length]}
- else if(u){const r=+u.dataset.u;DS.used[r]=((DS.used[r]||0)+1)%3}else return;
- dsave();drawDice();dsolve()};
+$('dplay').addEventListener('click',e=>{if(e.target.closest('[data-undo]'))undo()});
+$('undo').onclick=undo;
+$('rack').oninput=()=>{reset();const v=$('rack').value.replace(/[^a-z]/gi,'').toUpperCase();$('rack').value=v;DS.rack=v;if(v)$('dplay').hidden=true;dsave();drawDice();dsolve()};
+$('bedit').onclick=()=>{EDIT=!EDIT;closePop();drawDice()};
+// bonus menu: pick one bonus in a single tap
+let POP=null;
+function closePop(){$('pop').hidden=true;if(POP){const c=document.querySelector(`.cell[data-r="${POP[0]}"][data-c="${POP[1]}"]`);POP=null;c&&c.focus()}}
+function openPop(cell){const r=+cell.dataset.r,c=+cell.dataset.c,cur=DS.rows[r][c];POP=[r,c];
+ const p=$('pop');p.innerHTML=BON.map(b=>`<button role="menuitemradio" aria-checked="${b===cur}" class="pb ${b||'none'}" data-b="${b}" title="${BNAME[b]}">${b||'None'}</button>`).join('');
+ p.hidden=false;const box=p.parentElement.getBoundingClientRect(),cb=cell.getBoundingClientRect();
+ let x=cb.left-box.left+cb.width/2-p.offsetWidth/2;x=Math.max(4,Math.min(x,box.width-p.offsetWidth-4));
+ p.style.left=x+'px';p.style.top=(cb.bottom-box.top+6)+'px';(p.querySelector('[aria-checked="true"]')||p.firstChild).focus()}
+$('pop').onclick=e=>{const b=e.target.closest('.pb');if(!b||!POP)return;DS.rows[POP[0]][POP[1]]=b.dataset.b;const k=POP;POP=null;$('pop').hidden=true;reset();dsave();drawDice();dsolve();const c=document.querySelector(`.cell[data-r="${k[0]}"][data-c="${k[1]}"]`);c&&c.focus()};
+$('pop').onkeydown=e=>{const bs=[...$('pop').querySelectorAll('.pb')],i=bs.indexOf(document.activeElement);if(e.key==='Escape'){closePop()}else if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();bs[(i+1)%bs.length].focus()}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();bs[(i-1+bs.length)%bs.length].focus()}};
+document.addEventListener('click',e=>{if(POP&&!e.target.closest('#pop')&&!e.target.closest('.cell'))closePop()});
+$('brd').onclick=e=>{const c=e.target.closest('button.cell'),u=e.target.closest('.used');
+ if(c){openPop(c);return}
+ if(u){const r=+u.dataset.u;DS.used[r]=((DS.used[r]||0)+1)%3;if(!DS.used[r])DS.played[r]='';reset();dsave();drawDice();dsolve()}};
+$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p.split('-').map(Number);DS.rows=p.map((n,i)=>Array.from({length:n},(_,j)=>(DS.rows[i]||[])[j]||''));reset();dsave();drawDice();dsolve()};
+$('sz').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const r=DS.rows[+b.dataset.sz];if(+b.dataset.d>0){if(r.length<7)r.push('')}else if(r.length>2)r.pop();reset();dsave();drawDice();dsolve()};
+$('newgame').onclick=()=>{DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
 async function dscan(f){
- if(!f)return;$('dscan').textContent='Reading your screenshot…';
+ if(!f)return;$('dscan').textContent='Reading your screenshot…';$('dplay').hidden=true;
  try{await new Promise(r=>setTimeout(r,30));const o=await OCR.readDice(f);
-  DS.rack=o.rack;DS.rows=o.rows;DS.used=o.used;$('dscan').classList.toggle('warn',!!o.unrolled);
-  for(const k in SHOW)delete SHOW[k];$('rack').value=DS.rack;dsave();drawDice();dsolve();
+  DS.rack=o.rack;DS.rows=o.rows;DS.used=o.used;DS.played=o.rows.map(()=>'');DS.hist=[];EDIT=false;$('dscan').classList.toggle('warn',!!o.unrolled);
+  reset();$('rack').value=DS.rack;dsave();drawDice();dsolve();
   const full=o.used.filter(u=>u===1).length,part=o.used.filter(u=>u===2).length,bon=o.rows.flat().filter(Boolean).length;
-  if(o.unrolled){$('dscan').innerHTML=`<b>Roll your dice first.</b> Your dice still show question marks. Tap <b>Roll</b> in the game so the letters appear, then take a new screenshot and scan it. I've loaded your board (${full} row${full===1?'':'s'} filled, move ${mult()}) so it's ready.`;rkh();return}
-  $('dscan').textContent=`Read ${o.rack.length} dice (${o.rack}) and a ${o.rows.length}-row board with ${bon} bonus square${bon===1?'':'s'} showing. ${full} row${full===1?'':'s'} filled${part?`, ${part} partly filled`:''}. This is move ${mult()}. Check the letters and board below, and fix anything that's wrong.`;
+  if(o.unrolled){$('dscan').innerHTML=`<b>Roll your dice first.</b> Your dice still show question marks. Tap <b>Roll</b> in the game so the letters appear, then scan a new screenshot. Your board is loaded (${full} row${full===1?'':'s'} filled, move ${mult()}).`;rkh();return}
+  $('dscan').textContent=`Read ${o.rack.length} dice (${o.rack}) and a ${o.rows.map(r=>r.length).join('-')} board with ${bon} bonus square${bon===1?'':'s'}. ${full} row${full===1?'':'s'} filled${part?`, ${part} partly`:''}. Move ${mult()}. If anything's wrong, fix the letters or tap Edit board.`;
   rkh();$('dout').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){$('dscan').textContent="Couldn't read a dice board in that picture. Try a full, uncropped screenshot of the game, or type your letters below."}
 }
 $('dfile').onchange=e=>{dscan(e.target.files[0]);e.target.value=''};
 {const z=$('ddrop');z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');dscan(e.dataTransfer.files[0])}}
-$('sz').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const r=DS.rows[+b.dataset.sz];if(+b.dataset.d>0){if(r.length<7)r.push('')}else if(r.length>2)r.pop();for(const k in SHOW)delete SHOW[k];dsave();drawDice();dsolve()};
-$('std').onclick=()=>{DS.rows=[3,4,5,6,7].map((n,i)=>Array.from({length:n},(_,j)=>(DS.rows[i]||[])[j]||''));DS.used=DS.rows.map((r,i)=>DS.used[i]||0);for(const k in SHOW)delete SHOW[k];dsave();drawDice();dsolve()};
 drawDice();
 const rkh=()=>document.documentElement.style.setProperty('--rk',(62+($('rackbar').offsetHeight||64))+'px');addEventListener('resize',rkh);$('m4').addEventListener('click',()=>setTimeout(rkh,0));
 }

@@ -17,7 +17,7 @@ Screenshots are read on the device. Nothing is uploaded.
 |---|---|
 | `index.html` | The whole site: layout, styles and solver logic |
 | `ocr.js` | Reads word search grids and dice boards from screenshots |
-| `words.json` | Word list (ENABLE, public domain, about 168,000 words) |
+| `words.json` | Word list (ENABLE, public domain, about 168,000 words, with slurs removed) |
 
 ## Run it
 
