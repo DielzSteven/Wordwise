@@ -238,7 +238,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <li><b>Bonus squares:</b> DL, TL and QL multiply one letter by 2, 3 or 4. DW, TW and QW multiply the whole word.</li>
 <li><b>Filling a row:</b> a word can be shorter than its row, but only a word that fills every square counts toward the bonus bar: +25 at 2 full rows, +50 at 4, +100 at 5. Points shown as "incl. +50" already include it.</li>
 <li><b>Re-roll chances</b> are estimates. Each die in the game has its own letters, so common letters like E, A, R and S are treated as more likely than Z, J or Q.</li>
-<li><b>Smart pick</b> plans the whole game. Tiles are worth more each move, so it plays plain and letter-bonus rows early and saves word multipliers (DW, TW, QW) for the last moves. It also weighs your chances of filling every row for the bonus bar. Future rows are estimated from thousands of simulated rolls, so treat it as a strong guide, not a guarantee.</li>
+<li><b>Smart pick</b> plans the whole game. 7-square rows are the exception: they're hard to fill (about 1 turn in 5, even with three rolls), so it plans them early, always takes a 7-letter word when you have one, and from move 2 suggests a re-roll for one. Tiles are worth more each move, Otherwise it plays plain and letter-bonus rows early and saves word multipliers (DW, TW, QW) for the last moves. It also weighs your chances of filling every row for the bonus bar. Future rows are estimated from thousands of simulated rolls, so treat it as a strong guide, not a guarantee.</li>
 <li><b>Words</b> come from ENABLE, the public word list most letter-tile games are built on. "Rare" words are valid but less common.</li>
 </ul></details>
 </div>
@@ -480,7 +480,9 @@ function rowVal(row,n){let s=exL(n)[0],m=1;const nn=Math.min(7,Math.max(3,n));fo
 function rowBase(row){const L=row.length,P=exL(L)[1];return P*rowVal(row,L)+(1-P)*rowVal(row,Math.max(2,L-1))}
 const bonusOf=n=>(n>=2?25:0)+(n>=4?50:0)+(n>=5?100:0);
 function expBonus(F,rows){let d=[1];for(const r of rows){const p=exL(r.length)[1],nd=Array(d.length+1).fill(0);d.forEach((q,k)=>{nd[k]+=q*(1-p);nd[k+1]+=q*p});d=nd}return d.reduce((t,q,k)=>t+q*bonusOf(F+k),0)}
-function futurePts(rows,m0){return rows.map(rowBase).sort((a,c)=>a-c).reduce((t,v,j)=>t+v*(m0+j),0)}
+const HARD=7; // rows this long are hard to fill (about 1 in 5 turns), so plan them early
+const orderKey=row=>row.length>=HARD?-1e6+rowBase(row):rowBase(row);
+function futurePts(rows,m0){return rows.slice().sort((a,c)=>orderKey(a)-orderKey(c)).reduce((t,r,j)=>t+rowBase(r)*(m0+j),0)}
 const bonTag=row=>{const w=row.filter(b=>WM[b]),l=row.filter(b=>LM[b]);return w.length?` (${w.join(', ')})`:l.length?` (${l.join(', ')})`:''};
 function dsolve(){
  if(!CW)return;
@@ -494,32 +496,33 @@ function dsolve(){
  const tag=x=>`<b>${esc(x.w)}</b>${x.rare?' <small class="rare">rare</small>':''}`;
  let totalW=0;const bestFull=[],ALL=[];
  const openRows=DS.rows.map((r,i)=>i).filter(i=>!DS.used[i]),kNow=mult(),planMove={};
- openRows.slice().sort((a,b)=>rowBase(DS.rows[a])-rowBase(DS.rows[b])).forEach((i,j)=>planMove[i]=kNow+j);
+ openRows.slice().sort((a,b)=>orderKey(DS.rows[a])-orderKey(DS.rows[b])).forEach((i,j)=>planMove[i]=kNow+j);
  const out=DS.rows.map((row,i)=>{if(DS.used[i])return'';const L=row.length;
   const all=pool.filter(w=>w.length<=L).map(w=>{const full=w.length===L,s=score(w,row),bonus=full?(MS[F+1]||0):0;return{w,s,full,bonus,t:s+bonus,rare:!CW.has(w)}}).sort((a,b)=>b.t-a.t||b.full-a.full||a.rare-b.rare);
   totalW+=all.length;
   const bf=all.find(x=>x.full),nf=all.filter(x=>x.full).length;bestFull[i]=bf?bf.t:-1;
   for(const x of all)ALL.push({...x,L,i});
   const list=all.slice(0,shown('w'+i));if(bf&&!list.includes(bf))list.push(bf);
-  return`<tr class="grp"><th colspan="4">Row ${i+1} · ${L} squares${row.some(Boolean)?' · '+row.map((b,j)=>b?b+' on '+(j+1):'').filter(Boolean).join(', '):''}${openRows.length>1?`<span class="pmove">${planMove[i]===kNow?'best played now':'best on move '+planMove[i]}</span>`:''}<span class="cnt">${all.length} words · ${nf} fill the row</span></th></tr>${list.length?list.map((x,n)=>`<tr${n===0?' class="top"':''}><td>${tag(x)}</td><td class="num">${x.t}${x.bonus?`<small class="incl">incl. +${x.bonus}</small>`:''}</td><td>${x.full?'<span class="yes">Yes</span>':'<span class="no2">No</span>'}</td><td class="pc">${playBtn(x,i)}</td></tr>`).join('')+more('w'+i,all.length,4)+(bf?'':'<tr><td colspan="4" class="nt">No word fills this whole row with these letters.</td></tr>'):'<tr><td colspan="4" class="nt">No word fits this row with these letters.</td></tr>'}`}).join('');
+  return`<tr class="grp"><th colspan="4">Row ${i+1} · ${L} squares${row.some(Boolean)?' · '+row.map((b,j)=>b?b+' on '+(j+1):'').filter(Boolean).join(', '):''}${openRows.length>1?`<span class="pmove">${L>=HARD&&!bf?'fill as soon as you can':planMove[i]===kNow?'best played now':'best on move '+planMove[i]}</span>`:''}<span class="cnt">${all.length} words · ${nf} fill the row</span></th></tr>${list.length?list.map((x,n)=>`<tr${n===0?' class="top"':''}><td>${tag(x)}</td><td class="num">${x.t}${x.bonus?`<small class="incl">incl. +${x.bonus}</small>`:''}</td><td>${x.full?'<span class="yes">Yes</span>':'<span class="no2">No</span>'}</td><td class="pc">${playBtn(x,i)}</td></tr>`).join('')+more('w'+i,all.length,4)+(bf?'':'<tr><td colspan="4" class="nt">No word fills this whole row with these letters.</td></tr>'):'<tr><td colspan="4" class="nt">No word fits this row with these letters.</td></tr>'}`}).join('');
  ALL.sort((a,b)=>b.t-a.t||b.full-a.full||a.rare-b.rare);
  const fv={};for(const i of openRows){const rest=openRows.filter(j=>j!==i).map(j=>DS.rows[j]),fp=futurePts(rest,kNow+1);fv[i]=[fp+expBonus(F,rest),fp+expBonus(F+1,rest)]}
  for(const x of ALL)x.sv=x.s+fv[x.i][x.full?1:0];
- const smart=ALL.reduce((a,x)=>!a||x.sv>a.sv+.5||(Math.abs(x.sv-a.sv)<=.5&&a.rare&&!x.rare)?x:a,null);
+ const seven=ALL.filter(x=>x.full&&x.L>=HARD); // a word that fills a 7-square row is rare: take it
+ const smart=(seven.length?seven:ALL).reduce((a,x)=>!a||x.sv>a.sv+.5||(Math.abs(x.sv-a.sv)<=.5&&a.rare&&!x.rare)?x:a,null);
  const best=ALL[0]||null,seen=new Set(),key=x=>x.w+'|'+x.i;if(smart)seen.add(key(smart));
  const hi=best&&!seen.has(key(best))?best:null;if(hi)seen.add(key(hi));
  const fill=ALL.find(x=>x.full&&!seen.has(key(x)))||null;if(fill)seen.add(key(fill));
  const safe=ALL.find(x=>!x.rare&&x.full&&!seen.has(key(x)))||ALL.find(x=>!x.rare&&!seen.has(key(x)))||null;
  let smartWhy='';
- if(smart){const rest=openRows.filter(j=>j!==smart.i).sort((a,b)=>rowBase(DS.rows[a])-rowBase(DS.rows[b])),last=rest[rest.length-1];
+ if(smart){const rest=openRows.filter(j=>j!==smart.i).sort((a,b)=>orderKey(DS.rows[a])-orderKey(DS.rows[b])),last=rest.filter(j=>DS.rows[j].length<HARD).pop()??rest[rest.length-1];
   const gain=best?Math.round(smart.sv-best.sv):0;
-  smartWhy=!rest.length?'Your last row, so this is simply the highest score.':
+  smartWhy=!rest.length?'Your last row, so this is simply the highest score.':smart.full&&smart.L>=HARD?`Fills the 7-square row. 7-letter words are rare (about 1 turn in 5), so take it while you can.`+` Then: ${rest.map((j,n)=>`row ${j+1}${bonTag(DS.rows[j])} on move ${kNow+1+n}`).join(', ')}.`:
    (best&&key(best)===key(smart)?'Highest score now, and it keeps the best rows for later.':`Scores less now, but saves row ${last+1}${bonTag(DS.rows[last])} for a later move, when tiles are worth more. About ${gain} points better over the game.`)+
    ` Then: ${rest.map((j,n)=>`row ${j+1}${bonTag(DS.rows[j])} on move ${kNow+1+n}`).join(', ')}.`
   const alt=ALL.filter(x=>x.i!==smart.i&&x.sv>=smart.sv-3).sort((a,b)=>b.sv-a.sv)[0];
   if(alt&&rest.length)smartWhy+=` Close call: ${alt.w} in row ${alt.i+1} is about as good.`}
  // re-roll ideas: every way to change 1, 2 or 3 dice to fill a row
- let rhtml='',totalR=0;
+ let rhtml='',totalR=0;const seven7={};
  DS.rows.forEach((row,i)=>{if(DS.used[i]||DS.rack.length<3)return;const L=row.length,g={};
   for(const w of allW){if(w.length!==L)continue;const c={...cnt},miss=[];
    for(const ch of w){if(c[ch])c[ch]--;else{miss.push(ch);if(miss.length>3)break}}
@@ -528,6 +531,7 @@ function dsolve(){
    const outs=Object.keys(c).sort().flatMap(k=>Array(c[k]).fill(k));
    const k=miss.length+':'+outs.join('')+'>'+[...miss].sort().join('');(g[k]=g[k]||{n:miss.length,outs,miss:[...miss].sort(),t:0,e:0,p:pr(miss),ws:[]});const rare=!CW.has(w);g[k].ws.push({w,t,rare});g[k].t=Math.max(g[k].t,t);g[k].e=Math.max(g[k].e,t*g[k].p*(rare?.4:1))}
   const arr=Object.values(g).filter(x=>(!DN||x.n===DN)&&(!BEAT||x.t>bestFull[i])).sort(SORTS[SORT]);
+  if(L>=HARD&&arr.length){const g1=arr.slice().sort((a,b)=>b.e-a.e)[0];g1.ws.sort((a,b)=>a.rare-b.rare||b.t-a.t);seven7[i]=g1}
   totalR+=arr.length;if(!arr.length)return;
   rhtml+=`<tr class="grp"><th colspan="6">Row ${i+1} · ${L} squares<span class="cnt">${arr.length} ideas</span></th></tr>`+arr.slice(0,shown('r'+i)).map(x=>{x.ws.sort((a,b)=>a.rare-b.rare||b.t-a.t);const c=chance(x),ws=x.ws.slice(0,12).map(y=>`<b>${esc(y.w)}</b>${y.rare?' <small class="rare">rare</small>':''}`).join(', ')+(x.ws.length>12?` <small class="rare">+${x.ws.length-12} more</small>`:'');
    return`<tr><td class="m"><span class="swp">${esc(rr(x))} → ${x.miss.map(esc).join(' + ')}</span><small class="ch ${c[1]}">${c[0]}</small></td><td class="d">${esc(rr(x))}</td><td class="d"><b>${x.miss.map(esc).join(' + ')}</b></td><td>${ws}</td><td class="num">${x.t}</td><td class="d"><small class="ch ${c[1]}">${c[0]}</small></td></tr>`}).join('')+more('r'+i,arr.length,6)});
@@ -537,6 +541,9 @@ function dsolve(){
  $('dst').textContent=DS.rack.length<3?'Roll your dice, then scan a screenshot or type at least 3 letters.':'';
  if(DS.rack.length<3){$('dout').innerHTML=prog;return}
  const card=(cls,title,x,why)=>x?`<div class="pick ${cls}"><span class="pt">${title}</span><b class="pw">${esc(x.w)}</b><span class="pr">Row ${x.i+1} · ${x.L} squares${x.rare?' · rare':''}</span><span class="pp">${x.t} <small>pts</small>${x.bonus?`<small class="incl">incl. +${x.bonus} bonus</small>`:''}</span><span class="py">${why}</span>${playBtn(x,x.i,'Play this')}</div>`:'';
+ const open7=openRows.filter(i=>DS.rows[i].length>=HARD&&!(smart&&smart.i===i&&smart.full));
+ if(smart&&open7.length&&kNow>=2&&kNow<DS.rows.length){const i7=open7[0],g=seven7[i7];
+  smartWhy+=` Tip: row ${i7+1} needs a 7-letter word, which is hard to get. Before you play, try a re-roll for it${g?`: re-roll ${rr(g)} hoping for ${g.miss.join(' + ')} to make ${g.ws[0].w} (${chance(g)[0]})`:''}.`}
  const picks=[card('sm','Smart pick · best for the game',smart,smartWhy),
   card('hi','Highest score right now',hi,hi&&hi.full?'Fills the row too, but uses a row worth more later.':"Most points this move, but it doesn't think ahead."),
   card('fi','Fills the row',fill,'Counts toward the +25 / +50 / +100 bar.'),
