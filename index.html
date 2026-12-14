@@ -193,6 +193,8 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .preset{gap:10px}.pv{display:inline-flex;flex-direction:column;gap:2px}.pv i{display:block;height:3px;border-radius:2px;background:currentColor;opacity:.7}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"pt pp" "pw pp" "pr play" "py py";column-gap:12px;row-gap:1px;align-items:center;border-radius:16px;padding:12px 14px;background:var(--soft)}
+.pick.sm{background:color-mix(in srgb,var(--acc) 16%,var(--card));box-shadow:0 0 0 2px var(--acc) inset}.pick.sm .py{color:var(--ink)}
+.pmove{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--acc2);border-radius:10px;padding:1px 8px;margin-left:8px}
 .pick.hi{background:color-mix(in srgb,#ffc21a 28%,var(--card))}.pick.fi{background:color-mix(in srgb,#3ccf7a 20%,var(--card))}.pick.sa{background:color-mix(in srgb,#2fb8ff 18%,var(--card))}
 .pt{grid-area:pt;font-size:13px;font-weight:800;color:var(--mute)}.pw{grid-area:pw;font-size:22px;letter-spacing:1px;line-height:1.15}.pr{grid-area:pr;font-size:13px;color:var(--mute);font-weight:700}.pp{grid-area:pp;font-size:24px;font-weight:800;text-align:right;line-height:1.1}.pp small{font-size:12px}.pp .incl{display:block;margin:0}.py{grid-area:py;font-size:13px;color:var(--mute);margin-top:4px}
 .pick .play{grid-area:play;justify-self:end}
@@ -236,6 +238,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <li><b>Bonus squares:</b> DL, TL and QL multiply one letter by 2, 3 or 4. DW, TW and QW multiply the whole word.</li>
 <li><b>Filling a row:</b> a word can be shorter than its row, but only a word that fills every square counts toward the bonus bar: +25 at 2 full rows, +50 at 4, +100 at 5. Points shown as "incl. +50" already include it.</li>
 <li><b>Re-roll chances</b> are estimates. Each die in the game has its own letters, so common letters like E, A, R and S are treated as more likely than Z, J or Q.</li>
+<li><b>Smart pick</b> plans the whole game. Tiles are worth more each move, so it plays plain and letter-bonus rows early and saves word multipliers (DW, TW, QW) for the last moves. It also weighs your chances of filling every row for the bonus bar. Future rows are estimated from thousands of simulated rolls, so treat it as a strong guide, not a guarantee.</li>
 <li><b>Words</b> come from ENABLE, the public word list most letter-tile games are built on. "Rare" words are valid but less common.</li>
 </ul></details>
 </div>
@@ -469,6 +472,15 @@ const rr=x=>{const o=[...new Set(x.outs)];return x.n===1?o.join(' or '):x.outs.l
 const shown=k=>SHOW[k]||DEF[k[0]];
 const more=(k,total,cs)=>{const n=shown(k);return total>n?`<tr><td colspan="${cs}" class="moretd"><button class="more" data-k="${k}">Show ${Math.min(25,total-n)} more</button><button class="more" data-k="${k}" data-all="1">Show all ${total}</button></td></tr>`:''};
 const playBtn=(x,i,lab)=>`<button class="play" data-pi="${i}" data-pw="${esc(x.w)}" aria-label="Play ${esc(x.w)} in row ${i+1}">${lab||'Play'}</button>`;
+// strategy: tiles are worth more each move, so big word multipliers pay most when played last
+const EXP={2:[5,1],3:[9.4,1],4:[10.6,.99],5:[11,.96],6:[11.1,.7],7:[11.7,.18]}; // typical best word value at x1, and chance to fill, with 3 rolls (simulated)
+const exL=L=>EXP[Math.min(7,Math.max(2,L))];
+function rowVal(row,n){const L=row.length,avg=exL(L)[0]/L;let s=exL(n)[0],m=1;for(let j=0;j<n;j++){const b=row[j]||'';if(LM[b])s+=(LM[b]-1)*avg*1.3;if(WM[b])m*=WM[b]}return s*m}
+function rowBase(row){const L=row.length,P=exL(L)[1];return P*rowVal(row,L)+(1-P)*rowVal(row,Math.max(2,L-1))}
+const bonusOf=n=>(n>=2?25:0)+(n>=4?50:0)+(n>=5?100:0);
+function expBonus(F,rows){let d=[1];for(const r of rows){const p=exL(r.length)[1],nd=Array(d.length+1).fill(0);d.forEach((q,k)=>{nd[k]+=q*(1-p);nd[k+1]+=q*p});d=nd}return d.reduce((t,q,k)=>t+q*bonusOf(F+k),0)}
+function futurePts(rows,m0){return rows.map(rowBase).sort((a,c)=>a-c).reduce((t,v,j)=>t+v*(m0+j),0)}
+const bonTag=row=>{const w=row.filter(b=>WM[b]),l=row.filter(b=>LM[b]);return w.length?` (${w.join(', ')})`:l.length?` (${l.join(', ')})`:''};
 function dsolve(){
  if(!CW)return;
  const cnt={};for(const ch of DS.rack)cnt[ch]=(cnt[ch]||0)+1;
@@ -480,17 +492,29 @@ function dsolve(){
  const prog=`<div class="prog">Full rows: ${DS.rows.map((r,i)=>`<i class="${i<F?'on':''}"></i>`).join('')} ${F} of ${DS.rows.length}${nb?` · next bonus +${MS[nb]} at ${nb} full rows`:' · all bonuses earned'}</div>`;
  const tag=x=>`<b>${esc(x.w)}</b>${x.rare?' <small class="rare">rare</small>':''}`;
  let totalW=0;const bestFull=[],ALL=[];
+ const openRows=DS.rows.map((r,i)=>i).filter(i=>!DS.used[i]),kNow=mult(),planMove={};
+ openRows.slice().sort((a,b)=>rowBase(DS.rows[a])-rowBase(DS.rows[b])).forEach((i,j)=>planMove[i]=kNow+j);
  const out=DS.rows.map((row,i)=>{if(DS.used[i])return'';const L=row.length;
   const all=pool.filter(w=>w.length<=L).map(w=>{const full=w.length===L,s=score(w,row),bonus=full?(MS[F+1]||0):0;return{w,s,full,bonus,t:s+bonus,rare:!CW.has(w)}}).sort((a,b)=>b.t-a.t||b.full-a.full||a.rare-b.rare);
   totalW+=all.length;
   const bf=all.find(x=>x.full),nf=all.filter(x=>x.full).length;bestFull[i]=bf?bf.t:-1;
   for(const x of all)ALL.push({...x,L,i});
   const list=all.slice(0,shown('w'+i));if(bf&&!list.includes(bf))list.push(bf);
-  return`<tr class="grp"><th colspan="4">Row ${i+1} · ${L} squares${row.some(Boolean)?' · '+row.map((b,j)=>b?b+' on '+(j+1):'').filter(Boolean).join(', '):''}<span class="cnt">${all.length} words · ${nf} fill the row</span></th></tr>${list.length?list.map((x,n)=>`<tr${n===0?' class="top"':''}><td>${tag(x)}</td><td class="num">${x.t}${x.bonus?`<small class="incl">incl. +${x.bonus}</small>`:''}</td><td>${x.full?'<span class="yes">Yes</span>':'<span class="no2">No</span>'}</td><td class="pc">${playBtn(x,i)}</td></tr>`).join('')+more('w'+i,all.length,4)+(bf?'':'<tr><td colspan="4" class="nt">No word fills this whole row with these letters.</td></tr>'):'<tr><td colspan="4" class="nt">No word fits this row with these letters.</td></tr>'}`}).join('');
+  return`<tr class="grp"><th colspan="4">Row ${i+1} · ${L} squares${row.some(Boolean)?' · '+row.map((b,j)=>b?b+' on '+(j+1):'').filter(Boolean).join(', '):''}${openRows.length>1?`<span class="pmove">${planMove[i]===kNow?'best played now':'best on move '+planMove[i]}</span>`:''}<span class="cnt">${all.length} words · ${nf} fill the row</span></th></tr>${list.length?list.map((x,n)=>`<tr${n===0?' class="top"':''}><td>${tag(x)}</td><td class="num">${x.t}${x.bonus?`<small class="incl">incl. +${x.bonus}</small>`:''}</td><td>${x.full?'<span class="yes">Yes</span>':'<span class="no2">No</span>'}</td><td class="pc">${playBtn(x,i)}</td></tr>`).join('')+more('w'+i,all.length,4)+(bf?'':'<tr><td colspan="4" class="nt">No word fills this whole row with these letters.</td></tr>'):'<tr><td colspan="4" class="nt">No word fits this row with these letters.</td></tr>'}`}).join('');
  ALL.sort((a,b)=>b.t-a.t||b.full-a.full||a.rare-b.rare);
- const best=ALL[0]||null,usedW=new Set(best?[best.w]:[]);
- const fill=ALL.find(x=>x.full&&!usedW.has(x.w))||null;if(fill)usedW.add(fill.w);
- const safe=ALL.find(x=>!x.rare&&x.full&&!usedW.has(x.w))||ALL.find(x=>!x.rare&&!usedW.has(x.w))||null;
+ const fv={};for(const i of openRows){const rest=openRows.filter(j=>j!==i).map(j=>DS.rows[j]),fp=futurePts(rest,kNow+1);fv[i]=[fp+expBonus(F,rest),fp+expBonus(F+1,rest)]}
+ for(const x of ALL)x.sv=x.s+fv[x.i][x.full?1:0];
+ const smart=ALL.reduce((a,x)=>!a||x.sv>a.sv+.5||(Math.abs(x.sv-a.sv)<=.5&&a.rare&&!x.rare)?x:a,null);
+ const best=ALL[0]||null,seen=new Set(),key=x=>x.w+'|'+x.i;if(smart)seen.add(key(smart));
+ const hi=best&&!seen.has(key(best))?best:null;if(hi)seen.add(key(hi));
+ const fill=ALL.find(x=>x.full&&!seen.has(key(x)))||null;if(fill)seen.add(key(fill));
+ const safe=ALL.find(x=>!x.rare&&x.full&&!seen.has(key(x)))||ALL.find(x=>!x.rare&&!seen.has(key(x)))||null;
+ let smartWhy='';
+ if(smart){const rest=openRows.filter(j=>j!==smart.i).sort((a,b)=>rowBase(DS.rows[a])-rowBase(DS.rows[b])),last=rest[rest.length-1];
+  const gain=best?Math.round(smart.sv-best.sv):0;
+  smartWhy=!rest.length?'Your last row, so this is simply the highest score.':
+   (best&&key(best)===key(smart)?'Highest score now, and it keeps the best rows for later.':`Scores less now, but saves row ${last+1}${bonTag(DS.rows[last])} for a later move, when tiles are worth more. About ${gain} points better over the game.`)+
+   ` Then: ${rest.map((j,n)=>`row ${j+1}${bonTag(DS.rows[j])} on move ${kNow+1+n}`).join(', ')}.`}
  // re-roll ideas: every way to change 1, 2 or 3 dice to fill a row
  let rhtml='',totalR=0;
  DS.rows.forEach((row,i)=>{if(DS.used[i]||DS.rack.length<3)return;const L=row.length,g={};
@@ -510,8 +534,9 @@ function dsolve(){
  $('dst').textContent=DS.rack.length<3?'Roll your dice, then scan a screenshot or type at least 3 letters.':'';
  if(DS.rack.length<3){$('dout').innerHTML=prog;return}
  const card=(cls,title,x,why)=>x?`<div class="pick ${cls}"><span class="pt">${title}</span><b class="pw">${esc(x.w)}</b><span class="pr">Row ${x.i+1} · ${x.L} squares${x.rare?' · rare':''}</span><span class="pp">${x.t} <small>pts</small>${x.bonus?`<small class="incl">incl. +${x.bonus} bonus</small>`:''}</span><span class="py">${why}</span>${playBtn(x,x.i,'Play this')}</div>`:'';
- const picks=[card('hi','Highest score',best,best&&best.full?'Fills the row too.':"Doesn't fill the row, so no bonus-bar progress."),
-  card('fi',best&&best.full?'Next best that fills a row':'Fills the row',fill,'Counts toward the +25 / +50 / +100 bar.'),
+ const picks=[card('sm','Smart pick · best for the game',smart,smartWhy),
+  card('hi','Highest score right now',hi,hi&&hi.full?'Fills the row too, but uses a row worth more later.':"Most points this move, but it doesn't think ahead."),
+  card('fi','Fills the row',fill,'Counts toward the +25 / +50 / +100 bar.'),
   card('sa','Safest word',safe,safe&&safe.full?'A common word that fills its row.':'The best common word you can play.')].join('');
  $('dout').innerHTML=prog+`<h3 class="th3">Top picks</h3><div class="picks">${picks}</div><h3 class="th3">Best words for each row <span class="cnt">${totalW} in total</span></h3><table class="dt"><thead><tr><th>Word</th><th class="num">Points</th><th>Fills row</th><th class="pc"><span class="sr">Play</span></th></tr></thead><tbody>${out}</tbody></table>`+swHtml;
 }
