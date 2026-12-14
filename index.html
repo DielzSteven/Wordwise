@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WordWise puzzle solver</title>
-<meta name="claude:search" content="A product website for a word puzzle solver app, with the working solvers built in. Upload a screenshot of a word search to find every word, solve sliding-letter rounds, find crossword words from a pattern of known letters, or get the highest-scoring word for a letter-dice board with bonus squares. Light, friendly landing page with features, how it works, pricing plans and FAQ, like a SaaS or app landing page.">
+<meta name="claude:search" content="A product website for a word puzzle solver app, with the working solvers built in. Upload a screenshot of a word search to find every word, solve sliding-letter rounds, find crossword words from a pattern of known letters, get the highest-scoring word for a letter-dice board with bonus squares, or narrow down a five-letter guess-the-word puzzle from its coloured tiles. Light, friendly landing page with features, how it works, pricing plans and FAQ, like a SaaS or app landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#111019);--ink:light-dark(#17162a,#f1effa);--mute:light-dark(#5d5b72,#aaa7c2);--card:light-dark(#fff,#1b1a28);--line:light-dark(#ebe8f2,#2c2a40);--acc:#5b4bff;--acc2:#ff7a2f;--soft:light-dark(#efecff,#24214a)}
@@ -42,7 +42,7 @@ nav .btn{min-height:40px;padding:0 18px;font-size:15px}
 .seg button{min-height:44px;border:0;border-radius:22px;background:none;font-weight:800;cursor:pointer;color:var(--mute);font-size:15px;line-height:1.2;padding:0 6px}
 .seg button[aria-selected=true]{background:var(--acc);color:#fff}
 .seg.sm button[aria-selected=true]{background:var(--card);color:var(--acc);box-shadow:0 2px 6px rgba(0,0,0,.08)}
-#mtabs{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:560px){#mtabs{grid-template-columns:1fr 1fr}}
+#mtabs{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:620px){#mtabs{display:flex;flex-wrap:wrap;justify-content:center}#mtabs button{flex:0 0 calc(33.33% - 3px);font-size:13px;white-space:nowrap;padding:0 2px}}
 .seg button:focus-visible{outline:3px solid var(--acc2)}
 [hidden]{display:none!important}
 .pane{margin-top:18px}
@@ -74,7 +74,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <section id="solve"><div class="in">
 <div class="c"><h1 class="stitle">Which game are you playing?</h1><p class="slead">Pick one, then scan a screenshot or type the letters. Free, no account, nothing uploaded.</p></div>
 <div class="app">
-<div class="seg" id="mtabs" role="tablist"><button role="tab" id="m1" aria-selected="true">Word search</button><button role="tab" id="m2" aria-selected="false">Slide words</button><button role="tab" id="m3" aria-selected="false">Crossword</button><button role="tab" id="m4" aria-selected="false">Letter dice</button></div>
+<div class="seg" id="mtabs" role="tablist"><button role="tab" id="m1" aria-selected="true">Word search</button><button role="tab" id="m2" aria-selected="false">Slide words</button><button role="tab" id="m3" aria-selected="false">Crossword</button><button role="tab" id="m4" aria-selected="false">Letter dice</button><button role="tab" id="m5" aria-selected="false">Guess word</button></div>
 
 <div class="pane" id="ws">
 <div class="seg sm" role="tablist"><button role="tab" id="w1" aria-selected="true">Scan a screenshot</button><button role="tab" id="w2" aria-selected="false">Type it in</button></div>
@@ -223,6 +223,65 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <li><b>Words</b> come from ENABLE, the public word list most letter-tile games are built on. "Rare" words are valid but less common.</li>
 </ul></details>
 </div>
+<div class="pane" id="gw" hidden>
+<style>
+#gw{--out:light-dark(#7d93d6,#4f62a8);--yel:#f4c443;--grn:#3fae74;--key:light-dark(#fff,#262538);--tlc:#8cbf4f}
+.gwb{display:grid;gap:7px}
+.gwrow{display:grid;grid-template-columns:50px repeat(5,minmax(0,1fr));gap:6px;align-items:center}
+.gwbon{font-weight:800;font-size:13px;color:#fff;background:var(--acc2);border-radius:8px 14px 14px 8px;text-align:center;padding:8px 0;opacity:.35}
+.gwbon.dw{background:#e2574c}.gwbon.none{background:none;color:var(--mute)}
+.gwrow.now .gwbon{opacity:1}
+.gwt{aspect-ratio:1;border-radius:10px;border:2px solid var(--line);background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:clamp(20px,6vw,28px);position:relative;padding:0;color:var(--ink)}
+.gwt sup{position:absolute;top:2px;right:5px;font-size:10px;font-weight:700;opacity:.8}
+.gwt.typed{background:var(--card);border-color:var(--acc)}
+.gwt.c0{background:var(--out);border-color:transparent;color:#fff}
+.gwt.c1{background:var(--yel);border-color:transparent;color:#2a2105}
+.gwt.c2{background:var(--grn);border-color:transparent;color:#fff}
+button.gwt{cursor:pointer}
+.gwt.tl::after{content:"TL";position:absolute;inset:auto 0 2px;font-size:9px;font-weight:800;color:var(--tlc)}
+.gwt.tlbig{background:var(--tlc);color:#fff;border-color:transparent;font-size:clamp(14px,4vw,18px)}
+.gwtl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:14px;font-weight:700}
+.gwtl span{flex-basis:100%}
+.gwtlb{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}
+.gwtlb[aria-pressed=true]{background:var(--tlc);border-color:var(--tlc);color:#fff}
+.gwkb{margin-top:14px;display:grid;gap:6px}
+.gwkr{display:flex;gap:4px;justify-content:center}
+.gwk{flex:1 1 0;max-width:44px;height:50px;border-radius:8px;border:1px solid var(--line);background:var(--key);font-weight:800;font-size:18px;position:relative;padding:0;box-shadow:0 2px 0 var(--line);cursor:pointer;color:var(--ink)}
+.gwk sup{position:absolute;top:2px;right:3px;font-size:9px;font-weight:700;opacity:.7}
+.gwk.c0{background:var(--out);color:#fff;opacity:.55}.gwk.c1{background:var(--yel);color:#2a2105}.gwk.c2{background:var(--grn);color:#fff}
+.gwk.wide{max-width:70px;flex:1.6 1 0;font-size:13px}
+.gwopts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:15px;margin:4px 0 12px}
+.gwopts label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
+.gwopts input[type=number]{width:72px;font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.gwopts input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.gwpick{background:var(--soft);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-weight:600}
+.gwpick b{color:var(--acc)}
+.gwlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.gww{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:800;letter-spacing:.08em;text-align:left;cursor:pointer;color:var(--ink)}
+.gww small{letter-spacing:0;font-weight:700;color:var(--mute);white-space:nowrap}
+.gww.star{border-color:var(--grn)}.gww.star small{color:var(--grn)}
+.gww.rare{font-weight:600;opacity:.8}
+</style>
+<div class="guide"><svg class="shot wide" viewBox="0 0 118 100" role="img" aria-label="Example: guesses in a five-letter word game, each tile coloured blue, yellow or green"><rect x="1" y="1" width="116" height="98" rx="10" fill="#f6f4ff" stroke="#c9c3ef" stroke-width="2"/><g font-family="sans-serif" font-weight="800" font-size="9" text-anchor="middle"><rect x="10" y="12" width="17" height="17" rx="3" fill="#7d93d6"/><text x="18.5" y="24" fill="#fff">C</text><rect x="30" y="12" width="17" height="17" rx="3" fill="#f4c443"/><text x="38.5" y="24" fill="#2a2105">R</text><rect x="50" y="12" width="17" height="17" rx="3" fill="#3fae74"/><text x="58.5" y="24" fill="#fff">A</text><rect x="70" y="12" width="17" height="17" rx="3" fill="#7d93d6"/><text x="78.5" y="24" fill="#fff">N</text><rect x="90" y="12" width="17" height="17" rx="3" fill="#f4c443"/><text x="98.5" y="24" fill="#2a2105">E</text><rect x="10" y="33" width="17" height="17" rx="3" fill="#7d93d6"/><text x="18.5" y="45" fill="#fff">S</text><rect x="30" y="33" width="17" height="17" rx="3" fill="#3fae74"/><text x="38.5" y="45" fill="#fff">T</text><rect x="50" y="33" width="17" height="17" rx="3" fill="#3fae74"/><text x="58.5" y="45" fill="#fff">A</text><rect x="70" y="33" width="17" height="17" rx="3" fill="#3fae74"/><text x="78.5" y="45" fill="#fff">R</text><rect x="90" y="33" width="17" height="17" rx="3" fill="#3fae74"/><text x="98.5" y="45" fill="#fff">E</text><rect x="10" y="54" width="17" height="17" rx="3" fill="#fff" stroke="#c9c3ef"/><rect x="30" y="54" width="17" height="17" rx="3" fill="#fff" stroke="#c9c3ef"/><rect x="50" y="54" width="17" height="17" rx="3" fill="#fff" stroke="#c9c3ef"/><rect x="70" y="54" width="17" height="17" rx="3" fill="#fff" stroke="#c9c3ef"/><rect x="90" y="54" width="17" height="17" rx="3" fill="#fff" stroke="#c9c3ef"/></g><rect x="24" y="78" width="70" height="15" rx="7.5" fill="#5b4bff"/><text x="59" y="89" font-family="sans-serif" font-weight="800" font-size="8.5" fill="#fff" text-anchor="middle">Next: STARE ★</text></svg><span class="dtext"><b>Guess-the-word helper</b><span class="ok">Type a guess, then tap tiles to match the game’s colours</span><span class="ok">See every word that still fits</span></span></div>
+<div class="gwb" id="gwboard"></div>
+<p class="note" id="gwmsg" style="margin-top:8px">Tap a coloured tile to switch it: blue (not in word) → yellow (wrong spot) → green (right spot).</p>
+<div class="gwtl" id="gwtl"></div>
+<div class="gwkb" id="gwkb"></div>
+<div class="row"><button class="btn" id="gwenter">Add guess</button><button class="btn o" id="gwundo">Undo last row</button><button class="btn o" id="gwclear">New puzzle</button><button class="btn o" id="gwex">Load example</button></div>
+<h3 class="th3" id="gwhead">Loading words…</h3>
+<p class="note" id="gwsum" style="margin-top:0"></p>
+<div class="gwopts"><label><input type="checkbox" id="gwrare"> Include rare words</label><label>3 stars at <input type="number" id="gwgoal" min="0" max="500" value="57"> pts</label></div>
+<div class="gwpick" id="gwpick" hidden></div>
+<div class="gwlist" id="gwlist"></div>
+<button class="more" id="gwmore" hidden style="margin-top:10px">Show all</button>
+<details class="how"><summary><span class="i">i</span> How to solve guess-the-word puzzles</summary><ul>
+<li>Open with a word full of common letters (A, E, I, R, S, T). Each colour cuts the list down fast.</li>
+<li>Blue means the letter isn't in the word, yellow means it is but somewhere else, green means it's in the right spot.</li>
+<li>In games where earlier rows multiply your score (TW = ×3 word, DW = ×2), finish early. When a few words still fit, pick the one with high-value letters on the TL tiles.</li>
+<li>If many words still fit, play the suggested narrowing guess first instead of gambling on one.</li>
+<li>Row bonuses here are set for the common layout: TW, TW, TW, DW, DW, then no bonus. Set your TL tiles for each row as the game shows them.</li>
+</ul></details>
+</div>
 
 </div>
 </div></section>
@@ -328,13 +387,13 @@ const COLS=['#ff5c8a','#2fb8ff','#ffb020','#3ccf7a','#a46bff','#ff7a1a','#00c2b8
 // static content
 const I={cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',eye:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',grid:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9.5 4v16M14.5 4v16M4 9.5h16M4 14.5h16"/>',bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
 $('feat').innerHTML=[['cam','Screenshot scanning','Choose a screenshot and the letter grid and word list are read for you. No typing needed.'],['eye','Every direction','Words are found forwards, backwards, up, down and on all four diagonals.'],['grid','Slide words rounds','Solve sliding-letter rounds from 3 letters up to 7, adding columns as the game does.'],['bolt','Crossword and dice helpers','Fill crossword gaps from a pattern like C_O_S, or scan your letter-dice game to find the top-scoring word for every row.'],['edit','Easy to fix','If a letter is misread, change it in one tap. The answers update straight away.'],['lock','Private by design','Screenshots are read on your device. Nothing is uploaded or stored on a server.']].map(([i,h,p])=>`<div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[i]}</svg></div><h3>${h}</h3><p>${p}</p></div>`).join('');
-$('plans').innerHTML=[['','Free','For a quick puzzle now and then','$0','forever',['Word search, Slide words, crossword and dice helpers','Screenshot scanning','Small banner ads'],'Start free'],['hot','Ad-free','Most popular · pay once, keep it','$2.99','one-time',['Everything in Free','No ads, ever','Unscrambler and Wordle helper','Save your past puzzles'],'Coming soon'],['best','Family','Share it with up to 5 people','$4.99','one-time',['Everything in Ad-free','Up to 5 devices','New puzzle types first','Priority support'],'Coming soon']].map(([c,n,d,p,u,f,b])=>`<div class="plan ${c}">${c?`<span class="tag">${c==='hot'?'Most popular':'Best value'}</span>`:''}<h3>${n}</h3><p>${d}</p><div class="price">${p} <small>${u}</small></div><ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul>${c?`<button class="btn" disabled style="opacity:.75;cursor:default">${b}</button>`:`<a class="btn o" href="#solve">${b}</a>`}</div>`).join('');
+$('plans').innerHTML=[['','Free','For a quick puzzle now and then','$0','forever',['Word search, slide words, crossword, dice and guess-word helpers','Screenshot scanning','Small banner ads'],'Start free'],['hot','Ad-free','Most popular · pay once, keep it','$2.99','one-time',['Everything in Free','No ads, ever','Unscrambler and Wordle helper','Save your past puzzles'],'Coming soon'],['best','Family','Share it with up to 5 people','$4.99','one-time',['Everything in Ad-free','Up to 5 devices','New puzzle types first','Priority support'],'Coming soon']].map(([c,n,d,p,u,f,b])=>`<div class="plan ${c}">${c?`<span class="tag">${c==='hot'?'Most popular':'Best value'}</span>`:''}<h3>${n}</h3><p>${d}</p><div class="price">${p} <small>${u}</small></div><ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul>${c?`<button class="btn" disabled style="opacity:.75;cursor:default">${b}</button>`:`<a class="btn o" href="#solve">${b}</a>`}</div>`).join('');
 $('faqs').innerHTML=[['How does the screenshot scan work?','WordWise finds the light letter grid in your screenshot, reads each letter by comparing its shape with common game fonts, then reads the word list above it. It all happens in your browser.'],['Which games does it work with?','The scan works best with word search games that show a light grid with the word list above it. For any other layout, use "Type it in". The Slide words solver works for any game where columns of letters slide to make a word, and the crossword pattern finder works for any crossword or fill-the-gaps game.'],['What if a letter is read wrong?','Tap "Type it in" to see the letters it read, and change any that are wrong. Answers update as you type. Scanned words are also checked against the grid, so small mistakes usually fix themselves.'],['Which dictionary does it use?','ENABLE, a free public list of about 173,000 words that most letter-tile word games are based on. It leaves out abbreviations and names, so suggested words should be playable. Some games add their own newer slang, which may not be listed.'],['Is my screenshot uploaded anywhere?','No. The picture never leaves your device.'],['Do I need an account?','No. The solver is free to use without signing up.'],['Will there be a phone app?','Yes, Android and iPhone apps are planned. This page works on your phone today, and you can add it to your home screen.']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 
 // mode tabs
 const tabs=(a,b,pa,pb,on)=>{$(a).setAttribute('aria-selected',on);$(b).setAttribute('aria-selected',!on);if(pa)$(pa).hidden=!on;if(pb)$(pb).hidden=on};
-const mode=m=>{['m1','m2','m3','m4'].forEach((t,i)=>$(t).setAttribute('aria-selected',i+1===m));$('ws').hidden=m!==1;$('ll').hidden=m!==2;$('cw').hidden=m!==3;$('dc').hidden=m!==4;if(m>1)loadDict()};
-$('m1').onclick=()=>mode(1);$('m2').onclick=()=>mode(2);$('m3').onclick=()=>mode(3);$('m4').onclick=()=>mode(4);
+const mode=m=>{['m1','m2','m3','m4','m5'].forEach((t,i)=>$(t).setAttribute('aria-selected',i+1===m));$('ws').hidden=m!==1;$('ll').hidden=m!==2;$('cw').hidden=m!==3;$('dc').hidden=m!==4;$('gw').hidden=m!==5;if(m>1)loadDict()};
+$('m1').onclick=()=>mode(1);$('m2').onclick=()=>mode(2);$('m3').onclick=()=>mode(3);$('m4').onclick=()=>mode(4);$('m5').onclick=()=>mode(5);
 $('w1').onclick=()=>{tabs('w1','w2',null,null,true);$('drop').hidden=false;$('edit').hidden=true};
 $('w2').onclick=()=>{tabs('w1','w2',null,null,false);$('drop').hidden=true;$('edit').hidden=false};
 
@@ -413,7 +472,7 @@ function lsolve(){
 }
 function loadDict(){
  if(CW||loading)return;loading=true;
- fetch('words.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(([c,r])=>{CW=new Set(c.split(' '));RW=new Set(r.split(' '));CL=c.split(' ');RL=r.split(' ');lsolve();csolve();dsolve()}).catch(()=>{loading=false;$('lst').textContent='The dictionary did not load. Tap the tab again to retry.';$('cst').textContent=$('dst').textContent=$('lst').textContent});
+ fetch('words.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(([c,r])=>{CW=new Set(c.split(' '));RW=new Set(r.split(' '));CL=c.split(' ');RL=r.split(' ');lsolve();csolve();dsolve();gwSolve()}).catch(()=>{loading=false;$('lst').textContent='The dictionary did not load. Tap the tab again to retry.';$('cst').textContent=$('dst').textContent=$('lst').textContent});
 }
 $('rounds').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;LS.len=+b.dataset.l;lsave();lsolve()};
 $('lout').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;LS.found=(LS.found.trim()+' '+b.dataset.w).trim();$('fnd').value=LS.found;lsave();lsolve()};
@@ -608,6 +667,93 @@ $('dfile').onchange=e=>{dscan(e.target.files[0]);e.target.value=''};
 {const z=$('ddrop');z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');dscan(e.dataTransfer.files[0])}}
 drawDice();
 const rkh=()=>document.documentElement.style.setProperty('--rk',(62+($('rackbar').offsetHeight||64))+'px');addEventListener('resize',rkh);$('m4').addEventListener('click',()=>setTimeout(rkh,0));
+// ---- guess word: five-letter guessing games ----
+const GV=VAL,GMULT=[3,3,3,2,2,1],GBON=['TW','TW','TW','DW','DW',''];
+let GS={rows:[],cur:'',tl:[[1,1,0,0,1],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],goal:57,rare:false};
+{const s=store('gw-solver');if(s&&Array.isArray(s.rows)&&Array.isArray(s.tl))GS=Object.assign(GS,s);else{GS.rows=[{w:'DEAIR',c:[0,0,2,2,1]}];GS.tl[1]=[1,0,0,0,1]}}
+let gwAll=false,gwJob=0,GC5=null,GR5=null,GALL=null;
+const gwCnt=new Int8Array(26);
+const gwPat=(g,a)=>{gwCnt.fill(0);const r=[0,0,0,0,0];for(let i=0;i<5;i++){if(g.charCodeAt(i)===a.charCodeAt(i))r[i]=2;else gwCnt[a.charCodeAt(i)-65]++}
+ for(let i=0;i<5;i++)if(r[i]!==2){const k=g.charCodeAt(i)-65;if(gwCnt[k]>0){r[i]=1;gwCnt[k]--}}
+ return r[0]+3*r[1]+9*r[2]+27*r[3]+81*r[4]};
+const gwCode=c=>c[0]+3*c[1]+9*c[2]+27*c[3]+81*c[4];
+const gwFits=w=>GS.rows.every(r=>gwPat(r.w,w)===gwCode(r.c));
+const gwPts=(w,ri)=>ri>5?0:[...w].reduce((s,l,i)=>s+GV[l]*(GS.tl[ri][i]?3:1),0)*(GMULT[ri]||1);
+const gwKnown=()=>{const k={};for(const r of GS.rows)[...r.w].forEach((l,i)=>{k[l]=Math.max(k[l]??-1,r.c[i])});return k};
+const gwSave=()=>store('gw-solver',GS);
+const gwMsg=t=>{$('gwmsg').textContent=t};
+function gwBoard(){
+ const ri=GS.rows.length;let h='';
+ for(let r=0;r<6;r++){
+  const b=GBON[r],cls=b==='DW'?'dw':b?'':'none';
+  h+=`<div class="gwrow${r===ri?' now':''}"><div class="gwbon ${cls}">${b||'×1'}</div>`;
+  for(let i=0;i<5;i++){
+   if(r<ri){const row=GS.rows[r],l=row.w[i];h+=`<button class="gwt c${row.c[i]}" data-r="${r}" data-i="${i}" aria-label="Row ${r+1} letter ${l}, ${['not in word','wrong spot','right spot'][row.c[i]]}. Tap to change">${l}<sup>${GV[l]}</sup></button>`}
+   else if(r===ri){const l=GS.cur[i];h+=l?`<div class="gwt typed${GS.tl[r][i]?' tl':''}">${l}<sup>${GV[l]}</sup></div>`:`<div class="gwt${GS.tl[r][i]?' tlbig':''}">${GS.tl[r][i]?'TL':''}</div>`}
+   else h+=`<div class="gwt"></div>`}
+  h+='</div>'}
+ $('gwboard').innerHTML=h;
+ $('gwtl').hidden=ri>5;
+ $('gwtl').innerHTML='<span>TL tiles on your next row</span>'+[0,1,2,3,4].map(i=>`<button class="gwtlb" data-tl="${i}" aria-pressed="${!!(GS.tl[ri]&&GS.tl[ri][i])}" aria-label="Triple letter on tile ${i+1}">${i+1}</button>`).join('');
+ const k=gwKnown();document.querySelectorAll('.gwk[data-k]').forEach(b=>{const v=k[b.dataset.k];b.className='gwk'+(v>=0?' c'+v:'')});
+}
+$('gwkb').innerHTML=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map((r,j)=>`<div class="gwkr">${j===2?'<button class="gwk wide" data-act="enter">Enter</button>':''}${[...r].map(l=>`<button class="gwk" data-k="${l}">${l}<sup>${GV[l]}</sup></button>`).join('')}${j===2?'<button class="gwk wide" data-act="del" aria-label="Delete">⌫</button>':''}</div>`).join('');
+function gwSolve(){
+ if(!CW){$('gwhead').textContent='Loading words…';return}
+ if(!GC5){GC5=CL.filter(w=>w.length===5);GR5=RL.filter(w=>w.length===5);GALL=new Set([...GC5,...GR5])}
+ const ri=GS.rows.length,my=++gwJob;
+ const c=GC5.filter(gwFits),r=GS.rare?GR5.filter(gwFits):[];
+ const all=c.map(w=>[w,0]).concat(r.map(w=>[w,1])).map(([w,q])=>[w,q,gwPts(w,ri)]).sort((a,b)=>a[1]-b[1]||b[2]-a[2]||(a[0]<b[0]?-1:1));
+ const n=c.length+r.length,solved=GS.rows.some(x=>x.c.every(v=>v===2));
+ $('gwhead').textContent=solved?'Solved!':GS.rows.length===0?`${GC5.length.toLocaleString()} possible answers`:n===0?'No words fit':n===1?'One word fits':`${n.toLocaleString()} words fit`;
+ const best=all.filter(x=>x[1]===0)[0];
+ $('gwsum').textContent=solved?'Start a new puzzle when you are ready.':n===0?'Check the tile colours. One may be set wrong, or tick Include rare words.':ri>5?'':`Points shown are for row ${ri+1} (${GBON[ri]||'no word bonus'}${GS.tl[ri].some(Boolean)?', with your TL tiles':''}).${best?` Top scorer: ${best[0]}, ${best[2]} pts.`:''}`;
+ const lim=gwAll?all.length:60;
+ $('gwlist').innerHTML=solved?'':all.slice(0,lim).map(([w,q,p])=>`<button class="gww${q?' rare':''}${p>=GS.goal?' star':''}" data-w="${w}">${w}<small>${p} pts${p>=GS.goal?' ★':''}</small></button>`).join('');
+ $('gwmore').hidden=solved||all.length<=lim;$('gwmore').textContent=`Show all ${all.length}`;
+ $('gwpick').hidden=true;
+ if(solved||n<=2||ri>5)return;
+ setTimeout(()=>{if(my!==gwJob)return;
+  const cand=c.length?c:r,sample=cand.length>300?cand.filter((_,i)=>i%Math.ceil(cand.length/300)===0):cand;
+  let pool;
+  if(cand.length<=250)pool=[...GALL];
+  else{const f=new Float64Array(130);for(const w of cand)for(let i=0;i<5;i++)f[(w.charCodeAt(i)-65)*5+i]++;
+   pool=GC5.map(w=>{let s=0,seen='';for(let i=0;i<5;i++){s+=f[(w.charCodeAt(i)-65)*5+i];if(!seen.includes(w[i])){seen+=w[i];for(let j=0;j<5;j++)s+=f[(w.charCodeAt(i)-65)*5+j]*.4}}return[w,s]}).sort((a,b)=>b[1]-a[1]).slice(0,400).map(x=>x[0])}
+  const cset=new Set(cand),buck=new Int32Array(243);let top=[];
+  for(const g of pool){buck.fill(0);for(const a of sample)buck[gwPat(g,a)]++;
+   let e=0;for(let i=0;i<243;i++)if(buck[i]){const p=buck[i]/sample.length;e-=p*Math.log2(p)}
+   if(cset.has(g))e+=1/cand.length;top.push([g,e])}
+  top.sort((a,b)=>b[1]-a[1]);top=top.slice(0,3);
+  const exp=w=>{buck.fill(0);for(const a of sample)buck[gwPat(w,a)]++;let s=0;for(let i=0;i<243;i++)s+=buck[i]*buck[i];return Math.max(1,Math.round(s/sample.length*cand.length/sample.length))};
+  const e0=exp(top[0][0]);
+  $('gwpick').hidden=false;
+  $('gwpick').innerHTML=`${cand.length>12?'Too many to guess blind?':'Not sure which one?'} Play <b>${esc(top[0][0])}</b> next to split them: it leaves about ${e0} word${e0>1?'s':''} on average. Also good: ${top.slice(1).map(x=>esc(x[0])).join(', ')}.`;
+ },30);
+}
+const gwRender=()=>{gwBoard();gwSolve();gwSave()};
+const gwType=l=>{if(GS.rows.length>5||GS.cur.length>=5)return;GS.cur+=l;gwBoard();gwSave()};
+const gwDel=()=>{if(GS.cur){GS.cur=GS.cur.slice(0,-1);gwBoard();gwSave()}else if(GS.rows.length){GS.cur=GS.rows.pop().w.slice(0,4);gwRender()}};
+const gwEnter=()=>{
+ if(GS.cur.length<5){gwMsg('A guess needs 5 letters.');return}
+ const w=GS.cur,k={};GS.rows.forEach(r=>[...r.w].forEach((l,i)=>{if(r.c[i]===2)k[i+l]=1}));
+ GS.rows.push({w,c:[...w].map((l,i)=>k[i+l]?2:0)});GS.cur='';
+ gwMsg(!GALL||GALL.has(w)?'Now tap each tile to match the colours the game showed you.':`${w} isn't in the word list, but it's added anyway. Tap tiles to set colours.`);
+ gwRender()};
+$('gwkb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)gwType(b.dataset.k);else if(b.dataset.act==='del')gwDel();else gwEnter()};
+$('gwboard').onclick=e=>{const b=e.target.closest('button.gwt');if(!b)return;const row=GS.rows[+b.dataset.r];row.c[+b.dataset.i]=(row.c[+b.dataset.i]+1)%3;gwRender()};
+$('gwtl').onclick=e=>{const b=e.target.closest('[data-tl]');if(!b)return;GS.tl[GS.rows.length][+b.dataset.tl]^=1;gwRender()};
+$('gwlist').onclick=e=>{const b=e.target.closest('[data-w]');if(!b||GS.rows.length>5)return;GS.cur=b.dataset.w;gwBoard();gwSave();gwMsg(`${GS.cur} is typed in. Press Add guess once you've played it.`)};
+$('gwenter').onclick=gwEnter;
+$('gwundo').onclick=()=>{if(GS.rows.length){GS.rows.pop();GS.cur='';gwRender();gwMsg('Last row removed.')}};
+$('gwclear').onclick=()=>{GS.rows=[];GS.cur='';GS.tl=GS.tl.map(()=>[0,0,0,0,0]);gwAll=false;gwRender();gwMsg('New puzzle. Set the TL tiles for row 1, then type your first guess.')};
+$('gwex').onclick=()=>{GS.rows=[{w:'DEAIR',c:[0,0,2,2,1]}];GS.cur='';GS.tl=[[1,1,0,0,1],[1,0,0,0,1],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]];GS.goal=57;$('gwgoal').value=57;gwAll=false;gwRender();gwMsg('Example: DEAIR with D and E out, A and I green, R yellow.')};
+$('gwmore').onclick=()=>{gwAll=true;gwSolve()};
+$('gwrare').checked=GS.rare;$('gwgoal').value=GS.goal;
+$('gwrare').onchange=e=>{GS.rare=e.target.checked;gwRender()};
+$('gwgoal').oninput=e=>{GS.goal=+e.target.value||0;gwSolve();gwSave()};
+document.addEventListener('keydown',e=>{if($('gw').hidden||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toUpperCase();
+ if(/^[A-Z]$/.test(k))gwType(k);else if(e.key==='Backspace'){e.preventDefault();gwDel()}else if(e.key==='Enter'&&!e.target.closest('button'))gwEnter()});
+gwBoard();
 }
 </script>
 </body></html>
