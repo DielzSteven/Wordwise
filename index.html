@@ -32,35 +32,12 @@ nav .links a{color:var(--mute);text-decoration:none;font-weight:700;font-size:15
 nav .btn{min-height:40px;padding:0 18px;font-size:15px}
 @media(max-width:700px){nav .links{display:none}}
 </style>
-<nav><div class="in"><a class="logo" href="#top"><i>W</i>WordWise</a><div class="links"><a href="#solve">Solver</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div><a class="btn" href="#solve">Try it free</a></div></nav>
+<nav><div class="in"><a class="logo" href="#solve"><i>W</i>WordWise</a><div class="links"><a href="#solve">Solver</a><a href="#about">About</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div><a class="btn" href="#solve">Try it free</a></div></nav>
 <style>
-.hero{padding:56px 0 64px;background:radial-gradient(ellipse at 50% 0,var(--soft),transparent 70%)}
-.hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
-.hero h1{font-size:clamp(36px,6.4vw,58px);font-weight:800;letter-spacing:-.02em}
-.hero h1 em{font-style:normal;color:var(--acc)}
-.hero p{color:var(--mute);font-size:18px;max-width:46ch;margin:18px 0 26px}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:34px;max-width:460px}
-.stats b{display:block;font-size:26px;font-weight:800}
-.stats span{color:var(--mute);font-size:14px}
-.art{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:0 30px 60px -30px rgba(60,40,160,.35)}
-.art .bar{display:flex;gap:6px;margin-bottom:14px}.art .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
-.art svg{width:100%;height:auto;display:block}
-.art p{margin:14px 0 0;font-size:14px;color:var(--mute);text-align:center}
-@media(max-width:820px){.hero .in{grid-template-columns:1fr}.hero{text-align:center}.hero p{margin-inline:auto}.cta{justify-content:center}.stats{margin-inline:auto}}
-</style>
-<header class="hero" id="top"><div class="in">
-<div><span class="kick">Word search · Slide words · Crossword · Letter dice</span>
-<h1 style="margin-top:16px">Stuck on a word puzzle? <em>Snap it, solve it.</em></h1>
-<p>Upload a screenshot of your word search and every hidden word lights up in seconds. Crack sliding-letter rounds, fill in that last crossword gap, or find your highest-scoring dice word.</p>
-<div class="cta"><a class="btn" href="#solve">Solve a puzzle now</a><a class="btn o" href="#how">See how it works</a></div>
-<div class="stats"><div><b>8</b><span>directions searched</span></div><div><b>168k</b><span>words in the dictionary</span></div><div><b>0</b><span>sign-ups needed</span></div></div>
-</div>
-<div class="art"><div class="bar"><i></i><i></i><i></i></div><svg id="heroart" viewBox="0 0 360 360" role="img" aria-label="A word search grid with four found words highlighted"></svg><p>Found: WORD · DICE · SEARCH · TILE</p></div>
-</div></header>
-<style>
-#solve{background:linear-gradient(180deg,var(--bg),var(--soft) 40%,var(--bg))}
-.app{max-width:760px;margin:30px auto 0;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;box-shadow:0 30px 60px -36px rgba(60,40,160,.4)}
+#solve{background:linear-gradient(180deg,var(--soft),var(--bg) 60%);padding:18px 0 56px}
+.stitle{font-size:clamp(24px,5vw,32px);font-weight:800;margin:4px 0 6px}
+.slead{color:var(--mute);margin:0 auto;max-width:56ch;font-size:15px}
+.app{max-width:760px;margin:14px auto 0;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;box-shadow:0 30px 60px -36px rgba(60,40,160,.4)}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px;background:var(--soft);padding:4px;border-radius:26px}
 .seg button{min-height:44px;border:0;border-radius:22px;background:none;font-weight:800;cursor:pointer;color:var(--mute);font-size:15px;line-height:1.2;padding:0 6px}
 .seg button[aria-selected=true]{background:var(--acc);color:#fff}
@@ -95,7 +72,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .note{color:var(--mute);font-size:14px;margin:12px 0 0}
 </style>
 <section id="solve"><div class="in">
-<div class="c"><span class="kick">Free solver</span><h2>Try it right here</h2><p class="lead">No download, no account. Your screenshot is read on your own device and never uploaded.</p></div>
+<div class="c"><h1 class="stitle">Which game are you playing?</h1><p class="slead">Pick one, then scan a screenshot or type the letters. Free, no account, nothing uploaded.</p></div>
 <div class="app">
 <div class="seg" id="mtabs" role="tablist"><button role="tab" id="m1" aria-selected="true">Word search</button><button role="tab" id="m2" aria-selected="false">Slide words</button><button role="tab" id="m3" aria-selected="false">Crossword</button><button role="tab" id="m4" aria-selected="false">Letter dice</button></div>
 
@@ -249,6 +226,31 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 
 </div>
 </div></section>
+<style>
+.hero{padding:56px 0 64px;background:radial-gradient(ellipse at 50% 0,var(--soft),transparent 70%)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.hero .htitle{font-size:clamp(36px,6.4vw,58px);font-weight:800;letter-spacing:-.02em}
+.hero .htitle em{font-style:normal;color:var(--acc)}
+.hero p{color:var(--mute);font-size:18px;max-width:46ch;margin:18px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:34px;max-width:460px}
+.stats b{display:block;font-size:26px;font-weight:800}
+.stats span{color:var(--mute);font-size:14px}
+.art{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:0 30px 60px -30px rgba(60,40,160,.35)}
+.art .bar{display:flex;gap:6px;margin-bottom:14px}.art .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.art svg{width:100%;height:auto;display:block}
+.art p{margin:14px 0 0;font-size:14px;color:var(--mute);text-align:center}
+@media(max-width:820px){.hero .in{grid-template-columns:1fr}.hero{text-align:center}.hero p{margin-inline:auto}.cta{justify-content:center}.stats{margin-inline:auto}}
+</style>
+<header class="hero" id="about"><div class="in">
+<div><span class="kick">Word search · Slide words · Crossword · Letter dice</span>
+<h2 class="htitle" style="margin-top:16px">Stuck on a word puzzle? <em>Snap it, solve it.</em></h2>
+<p>Upload a screenshot of your word search and every hidden word lights up in seconds. Crack sliding-letter rounds, fill in that last crossword gap, or find your highest-scoring dice word.</p>
+<div class="cta"><a class="btn" href="#solve">Solve a puzzle now</a><a class="btn o" href="#how">See how it works</a></div>
+<div class="stats"><div><b>8</b><span>directions searched</span></div><div><b>168k</b><span>words in the dictionary</span></div><div><b>0</b><span>sign-ups needed</span></div></div>
+</div>
+<div class="art"><div class="bar"><i></i><i></i><i></i></div><svg id="heroart" viewBox="0 0 360 360" role="img" aria-label="A word search grid with four found words highlighted"></svg><p>Found: WORD · DICE · SEARCH · TILE</p></div>
+</div></header>
 <style>
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px}
