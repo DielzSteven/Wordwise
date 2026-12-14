@@ -1,1 +1,29 @@
-# Wordwise
+# WordWise
+
+A free word puzzle solver that runs in the browser.
+
+## Tools
+
+- **Word search**: scan a screenshot or type the grid and word list, and every word is highlighted in all 8 directions.
+- **Slide words**: solve sliding-column rounds from 3 to 7 letters.
+- **Crossword**: find every word that fits a pattern like `C_O_S_O_D`.
+- **Letter dice**: scan or type your dice and board to get the best-scoring word for each row, plus re-roll ideas.
+
+Screenshots are read on the device. Nothing is uploaded.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole site: layout, styles and solver logic |
+| `ocr.js` | Reads word search grids and dice boards from screenshots |
+| `words.json` | Word list (ENABLE, public domain, about 168,000 words) |
+
+## Run it
+
+Open the site through a web server, not by double-clicking `index.html`. Browsers block loading `words.json` from a local file.
+
+- **GitHub Pages:** go to Settings > Pages and choose "Deploy from a branch", then `main` and `/ (root)`.
+- **On a computer:** run `python3 -m http.server` in this folder, then open http://localhost:8000.
+
+Not affiliated with any game publisher.
