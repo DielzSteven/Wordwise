@@ -1,0 +1,85 @@
+# WordWise change log
+
+All changes to WordWise, newest first. Times are UTC (the same as Accra).
+
+Live site: https://dielzsteven.github.io/Wordwise/
+
+---
+
+## 0.9 · 14 Dec 2026 (late evening): Guess word tab
+- **Added** a fifth tab, **Guess word**, for five-letter colour-clue puzzles. It was merged from the separate Guess Word solver built in another chat.
+  - Type each guess, then tap tiles to set the colours: blue (not in the word), yellow (wrong spot) or green (right spot).
+  - Shows every word that still fits, ranked by points for the current row. Row bonuses are TW, TW, TW, DW, DW, ×1, and you can mark TL tiles.
+  - Words that reach your 3-star target get a ★.
+  - Suggests the next guess that narrows the list fastest.
+  - Tap a word to type it in. Includes Load example, Undo last row and New puzzle.
+- **Changed:** Guess word now uses the same ENABLE word list as the other tools.
+- **Changed:** on phones the tabs sit three over two. On a computer all five fit in one row.
+- **Removed:** the game's brand name from the page description. It now says "guess-the-word puzzles".
+
+## 0.8 · 14 Dec 2026 (late evening): layout and example pictures
+- **Added** a small example picture to every tab, like the one on the dice scan box:
+  - Word search: phone screenshot with tips.
+  - Slide words: tile columns spelling WORDS.
+  - Crossword: a gap turning into the pattern C_O_S.
+  - Guess word: coloured guess rows.
+- **Changed:** the game tabs are now at the very top of the page ("Which game are you playing?"). The intro, features, pricing and FAQ come after.
+
+## 0.7 · 14 Dec 2026 (evening): Smart pick for Letter dice
+- **Added** **Smart pick · best for the game.** It plans all 5 moves instead of grabbing the biggest score now:
+  - Saves rows with word bonuses (DW/TW/QW) for later moves, when tiles are worth more.
+  - Counts the +25 / +50 / +100 full-row bonus.
+  - Each row shows when to play it: "best played now" or "best on move N".
+  - Shows a note when another move is within 3 points.
+- **Changed:** letter-bonus squares (DL/TL/QL) are now valued from simulated rolls. *Fix from your test:* on the IENGSLE board it now picks the plain 3rd row.
+- **Added:** 7-square rows are filled as early as possible, because 7-letter words are hard to roll.
+  - A word that fills the 7-square row is always the Smart pick.
+  - From move 2, it suggests re-rolls that could make a 7-letter word.
+  - The row is labelled "fill as soon as you can".
+
+## 0.6 · 14 Dec 2026 (evening): easier Letter dice screen
+- **Changed:** scanning a screenshot is now the main way in. The board editor is folded away until you need it.
+- **Added:** tap **Play** on any word to place it, with **Undo**.
+- **Added:** tap a square to choose its bonus from a pop-up. Layout presets for 3-4-5-6-7 and 3-3-4-5-5 boards.
+- **Added:** top-pick cards (Highest score now, Fills the row, Safest word) and a "How scoring works" panel.
+
+## 0.5 · 14 Dec 2026: dictionary, GitHub and downloads
+- **Changed** the dictionary to **ENABLE** (about 168,000 words). Fix from your test: VIZ is gone, and words like DIZEN, FAZE and MENSCH work.
+- **Removed** 81 slurs and a few borderline words from the word list.
+- **Added:** the site is published on GitHub Pages (repo DielzSteven/Wordwise). The page file was renamed to `index.html`.
+- **Added:** a downloadable package (WordWise.zip) with a README.
+
+## 0.4 · 13–14 Dec 2026: Letter dice solver
+- **Added** a **Letter dice** tab for the dice-rolling word game:
+  - Rows of 3-4-5-6-7 squares and 5 moves. Tile points × move number.
+  - Bonus squares: DL, TL, QL, DW, TW, QW.
+  - Full-row bonus: +25 at 2 full rows, +50 at 4 and +100 at 5. Shorter words are allowed but don't count as a full row.
+- **Added** re-roll ideas: which 1, 2 or 3 dice to re-roll for a 7-letter or better word, with the chance of success.
+  - Shown as tables: 5 columns on a computer, 3 on a phone.
+  - Shows every answer, with "Show more".
+  - Sort by best bet, chance or points. The sort controls and your letters stay pinned while you scroll.
+- **Added** screenshot scanning for dice boards. It reads the letters, rows, bonus squares and rows already used.
+  - Says "roll first" when the dice still show "?".
+  - Works with boards whose rows vary in length, like 3-3-4-5-5.
+
+## 0.3 · 13 Dec 2026: WordWise site, crossword and names
+- **Added** a full landing page: hero, features, how it works, pricing (coming soon), FAQ and footer.
+- **Added** a **Crossword** pattern finder: type `C_O_S` and get every fitting word. You can also exclude or require letters.
+- **Changed** names to avoid trademarks:
+  - "Letter Lock" is now **Slide words**.
+  - Game brand names were removed.
+  - Footer: "Not affiliated with any game publisher."
+- **Changed:** the word search example is now a bigger 12×12 grid with app words (LETTER, DICE, WORD, SEARCH, PUZZLE, SCORE, BONUS…).
+
+## 0.2 · 13 Dec 2026: Word search solver
+- **Added** a word search solver that finds words in all 8 directions.
+- **Added** two ways in: **Scan** a screenshot (read on your phone, nothing uploaded) or **Type** the grid and word list.
+
+## 0.1 · 13 Dec 2026: first solver
+- **Added** the Letter Lock solver (now Slide words). It goes round by round from 3 letters up to 7 letters.
+
+---
+
+## Planned
+- Option to delete a screenshot after it has been scanned.
+- App Store / Play Store version.
