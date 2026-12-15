@@ -21,11 +21,19 @@ async function templates(){
   TPL.push({ch:AZ[s.charCodeAt(o)],a:Math.exp((s.charCodeAt(o+1)-128)/40),v})}
  return TPL;
 }
-function classify(s,only){let best='?',bd=1e9;for(const t of TPL){if(only&&!only.includes(t.ch))continue;let d=0;for(let i=0;i<s.v.length;i++){const e=s.v[i]-t.v[i];d+=e*e}const r=Math.log(s.a/t.a);d+=30*r*r;if(d<bd){bd=d;best=t.ch}}return best}
+function classify(s,only){return classifyD(s,only)[0]}
+function classifyD(s,only){let best='?',bd=1e9;for(const t of TPL){if(only&&!only.includes(t.ch))continue;let d=0;for(let i=0;i<s.v.length;i++){const e=s.v[i]-t.v[i];d+=e*e}const r=Math.log(s.a/t.a);d+=30*r*r;if(d<bd){bd=d;best=t.ch}}return[best,bd]}
 function runs(p,gap){const m=Math.max(...p),out=[];let s=-1,last=-9;
  for(let i=0;i<p.length;i++)if(p[i]>0){if(s<0||i-last>gap+1){if(s>=0)out.push([s,last]);s=i}last=i}
  if(s>=0)out.push([s,last]);
  return out.map(([a,b])=>({a,b,ink:p.slice(a,b+1).reduce((x,y)=>x+y,0)}));}
+// a blob that is too wide may be two touching letters (TA, TT…): split it if two letters fit better
+function glyphs(P,W,b,TT){const one=classifyD(norm(P,W,b,TT));if(b.w<1.05*b.h)return one[0];
+ const col=[];for(let x=b.x;x<b.x+b.w;x++){let n=0;for(let y=b.y;y<b.y+b.h;y++)if(P[y*W+x]<TT)n++;col.push(n)}
+ let best=null;for(let i=Math.round(.3*b.w);i<=Math.round(.7*b.w);i++){
+  const L=bbox(P,W,b.x,b.y,b.x+i,b.y+b.h,TT),R=bbox(P,W,b.x+i,b.y,b.x+b.w,b.y+b.h,TT);if(!L||!R||L.h<.6*b.h||R.h<.6*b.h)continue;
+  const a=classifyD(norm(P,W,L,TT)),c=classifyD(norm(P,W,R,TT)),d=Math.max(a[1],c[1])+col[i]*.5;if(!best||d<best.d)best={d,s:a[0]+c[0]}}
+ return best&&best.d<.8*one[1]?best.s:one[0]}
 async function read(file){
  await templates();
  const img=await createImageBitmap(file);
@@ -47,24 +55,38 @@ async function read(file){
  for(let x=grid.x;x<grid.x+grid.w;x++){let a=-1,b=-1;for(let y=grid.y;y<grid.y+grid.h;y++)if(lab[y*W+x]===grid.id){if(a<0)a=y;b=y}
   for(let y=grid.y;y<grid.y+grid.h;y++)if(y<a||y>b)G[y*W+x]=255}
  const T=130,px=new Array(W).fill(0),py=new Array(H).fill(0);
- for(let y=grid.y;y<grid.y+grid.h;y++)for(let x=grid.x;x<grid.x+grid.w;x++)if(G[y*W+x]<T){px[x]++;py[y]++}
+ for(let y=grid.y;y<grid.y+grid.h;y++)for(let x=grid.x;x<grid.x+grid.w;x++)if(G[y*W+x]<T)py[y]++;
  const keep=r=>{const m=Math.max(...r.map(z=>z.ink));return r.filter(z=>z.ink>.08*m)};
- const cols=keep(runs(px,2)),rows=keep(runs(py,2));
+ const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[b.length>>1]};
+ // letter rows have similar height and ink; drop decorations (snow, trees) that leak into the panel
+ let rows=keep(runs(py,2));
+ if(rows.length>2){const mh=med(rows.map(r=>r.b-r.a+1)),mi=med(rows.map(r=>r.ink));
+  rows=rows.filter(r=>{const h=r.b-r.a+1;return h>.55*mh&&h<1.6*mh&&r.ink>.3*mi})}
+ // columns measured only inside the letter rows
+ for(const r of rows)for(let y=r.a;y<=r.b;y++)for(let x=grid.x;x<grid.x+grid.w;x++)if(G[y*W+x]<T)px[x]++;
+ let cols=keep(runs(px,2));
  const grows=rows.map(r=>cols.map(c=>{const b=bbox(G,W,c.a,r.a,c.b+1,r.b+1,T);return b?classify(norm(G,W,b,T)):'?'}).join(''));
  // word list: the light panel just above the grid
- const lf=y=>{let n=0;for(let x=grid.x;x<grid.x+grid.w;x++)if(L[y*W+x]>110)n++;return n/grid.w};
+ // limit it to the grid's letter span (plus a little), so background at the screen edges is ignored
+ const pit=cols.length>1?(cols[cols.length-1].a-cols[0].a)/(cols.length-1):40;
+ const XA=Math.max(grid.x,Math.round(cols[0].a-.25*pit)),XB=Math.min(grid.x+grid.w,Math.round(cols[cols.length-1].b+.25*pit));
+ const lf=y=>{let n=0;for(let x=XA;x<XB;x++)if(L[y*W+x]>110)n++;return n/(XB-XA)};
  let y=grid.y-1;while(y>0&&lf(y)<.5&&grid.y-y<.15*H)y--;const wb=y;while(y>0&&lf(y)>=.5)y--;const wt=y+1;
  const words=[];
  if(wb-wt>10){
   const P=new Float32Array(W*H).fill(255);
-  for(let y=wt;y<=wb;y++){let a=-1,b=-1;for(let x=grid.x;x<grid.x+grid.w;x++)if(L[y*W+x]>110){if(a<0)a=x;b=x}if(a>=0)for(let x=a;x<=b;x++)P[y*W+x]=L[y*W+x]}
-  const TT=100,qy=new Array(H).fill(0);for(let y=wt;y<=wb;y++)for(let x=grid.x;x<grid.x+grid.w;x++)if(P[y*W+x]<TT)qy[y]++;
-  for(const ln of keep(runs(qy,2))){const h=ln.b-ln.a+1;if(h<6)continue;
-   const qx=new Array(W).fill(0);for(let y=ln.a;y<=ln.b;y++)for(let x=grid.x;x<grid.x+grid.w;x++)if(P[y*W+x]<TT)qx[x]++;
+  for(let y=wt;y<=wb;y++){let a=-1,b=-1;for(let x=XA;x<XB;x++)if(L[y*W+x]>110){if(a<0)a=x;b=x}if(a>=0)for(let x=a;x<=b;x++)P[y*W+x]=L[y*W+x]}
+  // ink cutoff adapts to the text colour (dark ink on a panel, or pale pink on white pills)
+  const pv=[];for(let y=wt;y<=wb;y+=2)for(let x=XA;x<XB;x+=2){const v=P[y*W+x];if(v<255)pv.push(v)}
+  pv.sort((a,b)=>a-b);const dk=pv[Math.floor(pv.length*.01)]||0,bg=pv[pv.length>>1]||255;
+  const TT=Math.max(100,Math.min(175,dk+.5*(bg-dk))),qy=new Array(H).fill(0);for(let y=wt;y<=wb;y++)for(let x=XA;x<XB;x++)if(P[y*W+x]<TT)qy[y]++;
+  const lns=keep(runs(qy,2)).filter(l=>l.b-l.a>=5),lmh=lns.length?med(lns.map(l=>l.b-l.a+1)):0;
+  for(const ln of lns){const h=ln.b-ln.a+1;if(h<.6*lmh||h>1.8*lmh)continue;
+   const qx=new Array(W).fill(0);for(let y=ln.a;y<=ln.b;y++)for(let x=XA;x<XB;x++)if(P[y*W+x]<TT)qx[x]++;
    let cur='',prev=null;
    for(const r of runs(qx,1)){const b=bbox(P,W,r.a,ln.a,r.b+1,ln.b+1,TT);if(!b||b.h<.45*h)continue;
     if(prev!==null){const g=r.a-prev;if(g>.9*h){words.push(cur);cur=''}else if(g>.47*h)cur+=' '}
-    cur+=classify(norm(P,W,b,TT));prev=r.b}
+    cur+=glyphs(P,W,b,TT);prev=r.b}
    if(cur)words.push(cur)}
  }
  return{grid:grows.join('\n'),words:words.map(w=>w.trim()).filter(Boolean)};
