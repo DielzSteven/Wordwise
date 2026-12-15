@@ -99,6 +99,36 @@ function comps(mask,W,H,x0,y0,x1,y1){const lab=new Int32Array(W*H),st=[],out=[];
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=qx+dx,ny=qy+dy;if(nx<x0||nx>=x1||ny<y0||ny>=y1)continue;const r=ny*W+nx;if(mask[r]&&!lab[r]){lab[r]=id;st.push(r)}}}
   out.push({id,n,x:a,y:b,w:c-a+1,h:d-b+1})}
  return{out,lab}}
+// digits for the scores at the top, drawn at run time from the phone's own fonts
+let DGT=null;
+function digitTemplates(){if(DGT)return DGT;DGT=[];const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d',{willReadFrequently:true});
+ for(const f of['bold 110px sans-serif','800 110px sans-serif','600 110px sans-serif','bold 110px Arial','bold 110px Helvetica','bold 110px Roboto','bold 110px "Avenir Next"','bold 110px Verdana'])for(const d of'0123456789'){
+  x.fillStyle='#fff';x.fillRect(0,0,160,160);x.fillStyle='#000';x.font=f;x.textBaseline='alphabetic';x.fillText(d,20,130);
+  const D=x.getImageData(0,0,160,160).data,Lc=new Float32Array(160*160);for(let i=0;i<Lc.length;i++)Lc[i]=D[i*4];
+  const b=bbox(Lc,160,0,0,160,160,128);if(b)DGT.push({ch:d,...norm(Lc,160,b,128)})}
+ return DGT}
+function digitOf(s){let best='?',bd=1e9;for(const t of DGT){let d=0;for(let i=0;i<s.v.length;i++){const e=s.v[i]-t.v[i];d+=e*e}const r=Math.log(s.a/t.a);d+=30*r*r;if(d<bd){bd=d;best=t.ch}}return[best,bd]}
+// the two big numbers above the board: your score on the left, theirs on the right
+function readScores(L,W,H,yEnd){
+ digitTemplates();if(yEnd<20)return null;
+ const r=Math.max(8,Math.round(.04*W)),I=new Float64Array((W+1)*(yEnd+1));
+ for(let y=0;y<yEnd;y++){let rs=0;for(let x=0;x<W;x++){rs+=L[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+rs}}
+ const box=(x,y)=>{const a=Math.max(0,x-r),b=Math.max(0,y-r),c=Math.min(W,x+r+1),d=Math.min(yEnd,y+r+1);return(I[d*(W+1)+c]-I[b*(W+1)+c]-I[d*(W+1)+a]+I[b*(W+1)+a])/((c-a)*(d-b))};
+ const m=new Uint8Array(W*H);for(let y=0;y<yEnd;y++)for(let x=0;x<W;x++){const p=y*W+x;if(L[p]>box(x,y)+30&&L[p]>140)m[p]=1}
+ const {out,lab}=comps(m,W,H,0,0,W,yEnd);
+ const ch=out.filter(c=>c.h>.03*W&&c.h<.075*W&&c.w>.008*W&&c.w<1.1*c.h&&c.n>.15*c.w*c.h).map(c=>{
+  const Wt=new Float32Array(c.w*c.h).fill(255);for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++)if(lab[(c.y+y)*W+c.x+x]===c.id)Wt[y*c.w+x]=0;
+  const nv=norm(Wt,c.w,{x:0,y:0,w:c.w,h:c.h},128);let[d,dist]=digitOf(nv);
+  // 3 and 5 look alike: a 5 has a stroke down the left side near the top, a 3 is open there
+  if(d==='3'||d==='5'){let ink=0,t=0;const x0=Math.round(10-10*Math.min(1,nv.a))+1;for(let y=5;y<=8;y++)for(let x=x0;x<x0+3;x++){ink+=nv.v[y*20+x];t++}d=ink/t>.45?'5':'3'}
+  return{...c,d,dist,cy:c.y+c.h/2}}).filter(c=>c.dist<60);
+ // join digits that sit side by side into numbers
+ ch.sort((a,b)=>a.x-b.x);const groups=[];
+ for(const c of ch){const g=groups.find(g=>{const l=g[g.length-1];return Math.abs(l.cy-c.cy)<.3*l.h&&Math.abs(l.h-c.h)<.25*l.h&&c.x-(l.x+l.w)<.8*l.h&&c.x>l.x});if(g)g.push(c);else groups.push([c])}
+ const nums=groups.map(g=>({v:+g.map(c=>c.d).join(''),h:g[0].h,cy:g[0].cy,cx:(g[0].x+g[g.length-1].x+g[g.length-1].w)/2,len:g.length})).filter(n=>n.len<=4);
+ let best=null;
+ for(const a of nums)for(const b of nums){if(a.cx>=.5*W||b.cx<=.5*W)continue;if(Math.abs(a.cy-b.cy)>.5*a.h||Math.abs(a.h-b.h)>.2*a.h)continue;const sz=a.h+b.h;if(!best||sz>best.sz)best={sz,me:a.v,them:b.v}}
+ return best?[best.me,best.them]:null}
 async function readDice(file){
  await templates();
  const img=await createImageBitmap(file);
@@ -183,7 +213,8 @@ async function readDice(file){
   const qb=bbox(Qb,S,0,0,S,S,128);if(!qb)continue;
   rack+=classify(norm(Qb,S,qb,128))}
  const unrolled=rack.includes('?');rack=rack.replace(/\?/g,'');
- return{rack,rows,used,unrolled};
+ let scores=null;try{scores=readScores(L,W,H,panel.y)}catch(e){}
+ return{rack,rows,used,unrolled,scores};
 }
 return{read,readDice};
 })();

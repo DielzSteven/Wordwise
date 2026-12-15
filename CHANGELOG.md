@@ -6,6 +6,17 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.14 · 15 Dec 2026: play to win against your opponent (Letter dice)
+- **Added** scores to the dice tab: You, Them, and how many moves they've played.
+  - The dice scan now reads both scores from the top of your screenshot. It's checked on 25 past screenshots.
+  - Your score goes up when you tap Play, and Undo takes it back.
+- **Changed** the Smart pick to **best chance to win** when the opponent's score is known:
+  - It shows their likely final score and your chance to win.
+  - When you're ahead it prefers safe moves (lock in rows and the row bonus). When you're behind it prefers bolder ones.
+  - The opponent's skill is estimated from how they've scored so far, judged against a sensible game plan.
+- **Changed** the Smart pick explanation when it fills a long row early: it now says why. For example, "6-letter words only turn up about 7 turns in 10, so take it while you have one."
+- **Fixed** the scanner reading a 3 as a 5 in scores.
+
 ## 0.13 · 15 Dec 2026: Score check for bonus-row games
 - **Added** a **Score check** to the Guess word tab, for games where each row has a bonus (TW, TW, TW, DW, DW, then none):
   - Pick the row you're on, tap each spot to set its bonus (none → DL → TL), and enter the points needed for 3 stars.
