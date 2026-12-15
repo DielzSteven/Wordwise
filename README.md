@@ -8,7 +8,7 @@ A free word puzzle solver that runs in the browser.
 - **Slide words**: solve sliding-column rounds from 3 to 7 letters.
 - **Crossword**: find every word that fits a pattern like `C_O_S_O_D`.
 - **Letter dice**: scan or type your dice and board to get the best-scoring word for each row, plus re-roll ideas.
-- **Guess word**: mark each guess's colours to see every word that still fits, ranked by points, plus the best next guess.
+- **Guess word**: a 5-letter word finder. Enter green, yellow and grey letters to see every word that fits, plus the best next guess.
 
 Screenshots are read on the device. Nothing is uploaded.
 
