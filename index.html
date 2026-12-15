@@ -237,6 +237,8 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .gw5.y input{font-size:clamp(15px,4.2vw,19px);letter-spacing:1px}
 .gw5.y input:not(:placeholder-shown){background:var(--yel);border-color:var(--yel);color:#2a2105}
 .gw5 input::placeholder{color:var(--mute);opacity:.5;font-size:14px;font-weight:700}
+#gwx,#gwa{font-weight:800;text-transform:uppercase;letter-spacing:3px;font-size:20px;max-width:360px}
+#gwa:not(:placeholder-shown){background:var(--yel);border-color:var(--yel);color:#2a2105}
 #gwx{font-weight:800;letter-spacing:3px;font-size:20px;text-transform:uppercase;max-width:360px}
 #gwx:not(:placeholder-shown){background:var(--gry);border-color:var(--gry);color:#fff}
 .gwopts{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:15px;margin:2px 0 12px}
@@ -247,13 +249,24 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .gwpick b{color:var(--acc)}
 .gwlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .gww{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:800;letter-spacing:2px;font-size:17px}
-.gww.rare{font-weight:600;opacity:.75}
+.gww.rare{font-weight:500;color:var(--mute)}
+.gww em{font-style:normal;color:var(--grn)}.gww u{text-decoration:none;color:light-dark(#b8860b,var(--yel))}
+.gwsug{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gwsug span{background:var(--card);border:1.5px solid var(--acc);border-radius:20px;padding:6px 14px;font-weight:800;letter-spacing:1px;color:var(--acc)}
+.gwfreq{display:grid;gap:5px;margin-top:8px;max-width:520px}
+.gwfr{display:grid;grid-template-columns:22px minmax(0,1fr) 44px;align-items:center;gap:8px;font-weight:800;font-size:14px}
+.gwfr i{display:block;height:14px;border-radius:0 7px 7px 0;background:var(--acc)}.gwfr.k i{background:var(--grn)}
+.gwfr small{color:var(--mute);font-weight:700;text-align:right}
+.gwaz{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 12px}
+.gwaz button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-weight:800;cursor:pointer;padding:0}
+.gwaz button:hover{border-color:var(--acc);color:var(--acc)}
 </style>
 <div class="guide"><svg class="shot wide" viewBox="0 0 118 100" role="img" aria-label="Example: after guessing CRANE, the A and E go in the green boxes, R in a yellow box and C and N in the grey box"><rect x="1" y="1" width="116" height="98" rx="10" fill="#f6f4ff" stroke="#c9c3ef" stroke-width="2"/><g font-family="sans-serif" font-weight="800" font-size="9" text-anchor="middle"><rect x="10" y="10" width="17" height="17" rx="3" fill="#fff" stroke="#c9c3ef"/><rect x="30" y="10" width="17" height="17" rx="3" fill="#fff" stroke="#c9c3ef"/><rect x="50" y="10" width="17" height="17" rx="3" fill="#3fae74"/><text x="58.5" y="22" fill="#fff">A</text><rect x="70" y="10" width="17" height="17" rx="3" fill="#fff" stroke="#c9c3ef"/><rect x="90" y="10" width="17" height="17" rx="3" fill="#3fae74"/><text x="98.5" y="22" fill="#fff">E</text><rect x="10" y="32" width="17" height="17" rx="3" fill="#fff" stroke="#c9c3ef"/><rect x="30" y="32" width="17" height="17" rx="3" fill="#f4c443"/><text x="38.5" y="44" fill="#2a2105">R</text><rect x="50" y="32" width="17" height="17" rx="3" fill="#fff" stroke="#c9c3ef"/><rect x="70" y="32" width="17" height="17" rx="3" fill="#fff" stroke="#c9c3ef"/><rect x="90" y="32" width="17" height="17" rx="3" fill="#fff" stroke="#c9c3ef"/><rect x="10" y="54" width="97" height="17" rx="3" fill="#8a8fa3"/><text x="58.5" y="66" fill="#fff" letter-spacing="3">C N</text></g><rect x="14" y="78" width="90" height="15" rx="7.5" fill="#5b4bff"/><text x="59" y="89" font-family="sans-serif" font-weight="800" font-size="8.5" fill="#fff" text-anchor="middle">SHARE, STARE…</text></svg><span class="dtext"><b>5-letter word finder</b><span class="ok">Green: letters in the right spot</span><span class="ok">Yellow: in the word, wrong spot</span><span class="ok">Grey: not in the word</span></span></div>
 <div class="gwsec"><label class="fl" for="gwg0"><i style="background:var(--grn)"></i>Green letters</label><p class="gwhint">Letters you know are in the right spot.</p>
 <div class="gw5 g" id="gwg"><input id="gwg0" maxlength="1" placeholder="1" autocomplete="off" spellcheck="false" aria-label="Green letter 1"><input maxlength="1" placeholder="2" autocomplete="off" spellcheck="false" aria-label="Green letter 2"><input maxlength="1" placeholder="3" autocomplete="off" spellcheck="false" aria-label="Green letter 3"><input maxlength="1" placeholder="4" autocomplete="off" spellcheck="false" aria-label="Green letter 4"><input maxlength="1" placeholder="5" autocomplete="off" spellcheck="false" aria-label="Green letter 5"></div></div>
 <div class="gwsec"><label class="fl" for="gwy0"><i style="background:var(--yel)"></i>Yellow letters</label><p class="gwhint">In the word, but not in that spot. A box can hold more than one letter.</p>
 <div class="gw5 y" id="gwy"><input id="gwy0" maxlength="5" placeholder="1" autocomplete="off" spellcheck="false" aria-label="Yellow letters at spot 1"><input maxlength="5" placeholder="2" autocomplete="off" spellcheck="false" aria-label="Yellow letters at spot 2"><input maxlength="5" placeholder="3" autocomplete="off" spellcheck="false" aria-label="Yellow letters at spot 3"><input maxlength="5" placeholder="4" autocomplete="off" spellcheck="false" aria-label="Yellow letters at spot 4"><input maxlength="5" placeholder="5" autocomplete="off" spellcheck="false" aria-label="Yellow letters at spot 5"></div></div>
+<div class="gwsec"><label class="fl" for="gwa"><i style="background:var(--yel)"></i>Letters in the word, spot unknown <span style="font-weight:600;color:var(--mute)">(optional)</span></label><p class="gwhint">Use this if you only know a letter is somewhere in the word.</p>
+<input type="text" id="gwa" autocomplete="off" spellcheck="false" placeholder="like RT"></div>
 <div class="gwsec"><label class="fl" for="gwx"><i style="background:var(--gry)"></i>Grey letters</label><p class="gwhint">Letters that aren't in the word.</p>
 <input type="text" id="gwx" autocomplete="off" spellcheck="false" placeholder="like CN"></div>
 <div class="row"><button class="btn o" id="gwclear">Clear all</button><button class="btn o" id="gwex">Load example</button></div>
@@ -263,12 +276,17 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <div class="gwpick" id="gwpick" hidden></div>
 <div class="gwlist" id="gwlist"></div>
 <button class="more" id="gwmore" hidden style="margin-top:10px">Show all</button>
+<div id="gwfwrap" hidden><h3 class="th3">Most common letters in these words</h3><p class="note" style="margin-top:0">Share of the likely answers (bold words) that use each letter. Green bars are letters you already know.</p><div class="gwfreq" id="gwfreq"></div></div>
+<details class="how"><summary><span class="i">i</span> Browse by first or last letter</summary>
+<p class="gwhint" style="margin-top:8px">Starts with</p><div class="gwaz" id="gwstart"></div>
+<p class="gwhint">Ends with</p><div class="gwaz" id="gwend"></div></details>
 <details class="how"><summary><span class="i">i</span> How to use the 5-letter finder</summary><ul>
 <li>After each guess, copy the game's colours here: green letters into their spot, yellow letters into the spot where they showed up, grey letters into the grey box.</li>
 <li>Add to the boxes as you go. A yellow box can hold several letters, like AE, if both showed yellow in that spot.</li>
 <li>If a letter is green or yellow once and grey in another spot, put it in the grey box too. That means the word has no extra copy of it.</li>
 <li>"Best guess first" puts words with the most common letters on top, so your next guess tells you the most.</li>
-<li>When lots of words still fit, play the suggested narrowing word instead of guessing one answer.</li>
+<li>When lots of words still fit, play one of the suggested next words instead of guessing one answer. They're picked to rule out the most words.</li>
+<li>Bold words are common words, the likeliest answers. Green letters in the list are ones you placed, and gold ones are your yellow letters.</li>
 </ul></details>
 </div>
 
@@ -657,20 +675,20 @@ $('dfile').onchange=e=>{dscan(e.target.files[0]);e.target.value=''};
 drawDice();
 const rkh=()=>document.documentElement.style.setProperty('--rk',(62+($('rackbar').offsetHeight||64))+'px');addEventListener('resize',rkh);$('m4').addEventListener('click',()=>setTimeout(rkh,0));
 // ---- guess word: 5-letter word finder (green, yellow and grey letters) ----
-let GS={g:['','','','',''],y:['','','','',''],x:'',rare:false,sort:'best'};
-{const s=store('gw-finder');if(s&&Array.isArray(s.g)&&Array.isArray(s.y))GS=Object.assign(GS,s)}
+let GS={g:['','','','',''],y:['','','','',''],a:'',x:'',rare:true,sort:'best'};
+{const s=store('gw-finder2');if(s&&Array.isArray(s.g)&&Array.isArray(s.y))GS=Object.assign(GS,s)}
 let gwAll=false,gwJob=0,GC5=null,GR5=null,GALL=null;
 const gwCnt=new Int8Array(26);
 const gwPat=(g,a)=>{gwCnt.fill(0);const r=[0,0,0,0,0];for(let i=0;i<5;i++){if(g.charCodeAt(i)===a.charCodeAt(i))r[i]=2;else gwCnt[a.charCodeAt(i)-65]++}
  for(let i=0;i<5;i++)if(r[i]!==2){const k=g.charCodeAt(i)-65;if(gwCnt[k]>0){r[i]=1;gwCnt[k]--}}
  return r[0]+3*r[1]+9*r[2]+27*r[3]+81*r[4]};
 const gwClean=t=>t.toUpperCase().replace(/[^A-Z]/g,'');
-const gwSave=()=>store('gw-finder',GS);
-const gwEmpty=()=>GS.g.every(c=>!c)&&GS.y.every(c=>!c)&&!GS.x;
+const gwSave=()=>store('gw-finder2',GS);
+const gwEmpty=()=>GS.g.every(c=>!c)&&GS.y.every(c=>!c)&&!GS.x&&!GS.a;
 function gwRule(){
  // fewest copies each known letter needs; a grey letter that is also green/yellow means "no more copies"
  const min={};GS.g.forEach(l=>{if(l)min[l]=(min[l]||0)+1});
- GS.y.forEach(s=>{for(const l of new Set(s))min[l]=Math.max(min[l]||0,1)});
+ GS.y.concat(GS.a).forEach(s=>{for(const l of new Set(s))min[l]=Math.max(min[l]||0,1)});
  const grey=new Set(GS.x),cap={};for(const l of grey)cap[l]=min[l]||0;
  return w=>{for(let i=0;i<5;i++){if(GS.g[i]&&w[i]!==GS.g[i])return false;if(GS.y[i].includes(w[i]))return false}
   const n={};for(const l of w)n[l]=(n[l]||0)+1;
@@ -681,6 +699,7 @@ function gwFill(){
  $('gwg').querySelectorAll('input').forEach((e,i)=>{if(e!==document.activeElement||e.value!==GS.g[i])e.value=GS.g[i]});
  $('gwy').querySelectorAll('input').forEach((e,i)=>{if(gwClean(e.value)!==GS.y[i])e.value=GS.y[i]});
  if(gwClean($('gwx').value)!==GS.x)$('gwx').value=GS.x;
+ if(gwClean($('gwa').value)!==GS.a)$('gwa').value=GS.a;
  $('gwrare').checked=GS.rare;$('gwsort').value=GS.sort}
 function gwSolve(){
  if(!CW){$('gwhead').textContent='Loading words…';return}
@@ -693,10 +712,16 @@ function gwSolve(){
  let all=c.map(w=>[w,0]).concat(r.map(w=>[w,1]));
  if(GS.sort==='az')all.sort((a,b)=>a[0]<b[0]?-1:1);else all=all.map(x=>[x[0],x[1],sc(x[0])]).sort((a,b)=>a[1]-b[1]||b[2]-a[2]||(a[0]<b[0]?-1:1));
  const n=all.length,blank=gwEmpty();
- $('gwhead').textContent=blank?`${GC5.length.toLocaleString()} common 5-letter words`:n===0?'No words fit':n===1?'One word fits':`${n.toLocaleString()} words fit`;
- $('gwsum').textContent=blank?'Add the green, yellow and grey letters from your guesses to narrow them down.':n===0?(GS.rare?'Check the letters. One may be in the wrong box.':'Check the letters, or tick Include rare words.'):n===1?'That should be your answer.':'';
+ const nc=all.filter(x=>!x[1]).length;
+ $('gwhead').textContent=blank?`${n.toLocaleString()} five-letter words`:n===0?'No words fit':n===1?'Found 1 word':`Found ${n.toLocaleString()} words`;
+ $('gwsum').textContent=blank?'Add the green, yellow and grey letters from your guesses to narrow them down.':n===0?(GS.rare?'Check the letters. One may be in the wrong box.':'Check the letters, or tick Include rare words.'):n===1?'That should be your answer.':GS.rare&&nc<n?`${nc.toLocaleString()} are common words and likely answers, shown in bold first.`:'';
  const lim=gwAll?n:60;
- $('gwlist').innerHTML=all.slice(0,lim).map(([w,q])=>`<span class="gww${q?' rare':''}">${w}</span>`).join('');
+ const ys=new Set(GS.y.join('')+GS.a);
+ $('gwlist').innerHTML=all.slice(0,lim).map(([w,q])=>`<span class="gww${q?' rare':''}">${[...w].map((l,i)=>GS.g[i]===l?`<em>${l}</em>`:ys.has(l)?`<u>${l}</u>`:l).join('')}</span>`).join('');
+ // letter chart for the words that fit
+ $('gwfwrap').hidden=blank||cand.length<3;
+ if(!$('gwfwrap').hidden){const known=new Set(GS.g.join('')+GS.y.join('')+GS.a),fr=[...f].map((v,i)=>[String.fromCharCode(65+i),v]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  $('gwfreq').innerHTML=fr.map(([l,v])=>{const p=Math.round(100*v/cand.length);return`<div class="gwfr${known.has(l)?' k':''}" role="img" aria-label="${l}: in ${p}% of words"><span>${l}</span><i style="width:${Math.max(2,p)}%"></i><small>${p}%</small></div>`}).join('')}
  $('gwmore').hidden=n<=lim;$('gwmore').textContent=`Show all ${n.toLocaleString()}`;
  $('gwpick').hidden=true;
  if(blank||cand.length<=2)return;
@@ -707,11 +732,11 @@ function gwSolve(){
   for(const g of pool){buck.fill(0);for(const a of sample)buck[gwPat(g,a)]++;
    let e=0;for(let i=0;i<243;i++)if(buck[i]){const p=buck[i]/sample.length;e-=p*Math.log2(p)}
    if(cset.has(g))e+=1/cand.length;top.push([g,e])}
-  top.sort((a,b)=>b[1]-a[1]);top=top.slice(0,3);
+  top.sort((a,b)=>b[1]-a[1]);top=top.slice(0,5);
   const exp=w=>{buck.fill(0);for(const a of sample)buck[gwPat(w,a)]++;let s=0;for(let i=0;i<243;i++)s+=buck[i]*buck[i];return Math.max(1,Math.round(s/sample.length*cand.length/sample.length))};
   const e0=exp(top[0][0]);
   $('gwpick').hidden=false;
-  $('gwpick').innerHTML=`${cand.length>12?'Too many to guess blind?':'Not sure which one?'} Play <b>${esc(top[0][0])}</b> next to split them: it leaves about ${e0} word${e0>1?'s':''} on average. Also good: ${top.slice(1).map(x=>esc(x[0])).join(', ')}.`;
+  $('gwpick').innerHTML=`<b>Suggested next words.</b> ${cand.length>12?'Too many to guess blind?':'Not sure which one?'} These rule out the most words. <b>${esc(top[0][0])}</b> leaves about ${e0} word${e0>1?'s':''} on average.<div class="gwsug">${top.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>`;
  },30);
 }
 const gwRender=()=>{gwAll=false;gwSolve();gwSave()};
@@ -720,12 +745,15 @@ $('gwg').querySelectorAll('input').forEach((e,i,a)=>{
  e.onkeydown=k=>{if(k.key==='Backspace'&&!e.value&&a[i-1]){a[i-1].focus();a[i-1].value='';GS.g[i-1]='';gwRender();k.preventDefault()}
   else if(k.key==='ArrowLeft'&&a[i-1])a[i-1].focus();else if(k.key==='ArrowRight'&&a[i+1])a[i+1].focus()}});
 $('gwy').querySelectorAll('input').forEach((e,i)=>{e.oninput=()=>{const v=[...new Set(gwClean(e.value))].join('');e.value=v;GS.y[i]=v;gwRender()}});
+$('gwa').oninput=e=>{const v=[...new Set(gwClean(e.target.value))].join('');e.target.value=v;GS.a=v;gwRender()};
 $('gwx').oninput=e=>{const v=[...new Set(gwClean(e.target.value))].join('');e.target.value=v;GS.x=v;gwRender()};
-$('gwclear').onclick=()=>{GS.g=['','','','',''];GS.y=['','','','',''];GS.x='';gwFill();gwRender();$('gwg0').focus()};
-$('gwex').onclick=()=>{GS.g=['','','A','','E'];GS.y=['','R','','',''];GS.x='CN';gwFill();gwRender()};
+$('gwclear').onclick=()=>{GS.g=['','','','',''];GS.y=['','','','',''];GS.x='';GS.a='';gwFill();gwRender();$('gwg0').focus()};
+$('gwex').onclick=()=>{GS.g=['','','A','','E'];GS.y=['','R','','',''];GS.a='';GS.x='CN';gwFill();gwRender()};
 $('gwmore').onclick=()=>{gwAll=true;gwSolve()};
 $('gwrare').onchange=e=>{GS.rare=e.target.checked;gwRender()};
 $('gwsort').onchange=e=>{GS.sort=e.target.value;gwRender()};
+{const az=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];$('gwstart').innerHTML=az.map(l=>`<button data-p="0" data-l="${l}" aria-label="Words starting with ${l}">${l}</button>`).join('');$('gwend').innerHTML=az.map(l=>`<button data-p="4" data-l="${l}" aria-label="Words ending with ${l}">${l}</button>`).join('')}
+$('gw').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;GS.g=['','','','',''];GS.y=['','','','',''];GS.a='';GS.x='';GS.g[+b.dataset.p]=b.dataset.l;gwFill();gwRender();$('gwhead').scrollIntoView({behavior:'smooth',block:'start'})});
 gwFill();
 }
 </script>
