@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.10 · 15 Dec 2026: better word search scanning
+- **Fixed** scanning word searches whose word list is pale pink text on white pills (for example the "How cocoa powder is made" puzzle). The reader now adjusts to the text colour instead of only reading dark text.
+- **Fixed** decorations under the grid (snow, trees) being read as an extra row, which also merged two columns.
+- **Fixed** the word list picking up the screen background at the edges and the shadow under the panel.
+- **Improved** smaller screenshots: two letters that touch (like TA or TT) are now split instead of read as a W.
+
 ## 0.9 · 14 Dec 2026 (late evening): Guess word tab
 - **Added** a fifth tab, **Guess word**, for five-letter colour-clue puzzles. It was merged from the separate Guess Word solver built in another chat.
   - Type each guess, then tap tiles to set the colours: blue (not in the word), yellow (wrong spot) or green (right spot).
