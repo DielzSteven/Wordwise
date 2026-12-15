@@ -160,7 +160,14 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .dtext{display:flex;flex-direction:column;gap:2px;color:var(--ink)}.dtext b{font-size:17px;margin-bottom:2px;color:var(--acc)}.dtext .ok{color:var(--mute);font-size:13px;line-height:1.35}
 .played{background:#d9f5e5;color:#13512f;border-radius:14px;padding:12px 14px;font-weight:600}.played .chip{min-height:36px;margin-left:6px;vertical-align:middle}
 .bcard{position:relative;margin-top:16px;border:1.5px solid var(--line);border-radius:18px;padding:12px 10px}
-.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:10px}.bline{color:var(--mute);font-size:14px;font-weight:700}.bbtns{margin-left:auto;display:flex;gap:6px}.bcard .used{min-height:34px;font-size:13px;padding:0 8px}.bcard .cell{font-size:12px;border-radius:7px}.bbtns .chip{min-height:38px;font-size:14px}
+.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:10px}.vs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin:10px 0 6px;font-weight:700;font-size:13px}
+.vs .vsl{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em;width:100%}
+.vs label{display:flex;flex-direction:column;gap:3px;color:var(--mute)}
+.vs input,.vs select{font:inherit;font-weight:800;font-size:17px;width:76px;min-height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:4px 8px}
+.vs select{width:auto}
+.vsline{background:var(--soft);border-radius:14px;padding:10px 14px;margin:8px 0 4px;font-weight:600;font-size:15px}
+.vsline b{font-weight:800}.vsline .wc{color:var(--acc)}
+.bline{color:var(--mute);font-size:14px;font-weight:700}.bbtns{margin-left:auto;display:flex;gap:6px}.bcard .used{min-height:34px;font-size:13px;padding:0 8px}.bcard .cell{font-size:12px;border-radius:7px}.bbtns .chip{min-height:38px;font-size:14px}
 .brd:not(.editing) .cell{cursor:default}
 .cell{display:grid;place-items:center;user-select:none}
 .cell.tilef{background:linear-gradient(#ffe39a,#f7c55e);color:#5a2a0c;font-size:16px;box-shadow:0 2px 0 #d79a3a}
@@ -201,6 +208,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <div class="rack" id="tiles"></div>
 <div class="bcard">
 <div class="bhead"><p class="fl" style="margin:0">Board</p><span id="bline" class="bline"></span><span class="bbtns"><button class="chip" id="undo" hidden>Undo last move</button><button class="chip" id="bedit" aria-expanded="false">Edit board</button></span></div>
+<div class="vs" id="vs"><span class="vsl">Scores · for your chance to win</span><label>You <input type="number" id="sme" min="0" max="2000" inputmode="numeric" placeholder="0"></label><label>Them <input type="number" id="sop" min="0" max="2000" inputmode="numeric" placeholder="?"></label><label>Their moves <select id="som"></select></label></div>
 <div class="brd" id="brd"></div>
 <div id="bpanel" hidden>
 <p class="note" style="margin:10px 0 6px">Tap a square to pick its bonus. Tap a row's status to change it.</p>
@@ -221,6 +229,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <li><b>Re-roll chances</b> are estimates. Each die in the game has its own letters, so common letters like E, A, R and S are treated as more likely than Z, J or Q.</li>
 <li><b>Smart pick</b> plans the whole game. 7-square rows are the exception: they're hard to fill (about 1 turn in 5, even with three rolls), so it plans them early, always takes a 7-letter word when you have one, and from move 2 suggests a re-roll for one. Tiles are worth more each move, Otherwise it plays plain and letter-bonus rows early and saves word multipliers (DW, TW, QW) for the last moves. It also weighs your chances of filling every row for the bonus bar. Future rows are estimated from thousands of simulated rolls, so treat it as a strong guide, not a guarantee.</li>
 <li><b>Words</b> come from ENABLE, the public word list most letter-tile games are built on. "Rare" words are valid but less common.</li>
+<li>Playing someone? Scan a screenshot and it reads both scores, or type them under Board. The Smart pick then picks the move most likely to win: safer when you're ahead, bolder when you're behind. The win chance is a rough estimate based on how they've scored so far.</li>
 </ul></details>
 </div>
 <div class="pane" id="gw" hidden>
@@ -538,7 +547,7 @@ const BON=['','DL','TL','QL','DW','TW','QW'],LM={DL:2,TL:3,QL:4},WM={DW:2,TW:3,Q
 const BNAME={'':'No bonus',DL:'Double letter',TL:'Triple letter',QL:'Quad letter',DW:'Double word',TW:'Triple word',QW:'Quad word'};
 const PRESETS=[[3,4,5,6,7],[3,3,4,5,5]];
 const DS=store('dice-solver')||{rack:'BVESLIP',rows:[['','',''],['','','','QW'],['TL','','','',''],['','','','','DL',''],['QL','','','','','','']],used:[0,0,0,0,0]};
-const fixDS=()=>{DS.used=DS.rows.map((r,i)=>DS.used[i]||0);DS.played=DS.rows.map((r,i)=>(DS.played||[])[i]||'');DS.hist=DS.hist||[]};fixDS();
+const fixDS=()=>{if(DS.me===undefined)DS.me=null;if(DS.opp===undefined)DS.opp=null;if(DS.om===undefined)DS.om=null;DS.used=DS.rows.map((r,i)=>DS.used[i]||0);DS.played=DS.rows.map((r,i)=>(DS.played||[])[i]||'');DS.hist=DS.hist||[]};fixDS();
 let EDIT=false;
 const dsave=()=>store('dice-solver',DS);
 const mult=()=>Math.min(DS.used.filter(Boolean).length+1,DS.rows.length);
@@ -551,6 +560,8 @@ function drawDice(){
  $('bline').textContent=`${DS.rows.map(r=>r.length).join('-')} · ${bon} bonus square${bon===1?'':'s'} · move ${mult()} of ${DS.rows.length}${F?` · ${F} full`:''}${P?` · ${P} partly`:''}`;
  $('brd').classList.toggle('editing',EDIT);$('bpanel').hidden=!EDIT;$('bedit').textContent=EDIT?'Done':'Edit board';$('bedit').setAttribute('aria-expanded',EDIT);
  $('undo').hidden=!DS.hist.length;
+ if(document.activeElement!==$('sme'))$('sme').value=DS.me??'';if(document.activeElement!==$('sop'))$('sop').value=DS.opp??'';
+ {const n=DS.rows.length,k=mult();$('som').innerHTML=`<option value="">${k} (auto)</option>`+Array.from({length:n+1},(_,j)=>j).filter(j=>j!==k).map(j=>`<option value="${j}">${j}</option>`).join('');$('som').value=DS.om==null?'':String(DS.om)}
  $('brd').innerHTML=DS.rows.map((r,i)=>{const pw=DS.played[i]||'';
   return`<div class="brow${DS.used[i]?' off':''}">${r.map((b,j)=>{const ch=pw[j]||'',cls=ch?'cell tilef':DS.used[i]&&!pw?'cell done':'cell '+b,txt=ch?esc(ch):(DS.used[i]&&!pw?'':b),lab=`Row ${i+1} square ${j+1}${b?', '+BNAME[b]:''}`;
    return EDIT?`<button class="${cls}" data-r="${i}" data-c="${j}" aria-label="${lab}. Change bonus" aria-haspopup="menu">${txt}</button>`:`<span class="${cls}" aria-label="${lab}">${txt}</span>`}).join('')}<button class="used u${DS.used[i]||0}" data-u="${i}" aria-label="Row ${i+1}: ${['open','full','partly filled'][DS.used[i]||0]}. Tap to change">${['Open','Full','Partly'][DS.used[i]||0]}</button></div>`}).join('');
@@ -574,6 +585,20 @@ const UPL={"302":5.7,"303":11.6,"304":17.7,"312":2.6,"313":6.2,"314":10.4,"322":
 function rowVal(row,n){let s=exL(n)[0],m=1;const nn=Math.min(7,Math.max(3,n));for(let j=0;j<n;j++){const b=row[j]||'';if(LM[b])s+=UPL[''+nn+Math.min(j,nn-1)+LM[b]]||0;if(WM[b])m*=WM[b]}return s*m}
 function rowBase(row){const L=row.length,P=exL(L)[1];return P*rowVal(row,L)+(1-P)*rowVal(row,Math.max(2,L-1))}
 const bonusOf=n=>(n>=2?25:0)+(n>=4?50:0)+(n>=5?100:0);
+// ---- head-to-head: chance to win against the opponent ----
+const CVROW=.6,OPP0=.85;
+function bonusMV(F,rows){let d=[1];for(const r of rows){const p=exL(r.length)[1],nd=Array(d.length+1).fill(0);d.forEach((q,k)=>{nd[k]+=q*(1-p);nd[k+1]+=q*p});d=nd}
+ let m=0,m2=0;d.forEach((q,k)=>{const b=bonusOf(F+k);m+=q*b;m2+=q*b*b});return[m,Math.max(0,m2-m*m)]}
+function futureVar(rows,m0){return rows.slice().sort((a,c)=>orderKey(a)-orderKey(c)).reduce((t,r,j)=>t+(CVROW*rowBase(r)*(m0+j))**2,0)}
+const PHI=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+function oppModel(kNow){const n=DS.rows.length,om=Math.max(0,Math.min(n,DS.om??kNow));
+ // a sensible plan plays the weakest rows first, so early moves score little: judge them against that plan
+ const ord=DS.rows.slice().sort((a,c)=>orderKey(a)-orderKey(c)),pts=ord.map((r,j)=>rowBase(r)*(j+1));
+ const Gb=expBonus(0,ord),bEarly=om?expBonus(0,ord.slice(0,om)):0;
+ const Ek=pts.slice(0,om).reduce((a,b)=>a+b,0)+bEarly,Rp=pts.slice(om).reduce((a,b)=>a+b,0),Rb=Math.max(0,Gb-bEarly);
+ let s=OPP0;if(om>0&&Ek>0){const so=DS.opp/Ek;s=Math.max(.5,Math.min(1.4,(so*om+OPP0*2)/(om+2)))}
+ const fut=s*Rp+Rb*Math.min(1,s),sd=CVROW*s*Math.sqrt(pts.slice(om).reduce((a,b)=>a+b*b,0))+.45*Rb;
+ return{om,n,mean:DS.opp+fut,v:sd*sd+1,fut,s}}
 function expBonus(F,rows){let d=[1];for(const r of rows){const p=exL(r.length)[1],nd=Array(d.length+1).fill(0);d.forEach((q,k)=>{nd[k]+=q*(1-p);nd[k+1]+=q*p});d=nd}return d.reduce((t,q,k)=>t+q*bonusOf(F+k),0)}
 const HARD=7; // rows this long are hard to fill (about 1 in 5 turns), so plan them early
 const orderKey=row=>row.length>=HARD?-1e6+rowBase(row):rowBase(row);
@@ -603,7 +628,14 @@ function dsolve(){
  const fv={};for(const i of openRows){const rest=openRows.filter(j=>j!==i).map(j=>DS.rows[j]),fp=futurePts(rest,kNow+1);fv[i]=[fp+expBonus(F,rest),fp+expBonus(F+1,rest)]}
  for(const x of ALL)x.sv=x.s+fv[x.i][x.full?1:0];
  const seven=ALL.filter(x=>x.full&&x.L>=HARD); // a word that fills a 7-square row is rare: take it
- const smart=(seven.length?seven:ALL).reduce((a,x)=>!a||x.sv>a.sv+.5||(Math.abs(x.sv-a.sv)<=.5&&a.rare&&!x.rare)?x:a,null);
+ const evSmart=(seven.length?seven:ALL).reduce((a,x)=>!a||x.sv>a.sv+.5||(Math.abs(x.sv-a.sv)<=.5&&a.rare&&!x.rare)?x:a,null);
+ let smart=evSmart,OPP=null;
+ const vsOn=DS.opp!=null&&DS.opp!==''&&openRows.length>0;
+ if(vsOn){OPP=oppModel(kNow);const me=+DS.me||0,F0=F;const vv={};
+  for(const i of openRows){const rest=openRows.filter(j=>j!==i).map(j=>DS.rows[j]);vv[i]=[bonusMV(F0,rest),bonusMV(F0+1,rest),futureVar(rest,kNow+1)]}
+  for(const x of ALL){const b=vv[x.i][x.full?1:0];x.mean=me-bonusOf(F0)+x.sv;
+   x.var=vv[x.i][2]+b[1];x.win=PHI((x.mean-OPP.mean)/Math.sqrt(x.var+OPP.v))}
+  smart=(seven.length?seven:ALL).reduce((a,x)=>!a||x.win>a.win+.005||(Math.abs(x.win-a.win)<=.005&&(x.sv>a.sv+.5||(Math.abs(x.sv-a.sv)<=.5&&a.rare&&!x.rare)))?x:a,null)}
  const best=ALL[0]||null,seen=new Set(),key=x=>x.w+'|'+x.i;if(smart)seen.add(key(smart));
  const hi=best&&!seen.has(key(best))?best:null;if(hi)seen.add(key(hi));
  const fill=ALL.find(x=>x.full&&!seen.has(key(x)))||null;if(fill)seen.add(key(fill));
@@ -612,10 +644,13 @@ function dsolve(){
  if(smart){const rest=openRows.filter(j=>j!==smart.i).sort((a,b)=>orderKey(DS.rows[a])-orderKey(DS.rows[b])),last=rest.filter(j=>DS.rows[j].length<HARD).pop()??rest[rest.length-1];
   const gain=best?Math.round(smart.sv-best.sv):0;
   smartWhy=!rest.length?'Your last row, so this is simply the highest score.':smart.full&&smart.L>=HARD?`Fills the 7-square row. 7-letter words are rare (about 1 turn in 5), so take it while you can.`+` Then: ${rest.map((j,n)=>`row ${j+1}${bonTag(DS.rows[j])} on move ${kNow+1+n}`).join(', ')}.`:
-   (best&&key(best)===key(smart)?'Highest score now, and it keeps the best rows for later.':`Scores less now, but saves row ${last+1}${bonTag(DS.rows[last])} for a later move, when tiles are worth more. About ${gain} points better over the game.`)+
+   (best&&key(best)===key(smart)?'Highest score now, and it keeps the best rows for later.':smart.full&&smart.L>=6&&exL(smart.L)[1]<.9?`Fills your ${smart.L}-square row now. ${smart.L}-letter words only turn up about ${Math.round(10*exL(smart.L)[1])} turns in 10, so take it while you have one: it protects the +25 / +50 / +100 bonus. About ${gain} points better over the game than ${best.w} in row ${best.i+1}.`:`Scores less now, but saves row ${last+1}${bonTag(DS.rows[last])} for a later move, when tiles are worth more. About ${gain} points better over the game.`)+
    ` Then: ${rest.map((j,n)=>`row ${j+1}${bonTag(DS.rows[j])} on move ${kNow+1+n}`).join(', ')}.`
-  const alt=ALL.filter(x=>x.i!==smart.i&&x.sv>=smart.sv-3).sort((a,b)=>b.sv-a.sv)[0];
-  if(alt&&rest.length)smartWhy+=` Close call: ${alt.w} in row ${alt.i+1} is about as good.`}
+  const alt=vsOn?null:ALL.filter(x=>x.i!==smart.i&&x.sv>=smart.sv-3).sort((a,b)=>b.sv-a.sv)[0];
+  if(alt&&rest.length)smartWhy+=` Close call: ${alt.w} in row ${alt.i+1} is about as good.`
+  if(vsOn&&rest.length){const pc=x=>Math.round(100*x.win),lead=Math.round(smart.mean-OPP.mean);
+   if(evSmart&&key(evSmart)!==key(smart)&&pc(smart)>pc(evSmart)){smartWhy=(smart.var<evSmart.var?`You're on course to win by about ${lead} points, so this plays it safe. It locks in points and the row bonus instead of ${evSmart.w} in row ${evSmart.i+1}, which scores a bit more on average but is riskier.`:`You're on course to lose by about ${-lead} points, so this takes a chance on a bigger finish. ${evSmart.w} in row ${evSmart.i+1} scores a bit more on average but rarely catches up.`)+` Chance to win: about ${pc(smart)}%, against ${pc(evSmart)}% with ${evSmart.w}.`+(smartWhy.includes(' Then:')?smartWhy.slice(smartWhy.indexOf(' Then:')):'')}
+   else smartWhy+=` Chance to win with this: about ${pc(smart)}%.`}}
  // re-roll ideas: every way to change 1, 2 or 3 dice to fill a row
  let rhtml='',totalR=0;const seven7={};
  DS.rows.forEach((row,i)=>{if(DS.used[i]||DS.rack.length<3)return;const L=row.length,g={};
@@ -639,14 +674,16 @@ function dsolve(){
  const open7=openRows.filter(i=>DS.rows[i].length>=HARD&&!(smart&&smart.i===i&&smart.full));
  if(smart&&open7.length&&kNow>=2&&kNow<DS.rows.length){const i7=open7[0],g=seven7[i7];
   smartWhy+=` Tip: row ${i7+1} needs a 7-letter word, which is hard to get. Before you play, try a re-roll for it${g?`: re-roll ${rr(g)} hoping for ${g.miss.join(' + ')} to make ${g.ws[0].w} (${chance(g)[0]})`:''}.`}
- const picks=[card('sm','Smart pick · best for the game',smart,smartWhy),
+ const picks=[card('sm',vsOn?'Smart pick · best chance to win':'Smart pick · best for the game',smart,smartWhy),
   card('hi','Highest score right now',hi,hi&&hi.full?'Fills the row too, but uses a row worth more later.':"Most points this move, but it doesn't think ahead."),
   card('fi','Fills the row',fill,'Counts toward the +25 / +50 / +100 bar.'),
   card('sa','Safest word',safe,safe&&safe.full?'A common word that fills its row.':'The best common word you can play.')].join('');
- $('dout').innerHTML=prog+`<h3 class="th3">Top picks</h3><div class="picks">${picks}</div><h3 class="th3">Best words for each row <span class="cnt">${totalW} in total</span></h3><table class="dt"><thead><tr><th>Word</th><th class="num">Points</th><th>Fills row</th><th class="pc"><span class="sr">Play</span></th></tr></thead><tbody>${out}</tbody></table>`+swHtml;
+ const vsl=vsOn&&smart?`<div class="vsline">You <b>${+DS.me||0}</b> · Them <b>${DS.opp}</b> after ${OPP.om} of ${OPP.n} moves. They're on course for about <b>${Math.round(OPP.mean)}</b>. Your chance to win with the smart pick: <b class="wc">about ${Math.round(100*smart.win)}%</b>.</div>`:'';
+ $('dout').innerHTML=prog+vsl+`<h3 class="th3">Top picks</h3><div class="picks">${picks}</div><h3 class="th3">Best words for each row <span class="cnt">${totalW} in total</span></h3><table class="dt"><thead><tr><th>Word</th><th class="num">Points</th><th>Fills row</th><th class="pc"><span class="sr">Play</span></th></tr></thead><tbody>${out}</tbody></table>`+swHtml;
 }
 function play(i,w){
- DS.hist.push({i,used:DS.used[i],played:DS.played[i],rack:DS.rack});if(DS.hist.length>20)DS.hist.shift();
+ const Fb=DS.used.filter(u=>u===1).length,pts=score(w,DS.rows[i])+(w.length===DS.rows[i].length?(MS[Fb+1]||0):0);
+ DS.hist.push({i,used:DS.used[i],played:DS.played[i],rack:DS.rack,me:DS.me});if(DS.me!=null||DS.opp!=null)DS.me=(+DS.me||0)+pts;if(DS.hist.length>20)DS.hist.shift();
  const full=w.length===DS.rows[i].length;DS.used[i]=full?1:2;DS.played[i]=w;DS.rack='';$('rack').value='';
  reset();dsave();drawDice();dsolve();
  const left=DS.used.filter(u=>!u).length;
@@ -654,7 +691,7 @@ function play(i,w){
  $('dplay').hidden=false;$('dplay').innerHTML=`Played <b>${esc(w)}</b> in row ${i+1} (${full?'filled the row':'partly filled'}). ${left?`Now tap <b>Roll</b> in the game for move ${mult()}, then scan your screenshot or type the new letters.`:'That was your last row.'} <button class="chip" data-undo="1">Undo</button>`;
  $('dplay').scrollIntoView({behavior:'smooth',block:'center'});
 }
-function undo(){const h=DS.hist.pop();if(!h)return;DS.used[h.i]=h.used;DS.played[h.i]=h.played;DS.rack=h.rack;$('rack').value=h.rack;$('dplay').hidden=true;reset();dsave();drawDice();dsolve()}
+function undo(){const h=DS.hist.pop();if(!h)return;if('me' in h)DS.me=h.me;DS.used[h.i]=h.used;DS.played[h.i]=h.played;DS.rack=h.rack;$('rack').value=h.rack;$('dplay').hidden=true;reset();dsave();drawDice();dsolve()}
 $('dout').addEventListener('click',e=>{const pb=e.target.closest('.play');if(pb){play(+pb.dataset.pi,pb.dataset.pw);return}
  const m=e.target.closest('.more'),d=e.target.closest('[data-dn]'),so=e.target.closest('[data-sort]');
  if(so){SORT=so.dataset.sort;for(const k in SHOW)if(k[0]==='r')delete SHOW[k];dsolve();return}
@@ -663,6 +700,9 @@ $('dout').addEventListener('click',e=>{const pb=e.target.closest('.play');if(pb)
 $('dout').addEventListener('change',e=>{if(e.target.id==='beat'){BEAT=e.target.checked;dsolve()}});
 $('dplay').addEventListener('click',e=>{if(e.target.closest('[data-undo]'))undo()});
 $('undo').onclick=undo;
+$('sme').oninput=e=>{const v=e.target.value;DS.me=v===''?null:Math.max(0,+v);dsave();dsolve()};
+$('sop').oninput=e=>{const v=e.target.value;DS.opp=v===''?null:Math.max(0,+v);dsave();dsolve()};
+$('som').onchange=e=>{DS.om=e.target.value===''?null:+e.target.value;dsave();dsolve()};
 $('rack').oninput=()=>{reset();const v=$('rack').value.replace(/[^a-z]/gi,'').toUpperCase();$('rack').value=v;DS.rack=v;if(v)$('dplay').hidden=true;dsave();drawDice();dsolve()};
 $('bedit').onclick=()=>{EDIT=!EDIT;closePop();drawDice()};
 // bonus menu: pick one bonus in a single tap
@@ -681,15 +721,16 @@ $('brd').onclick=e=>{const c=e.target.closest('button.cell'),u=e.target.closest(
  if(u){const r=+u.dataset.u;DS.used[r]=((DS.used[r]||0)+1)%3;if(!DS.used[r])DS.played[r]='';reset();dsave();drawDice();dsolve()}};
 $('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p.split('-').map(Number);DS.rows=p.map((n,i)=>Array.from({length:n},(_,j)=>(DS.rows[i]||[])[j]||''));reset();dsave();drawDice();dsolve()};
 $('sz').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const r=DS.rows[+b.dataset.sz];if(+b.dataset.d>0){if(r.length<7)r.push('')}else if(r.length>2)r.pop();reset();dsave();drawDice();dsolve()};
-$('newgame').onclick=()=>{DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
+$('newgame').onclick=()=>{DS.me=null;DS.opp=null;DS.om=null;DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
 async function dscan(f){
  if(!f)return;$('dscan').textContent='Reading your screenshot…';$('dplay').hidden=true;
  try{await new Promise(r=>setTimeout(r,30));const o=await OCR.readDice(f);
-  DS.rack=o.rack;DS.rows=o.rows;DS.used=o.used;DS.played=o.rows.map(()=>'');DS.hist=[];EDIT=false;$('dscan').classList.toggle('warn',!!o.unrolled);
+  DS.rack=o.rack;DS.rows=o.rows;DS.used=o.used;DS.played=o.rows.map(()=>'');DS.hist=[];DS.om=null;
+  if(o.scores){DS.me=o.scores[0];DS.opp=o.scores[1]}EDIT=false;$('dscan').classList.toggle('warn',!!o.unrolled);
   reset();$('rack').value=DS.rack;dsave();drawDice();dsolve();
   const full=o.used.filter(u=>u===1).length,part=o.used.filter(u=>u===2).length,bon=o.rows.flat().filter(Boolean).length;
   if(o.unrolled){$('dscan').innerHTML=`<b>Roll your dice first.</b> Your dice still show question marks. Tap <b>Roll</b> in the game so the letters appear, then scan a new screenshot. Your board is loaded (${full} row${full===1?'':'s'} filled, move ${mult()}).`;rkh();return}
-  $('dscan').textContent=`Read ${o.rack.length} dice (${o.rack}) and a ${o.rows.map(r=>r.length).join('-')} board with ${bon} bonus square${bon===1?'':'s'}. ${full} row${full===1?'':'s'} filled${part?`, ${part} partly`:''}. Move ${mult()}. If anything's wrong, fix the letters or tap Edit board.`;
+  $('dscan').textContent=`Read ${o.rack.length} dice (${o.rack}) and a ${o.rows.map(r=>r.length).join('-')} board with ${bon} bonus square${bon===1?'':'s'}. ${full} row${full===1?'':'s'} filled${part?`, ${part} partly`:''}. Move ${mult()}.${o.scores?` Scores: you ${o.scores[0]}, them ${o.scores[1]}.`:" Couldn't read the scores, so type them in under Board."} If anything's wrong, fix the letters or tap Edit board.`;
   rkh();$('dout').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){$('dscan').textContent="Couldn't read a dice board in that picture. Try a full, uncropped screenshot of the game, or type your letters below."}
 }
