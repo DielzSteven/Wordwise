@@ -6,6 +6,16 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.12 · 15 Dec 2026: 5-letter finder upgrades
+- **Added** a box for letters in the word when you don't know the spot ("Letters in the word, spot unknown").
+- **Changed** the results:
+  - The heading reads "Found N words".
+  - Common words (likely answers) are bold and listed first. Rare words now show by default, in lighter text.
+  - Letters you placed are green in each word, and your yellow letters are gold.
+- **Added** five **suggested next words**, picked to rule out the most words.
+- **Added** a **most common letters** chart for the words that fit. Letters you already know have green bars.
+- **Added** **Browse by first or last letter**: tap a letter to see every word that starts or ends with it.
+
 ## 0.11 · 15 Dec 2026: Guess word becomes a 5-letter finder
 - **Changed** the Guess word tab into a simple **5-letter word finder**, replacing the guess rows, points and bonus rows:
   - **Green:** 5 boxes for letters you know are in the right spot. Typing jumps to the next box.
