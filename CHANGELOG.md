@@ -6,6 +6,15 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.11 · 15 Dec 2026: Guess word becomes a 5-letter finder
+- **Changed** the Guess word tab into a simple **5-letter word finder**, replacing the guess rows, points and bonus rows:
+  - **Green:** 5 boxes for letters you know are in the right spot. Typing jumps to the next box.
+  - **Yellow:** 5 boxes for letters in the word but not in that spot. A box can hold several letters.
+  - **Grey:** one box for letters not in the word. A letter that is also green or yellow means "no extra copy".
+- **Added** sorting: best guess first (most common letters) or A to Z, plus Include rare words and Show all.
+- **Kept** the suggested narrowing word when several words still fit.
+- **Changed** the example picture and the how-to panel to match. Load example: after CRANE, you get SHARE, SPARE, STARE, FLARE, GLARE, AWARE.
+
 ## 0.10 · 15 Dec 2026: better word search scanning
 - **Fixed** scanning word searches whose word list is pale pink text on white pills (for example the "How cocoa powder is made" puzzle). The reader now adjusts to the text colour instead of only reading dark text.
 - **Fixed** decorations under the grid (snow, trees) being read as an extra row, which also merged two columns.
