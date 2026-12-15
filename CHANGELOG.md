@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.15 · 15 Dec 2026: rethink of the 6-square row
+- **Changed** how the planner judges hard rows. Every move you leave a row open is another chance to roll a word for it:
+  - **6-square row:** about 4 rolls in 10 give a 6-letter word. Over four moves that's about 99 times in 100, so it can wait.
+  - **7-square row:** under 1 roll in 10 gives a 7-letter word. Even over four moves it's only about 1 in 2, so it's still played as soon as you can.
+  - *From your feedback:* on the DTRETEH board it now plays a plain 3-letter row first instead of TETHER.
+- **Changed** the Smart pick to prefer common words. A rare word must be clearly better (by more than 3 points) to be picked.
+
 ## 0.14 · 15 Dec 2026: play to win against your opponent (Letter dice)
 - **Added** scores to the dice tab: You, Them, and how many moves they've played.
   - The dice scan now reads both scores from the top of your screenshot. It's checked on 25 past screenshots.

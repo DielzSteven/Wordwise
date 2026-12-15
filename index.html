@@ -587,7 +587,7 @@ function rowBase(row){const L=row.length,P=exL(L)[1];return P*rowVal(row,L)+(1-P
 const bonusOf=n=>(n>=2?25:0)+(n>=4?50:0)+(n>=5?100:0);
 // ---- head-to-head: chance to win against the opponent ----
 const CVROW=.6,OPP0=.85;
-function bonusMV(F,rows){let d=[1];for(const r of rows){const p=exL(r.length)[1],nd=Array(d.length+1).fill(0);d.forEach((q,k)=>{nd[k]+=q*(1-p);nd[k+1]+=q*p});d=nd}
+function bonusMV(F,rows){let d=[1];for(const r of rows){const p=pAny(r.length,rows.length),nd=Array(d.length+1).fill(0);d.forEach((q,k)=>{nd[k]+=q*(1-p);nd[k+1]+=q*p});d=nd}
  let m=0,m2=0;d.forEach((q,k)=>{const b=bonusOf(F+k);m+=q*b;m2+=q*b*b});return[m,Math.max(0,m2-m*m)]}
 function futureVar(rows,m0){return rows.slice().sort((a,c)=>orderKey(a)-orderKey(c)).reduce((t,r,j)=>t+(CVROW*rowBase(r)*(m0+j))**2,0)}
 const PHI=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
@@ -599,7 +599,8 @@ function oppModel(kNow){const n=DS.rows.length,om=Math.max(0,Math.min(n,DS.om??k
  let s=OPP0;if(om>0&&Ek>0){const so=DS.opp/Ek;s=Math.max(.5,Math.min(1.4,(so*om+OPP0*2)/(om+2)))}
  const fut=s*Rp+Rb*Math.min(1,s),sd=CVROW*s*Math.sqrt(pts.slice(om).reduce((a,b)=>a+b*b,0))+.45*Rb;
  return{om,n,mean:DS.opp+fut,v:sd*sd+1,fut,s}}
-function expBonus(F,rows){let d=[1];for(const r of rows){const p=exL(r.length)[1],nd=Array(d.length+1).fill(0);d.forEach((q,k)=>{nd[k]+=q*(1-p);nd[k+1]+=q*p});d=nd}return d.reduce((t,q,k)=>t+q*bonusOf(F+k),0)}
+const pAny=(L,k)=>1-Math.pow(1-exL(L)[1],Math.max(1,k));
+function expBonus(F,rows){let d=[1];for(const r of rows){const p=pAny(r.length,rows.length),nd=Array(d.length+1).fill(0);d.forEach((q,k)=>{nd[k]+=q*(1-p);nd[k+1]+=q*p});d=nd}return d.reduce((t,q,k)=>t+q*bonusOf(F+k),0)}
 const HARD=7; // rows this long are hard to fill (about 1 in 5 turns), so plan them early
 const orderKey=row=>row.length>=HARD?-1e6+rowBase(row):rowBase(row);
 function futurePts(rows,m0){return rows.slice().sort((a,c)=>orderKey(a)-orderKey(c)).reduce((t,r,j)=>t+rowBase(r)*(m0+j),0)}
@@ -628,14 +629,15 @@ function dsolve(){
  const fv={};for(const i of openRows){const rest=openRows.filter(j=>j!==i).map(j=>DS.rows[j]),fp=futurePts(rest,kNow+1);fv[i]=[fp+expBonus(F,rest),fp+expBonus(F+1,rest)]}
  for(const x of ALL)x.sv=x.s+fv[x.i][x.full?1:0];
  const seven=ALL.filter(x=>x.full&&x.L>=HARD); // a word that fills a 7-square row is rare: take it
- const evSmart=(seven.length?seven:ALL).reduce((a,x)=>!a||x.sv>a.sv+.5||(Math.abs(x.sv-a.sv)<=.5&&a.rare&&!x.rare)?x:a,null);
+ const adj=x=>x.sv-(x.rare?3:0); // a rare word must be clearly better: the game may not take it, and it's harder to trust
+ const evSmart=(seven.length?seven:ALL).reduce((a,x)=>!a||adj(x)>adj(a)+.5||(Math.abs(adj(x)-adj(a))<=.5&&a.rare&&!x.rare)?x:a,null);
  let smart=evSmart,OPP=null;
  const vsOn=DS.opp!=null&&DS.opp!==''&&openRows.length>0;
  if(vsOn){OPP=oppModel(kNow);const me=+DS.me||0,F0=F;const vv={};
   for(const i of openRows){const rest=openRows.filter(j=>j!==i).map(j=>DS.rows[j]);vv[i]=[bonusMV(F0,rest),bonusMV(F0+1,rest),futureVar(rest,kNow+1)]}
   for(const x of ALL){const b=vv[x.i][x.full?1:0];x.mean=me-bonusOf(F0)+x.sv;
    x.var=vv[x.i][2]+b[1];x.win=PHI((x.mean-OPP.mean)/Math.sqrt(x.var+OPP.v))}
-  smart=(seven.length?seven:ALL).reduce((a,x)=>!a||x.win>a.win+.005||(Math.abs(x.win-a.win)<=.005&&(x.sv>a.sv+.5||(Math.abs(x.sv-a.sv)<=.5&&a.rare&&!x.rare)))?x:a,null)}
+  smart=(seven.length?seven:ALL).reduce((a,x)=>!a||x.win>a.win+.005||(Math.abs(x.win-a.win)<=.005&&(adj(x)>adj(a)+.5||(Math.abs(adj(x)-adj(a))<=.5&&a.rare&&!x.rare)))||(x.win>a.win-.005&&a.rare&&!x.rare&&adj(x)>=adj(a)-.5)?x:a,null)}
  const best=ALL[0]||null,seen=new Set(),key=x=>x.w+'|'+x.i;if(smart)seen.add(key(smart));
  const hi=best&&!seen.has(key(best))?best:null;if(hi)seen.add(key(hi));
  const fill=ALL.find(x=>x.full&&!seen.has(key(x)))||null;if(fill)seen.add(key(fill));
@@ -644,7 +646,7 @@ function dsolve(){
  if(smart){const rest=openRows.filter(j=>j!==smart.i).sort((a,b)=>orderKey(DS.rows[a])-orderKey(DS.rows[b])),last=rest.filter(j=>DS.rows[j].length<HARD).pop()??rest[rest.length-1];
   const gain=best?Math.round(smart.sv-best.sv):0;
   smartWhy=!rest.length?'Your last row, so this is simply the highest score.':smart.full&&smart.L>=HARD?`Fills the 7-square row. 7-letter words are rare (about 1 turn in 5), so take it while you can.`+` Then: ${rest.map((j,n)=>`row ${j+1}${bonTag(DS.rows[j])} on move ${kNow+1+n}`).join(', ')}.`:
-   (best&&key(best)===key(smart)?'Highest score now, and it keeps the best rows for later.':smart.full&&smart.L>=6&&exL(smart.L)[1]<.9?`Fills your ${smart.L}-square row now. ${smart.L}-letter words only turn up about ${Math.round(10*exL(smart.L)[1])} turns in 10, so take it while you have one: it protects the +25 / +50 / +100 bonus. About ${gain} points better over the game than ${best.w} in row ${best.i+1}.`:`Scores less now, but saves row ${last+1}${bonTag(DS.rows[last])} for a later move, when tiles are worth more. About ${gain} points better over the game.`)+
+   (best&&key(best)===key(smart)?'Highest score now, and it keeps the best rows for later.':smart.full&&smart.L>=6&&pAny(smart.L,openRows.length-1)<.85?`Fills your ${smart.L}-square row now. Even with ${openRows.length-1} more moves to try, you'd only fill it about ${Math.round(10*pAny(smart.L,openRows.length-1))} times in 10, so take it while you have the word: it protects the +25 / +50 / +100 bonus. About ${gain} points better over the game than ${best.w} in row ${best.i+1}.`:`Scores less now, but saves row ${last+1}${bonTag(DS.rows[last])} for a later move, when tiles are worth more. About ${gain} points better over the game.`)+
    ` Then: ${rest.map((j,n)=>`row ${j+1}${bonTag(DS.rows[j])} on move ${kNow+1+n}`).join(', ')}.`
   const alt=vsOn?null:ALL.filter(x=>x.i!==smart.i&&x.sv>=smart.sv-3).sort((a,b)=>b.sv-a.sv)[0];
   if(alt&&rest.length)smartWhy+=` Close call: ${alt.w} in row ${alt.i+1} is about as good.`
