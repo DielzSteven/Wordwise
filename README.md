@@ -8,6 +8,7 @@ A free word puzzle solver that runs in the browser.
 - **Slide words**: solve sliding-column rounds from 3 to 7 letters.
 - **Crossword**: find every word that fits a pattern like `C_O_S_O_D`.
 - **Letter dice**: scan or type your dice and board to get the best-scoring word for each row, plus re-roll ideas.
+- **Guess word**: mark each guess's colours to see every word that still fits, ranked by points, plus the best next guess.
 
 Screenshots are read on the device. Nothing is uploaded.
 
@@ -17,6 +18,7 @@ Screenshots are read on the device. Nothing is uploaded.
 |---|---|
 | `index.html` | The whole site: layout, styles and solver logic |
 | `ocr.js` | Reads word search grids and dice boards from screenshots |
+| `CHANGELOG.md` | Every change to WordWise, newest first |
 | `words.json` | Word list (ENABLE, public domain, about 168,000 words, with slurs removed) |
 
 ## Run it
