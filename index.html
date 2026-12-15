@@ -250,6 +250,19 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .gwlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .gww{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:800;letter-spacing:2px;font-size:17px}
 .gww.rare{font-weight:500;color:var(--mute)}
+.gww{flex-direction:column;line-height:1.15;padding:4px 2px}.gww small{font-size:11px;letter-spacing:0;font-weight:700;color:var(--mute)}
+.gww.hit{border:2px solid var(--grn);background:color-mix(in srgb,var(--grn) 14%,var(--card))}.gww.hit small{color:var(--grn)}
+.gwsc{border:1.5px solid var(--line);border-radius:16px;padding:4px 14px 12px;margin-top:16px}
+.gwsc summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.gwsc summary::-webkit-details-marker{display:none}.gwsc summary::after{content:"+";margin-left:auto;color:var(--acc);font-size:20px}.gwsc[open] summary::after{content:"−"}
+.gwrows{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.gwrows button{min-width:52px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:800;cursor:pointer;padding:0 8px;line-height:1.1}
+.gwrows button small{display:block;font-size:11px;color:var(--mute)}
+.gwrows button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.gwrows button[aria-pressed=true] small{color:#fff}
+.gwbs{display:grid;grid-template-columns:repeat(5,minmax(0,64px));gap:8px}
+.gwbs button{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer;padding:0;color:var(--mute);font-size:13px}
+.gwbs button.b3{background:#8cbf4f;border-color:#8cbf4f;color:#fff;font-size:18px}.gwbs button.b2{background:#5aa2dc;border-color:#5aa2dc;color:#fff;font-size:18px}
+#gwtarget{width:100%;max-width:160px;font:inherit;font-weight:800;font-size:20px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:10px 12px}
 .gww em{font-style:normal;color:var(--grn)}.gww u{text-decoration:none;color:light-dark(#b8860b,var(--yel))}
 .gwsug{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gwsug span{background:var(--card);border:1.5px solid var(--acc);border-radius:20px;padding:6px 14px;font-weight:800;letter-spacing:1px;color:var(--acc)}
 .gwfreq{display:grid;gap:5px;margin-top:8px;max-width:520px}
@@ -269,10 +282,19 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <input type="text" id="gwa" autocomplete="off" spellcheck="false" placeholder="like RT"></div>
 <div class="gwsec"><label class="fl" for="gwx"><i style="background:var(--gry)"></i>Grey letters</label><p class="gwhint">Letters that aren't in the word.</p>
 <input type="text" id="gwx" autocomplete="off" spellcheck="false" placeholder="like CN"></div>
+<details class="gwsc" id="gwsc"><summary>★ Score check <span style="font-weight:600;color:var(--mute);font-size:14px">(optional, for games with bonus rows)</span></summary>
+<p class="gwhint">Which row are you on?</p>
+<div class="gwrows" id="gwrows"></div>
+<p class="gwhint">Tap each spot to match the row's bonus squares: none → DL → TL.</p>
+<div class="gwbs" id="gwbs"></div>
+<label class="fl" for="gwtarget" style="margin-top:14px">Points to earn 3 stars</label>
+<input type="number" id="gwtarget" min="0" max="999" inputmode="numeric" placeholder="like 114">
+<p class="gwhint" style="margin-top:8px">The 3-star target matches the answer's score on row 3. Once you reach row 3 and see its squares, the word that scores exactly the target is almost certainly the answer.</p>
+</details>
 <div class="row"><button class="btn o" id="gwclear">Clear all</button><button class="btn o" id="gwex">Load example</button></div>
 <h3 class="th3" id="gwhead">Loading words…</h3>
 <p class="note" id="gwsum" style="margin-top:0"></p>
-<div class="gwopts"><label><input type="checkbox" id="gwrare"> Include rare words</label><label>Sort <select id="gwsort"><option value="best">Best guess first</option><option value="az">A to Z</option></select></label></div>
+<div class="gwopts"><label><input type="checkbox" id="gwrare"> Include rare words</label><label>Sort <select id="gwsort"><option value="best">Best guess first</option><option value="pts">Most points</option><option value="az">A to Z</option></select></label></div>
 <div class="gwpick" id="gwpick" hidden></div>
 <div class="gwlist" id="gwlist"></div>
 <button class="more" id="gwmore" hidden style="margin-top:10px">Show all</button>
@@ -286,6 +308,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <li>If a letter is green or yellow once and grey in another spot, put it in the grey box too. That means the word has no extra copy of it.</li>
 <li>"Best guess first" puts words with the most common letters on top, so your next guess tells you the most.</li>
 <li>When lots of words still fit, play one of the suggested next words instead of guessing one answer. They're picked to rule out the most words.</li>
+<li>Score check: in games with bonus rows (TW, TW, TW, DW, DW, then none), only the answer scores. You get its letter points, with that row's TL and DL squares, times the row's TW or DW. Each row's squares show up only once you reach it.</li>
 <li>Bold words are common words, the likeliest answers. Green letters in the list are ones you placed, and gold ones are your yellow letters.</li>
 </ul></details>
 </div>
@@ -675,7 +698,8 @@ $('dfile').onchange=e=>{dscan(e.target.files[0]);e.target.value=''};
 drawDice();
 const rkh=()=>document.documentElement.style.setProperty('--rk',(62+($('rackbar').offsetHeight||64))+'px');addEventListener('resize',rkh);$('m4').addEventListener('click',()=>setTimeout(rkh,0));
 // ---- guess word: 5-letter word finder (green, yellow and grey letters) ----
-let GS={g:['','','','',''],y:['','','','',''],a:'',x:'',rare:true,sort:'best'};
+let GS={g:['','','','',''],y:['','','','',''],a:'',x:'',rare:true,sort:'best',row:0,b:[0,0,0,0,0],t:0,sc:false};
+const GMULT=[3,3,3,2,2,1],GROWN=['TW','TW','TW','DW','DW','×1'];
 {const s=store('gw-finder2');if(s&&Array.isArray(s.g)&&Array.isArray(s.y))GS=Object.assign(GS,s)}
 let gwAll=false,gwJob=0,GC5=null,GR5=null,GALL=null;
 const gwCnt=new Int8Array(26);
@@ -684,6 +708,8 @@ const gwPat=(g,a)=>{gwCnt.fill(0);const r=[0,0,0,0,0];for(let i=0;i<5;i++){if(g.
  return r[0]+3*r[1]+9*r[2]+27*r[3]+81*r[4]};
 const gwClean=t=>t.toUpperCase().replace(/[^A-Z]/g,'');
 const gwSave=()=>store('gw-finder2',GS);
+const gwPts=w=>{let s=0;for(let i=0;i<5;i++)s+=VAL[w[i]]*(GS.b[i]||1);return s*GMULT[GS.row]};
+const gwOn=()=>GS.sc||GS.t>0||GS.b.some(Boolean);
 const gwEmpty=()=>GS.g.every(c=>!c)&&GS.y.every(c=>!c)&&!GS.x&&!GS.a;
 function gwRule(){
  // fewest copies each known letter needs; a grey letter that is also green/yellow means "no more copies"
@@ -700,7 +726,11 @@ function gwFill(){
  $('gwy').querySelectorAll('input').forEach((e,i)=>{if(gwClean(e.value)!==GS.y[i])e.value=GS.y[i]});
  if(gwClean($('gwx').value)!==GS.x)$('gwx').value=GS.x;
  if(gwClean($('gwa').value)!==GS.a)$('gwa').value=GS.a;
- $('gwrare').checked=GS.rare;$('gwsort').value=GS.sort}
+ $('gwrare').checked=GS.rare;$('gwsort').value=GS.sort;
+ $('gwtarget').value=GS.t||'';$('gwsc').open=gwOn();gwBon()}
+function gwBon(){
+ $('gwrows').innerHTML=GROWN.map((m,i)=>`<button data-row="${i}" aria-pressed="${GS.row===i}">${i+1}<small>${m}</small></button>`).join('');
+ $('gwbs').innerHTML=GS.b.map((v,i)=>`<button data-b="${i}" class="b${v}" aria-label="Spot ${i+1}: ${v===3?'triple letter':v===2?'double letter':'no bonus'}">${v===3?'TL':v===2?'DL':i+1}</button>`).join('')}
 function gwSolve(){
  if(!CW){$('gwhead').textContent='Loading words…';return}
  if(!GC5){GC5=CL.filter(w=>w.length===5);GR5=RL.filter(w=>w.length===5);GALL=new Set([...GC5,...GR5])}
@@ -710,14 +740,16 @@ function gwSolve(){
  const cand=c.length?c:r,f=new Float64Array(26);for(const w of cand)for(const l of new Set(w))f[l.charCodeAt(0)-65]++;
  const sc=w=>{let s=0;for(const l of new Set(w))s+=f[l.charCodeAt(0)-65];return s};
  let all=c.map(w=>[w,0]).concat(r.map(w=>[w,1]));
- if(GS.sort==='az')all.sort((a,b)=>a[0]<b[0]?-1:1);else all=all.map(x=>[x[0],x[1],sc(x[0])]).sort((a,b)=>a[1]-b[1]||b[2]-a[2]||(a[0]<b[0]?-1:1));
+ const on=gwOn(),T=GS.t;
+ if(GS.sort==='az')all.sort((a,b)=>a[0]<b[0]?-1:1);else if(GS.sort==='pts')all.sort((a,b)=>a[1]-b[1]||gwPts(b[0])-gwPts(a[0])||(a[0]<b[0]?-1:1));else all=all.map(x=>[x[0],x[1],sc(x[0])]).sort((a,b)=>a[1]-b[1]||b[2]-a[2]||(a[0]<b[0]?-1:1));
  const n=all.length,blank=gwEmpty();
- const nc=all.filter(x=>!x[1]).length;
+ if(on&&T>0)all.sort((a,b)=>(gwPts(b[0])===T)-(gwPts(a[0])===T));
+ const nc=all.filter(x=>!x[1]).length,hits=on&&T>0?all.filter(x=>gwPts(x[0])===T):[];
  $('gwhead').textContent=blank?`${n.toLocaleString()} five-letter words`:n===0?'No words fit':n===1?'Found 1 word':`Found ${n.toLocaleString()} words`;
- $('gwsum').textContent=blank?'Add the green, yellow and grey letters from your guesses to narrow them down.':n===0?(GS.rare?'Check the letters. One may be in the wrong box.':'Check the letters, or tick Include rare words.'):n===1?'That should be your answer.':GS.rare&&nc<n?`${nc.toLocaleString()} are common words and likely answers, shown in bold first.`:'';
+ $('gwsum').textContent=blank?'Add the green, yellow and grey letters from your guesses to narrow them down.':n===0?(GS.rare?'Check the letters. One may be in the wrong box.':'Check the letters, or tick Include rare words.'):n===1?'That should be your answer.':hits.length===1?`${hits[0][0]} scores exactly ${T} on row ${GS.row+1}, so it's most likely the answer.`:hits.length>1?`${hits.length} words score exactly ${T} on row ${GS.row+1}: ${hits.slice(0,5).map(x=>x[0]).join(', ')}.`:on&&T>0&&n?`No word scores exactly ${T} on row ${GS.row+1}. Check the row and its bonus squares.`:GS.rare&&nc<n?`${nc.toLocaleString()} are common words and likely answers, shown in bold first.`:'';
  const lim=gwAll?n:60;
  const ys=new Set(GS.y.join('')+GS.a);
- $('gwlist').innerHTML=all.slice(0,lim).map(([w,q])=>`<span class="gww${q?' rare':''}">${[...w].map((l,i)=>GS.g[i]===l?`<em>${l}</em>`:ys.has(l)?`<u>${l}</u>`:l).join('')}</span>`).join('');
+ $('gwlist').innerHTML=all.slice(0,lim).map(([w,q])=>{const p=on?gwPts(w):0,h=on&&T>0&&p===T;return`<span class="gww${q?' rare':''}${h?' hit':''}"><span>${[...w].map((l,i)=>GS.g[i]===l?`<em>${l}</em>`:ys.has(l)?`<u>${l}</u>`:l).join('')}</span>${on?`<small>${p} pts${h?' ★':''}</small>`:''}</span>`}).join('');
  // letter chart for the words that fit
  $('gwfwrap').hidden=blank||cand.length<3;
  if(!$('gwfwrap').hidden){const known=new Set(GS.g.join('')+GS.y.join('')+GS.a),fr=[...f].map((v,i)=>[String.fromCharCode(65+i),v]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -747,8 +779,12 @@ $('gwg').querySelectorAll('input').forEach((e,i,a)=>{
 $('gwy').querySelectorAll('input').forEach((e,i)=>{e.oninput=()=>{const v=[...new Set(gwClean(e.value))].join('');e.value=v;GS.y[i]=v;gwRender()}});
 $('gwa').oninput=e=>{const v=[...new Set(gwClean(e.target.value))].join('');e.target.value=v;GS.a=v;gwRender()};
 $('gwx').oninput=e=>{const v=[...new Set(gwClean(e.target.value))].join('');e.target.value=v;GS.x=v;gwRender()};
-$('gwclear').onclick=()=>{GS.g=['','','','',''];GS.y=['','','','',''];GS.x='';GS.a='';gwFill();gwRender();$('gwg0').focus()};
-$('gwex').onclick=()=>{GS.g=['','','A','','E'];GS.y=['','R','','',''];GS.a='';GS.x='CN';gwFill();gwRender()};
+$('gwclear').onclick=()=>{GS.g=['','','','',''];GS.y=['','','','',''];GS.x='';GS.a='';GS.row=0;GS.b=[0,0,0,0,0];GS.t=0;gwFill();gwRender();$('gwg0').focus()};
+$('gwex').onclick=()=>{GS.g=['','O','U','','E'];GS.y=['L','E','','',''];GS.a='';GS.x='DAIRS';GS.row=2;GS.b=[3,0,2,0,0];GS.t=114;GS.sc=true;gwFill();gwRender()};
+$('gwrows').onclick=e=>{const b=e.target.closest('[data-row]');if(!b)return;GS.row=+b.dataset.row;GS.b=[0,0,0,0,0];gwBon();gwRender()};
+$('gwbs').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const i=+b.dataset.b;GS.b[i]=GS.b[i]===0?2:GS.b[i]===2?3:0;gwBon();gwRender()};
+$('gwtarget').oninput=e=>{GS.t=Math.max(0,parseInt(e.target.value)||0);gwRender()};
+$('gwsc').ontoggle=()=>{if(GS.sc!==$('gwsc').open){GS.sc=$('gwsc').open;gwRender()}};
 $('gwmore').onclick=()=>{gwAll=true;gwSolve()};
 $('gwrare').onchange=e=>{GS.rare=e.target.checked;gwRender()};
 $('gwsort').onchange=e=>{GS.sort=e.target.value;gwRender()};

@@ -6,6 +6,15 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.13 · 15 Dec 2026: Score check for bonus-row games
+- **Added** a **Score check** to the Guess word tab, for games where each row has a bonus (TW, TW, TW, DW, DW, then none):
+  - Pick the row you're on, tap each spot to set its bonus (none → DL → TL), and enter the points needed for 3 stars.
+  - Each word shows what it would score on that row.
+  - A word that scores exactly the target is highlighted with a ★ and listed first.
+- **Added** a "Most points" sort option.
+- **Changed** Load example to a real puzzle: after DEAIR and LOUSE, with a 114-point target, it picks JOULE over BOULE.
+- **Finding:** only the answer scores. You get its letter points with that row's TL/DL squares, times the row's TW or DW. Each row's squares appear only when you reach it. The 3-star target matched the answer's score on row 3 (JOULE: 132 on row 1, 120 on row 2, 114 on row 3).
+
 ## 0.12 · 15 Dec 2026: 5-letter finder upgrades
 - **Added** a box for letters in the word when you don't know the spot ("Letters in the word, spot unknown").
 - **Changed** the results:
