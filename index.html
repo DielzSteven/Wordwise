@@ -135,6 +135,8 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .dt th,.dt td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .dt thead th{font-size:13px;color:var(--mute);font-weight:800}
 .dt .num{text-align:right;font-weight:800;white-space:nowrap}
+.dt tbody.shut tr:not(.grp){display:none}
+.dt .gtog{float:right;margin-left:10px;font:inherit;font-size:12px;font-weight:800;color:var(--acc);background:var(--card);border:1.5px solid var(--acc);border-radius:999px;padding:3px 12px;min-height:30px;cursor:pointer}
 .dt tr.grp th{background:var(--soft);color:var(--acc);font-size:14px;padding:8px 10px;border-radius:0}
 .dt tr.top td{background:color-mix(in srgb,#ffc21a 22%,transparent)}
 .dt td b{letter-spacing:.5px}
@@ -239,9 +241,7 @@ details.sect .sbody{padding:0 12px 12px}
 <div class="brd" id="brd"></div>
 <div id="bpanel" hidden>
 <p class="note" style="margin:10px 0 6px">Tap a square to pick its bonus. Tap a row's status to change it.</p>
-<p class="fl" style="margin:12px 0 6px">Layout</p>
-<div class="chips" id="presets"></div>
-<details class="sizes"><summary>Custom row sizes</summary><div id="sz"></div></details>
+<details class="sizes"><summary>Row sizes (if the scan got them wrong)</summary><div id="sz"></div></details>
 <button class="chip" id="newgame" style="margin-top:10px">Start a new game</button>
 </div>
 <div class="pop" id="pop" hidden role="menu" aria-label="Choose a bonus"></div>
@@ -593,7 +593,7 @@ function drawDice(){drawMini(null);
  $('brd').innerHTML=DS.rows.map((r,i)=>{const pw=DS.played[i]||'';
   return`<div class="brow${DS.used[i]?' off':''}">${r.map((b,j)=>{const ch=pw[j]||'',cls=ch?'cell tilef':DS.used[i]&&!pw?'cell done':'cell '+b,txt=ch?esc(ch):(DS.used[i]&&!pw?'':b),lab=`Row ${i+1} square ${j+1}${b?', '+BNAME[b]:''}`;
    return EDIT?`<button class="${cls}" data-r="${i}" data-c="${j}" aria-label="${lab}. Change bonus" aria-haspopup="menu">${txt}</button>`:`<span class="${cls}" aria-label="${lab}">${txt}</span>`}).join('')}<button class="used u${DS.used[i]||0}" data-u="${i}" aria-label="Row ${i+1}: ${['open','full','partly filled'][DS.used[i]||0]}. Tap to change">${['Open','Full','Partly'][DS.used[i]||0]}</button></div>`}).join('');
- $('presets').innerHTML=PRESETS.map(p=>{const on=p.join()===DS.rows.map(r=>r.length).join();return`<button class="chip preset" data-p="${p.join('-')}" aria-pressed="${on}"><span class="pv">${p.map(n=>`<i style="width:${n*5}px"></i>`).join('')}</span>${p.join('-')}</button>`}).join('');
+ if($('presets'))$('presets').innerHTML=PRESETS.map(p=>{const on=p.join()===DS.rows.map(r=>r.length).join();return`<button class="chip preset" data-p="${p.join('-')}" aria-pressed="${on}"><span class="pv">${p.map(n=>`<i style="width:${n*5}px"></i>`).join('')}</span>${p.join('-')}</button>`}).join('');
  $('sz').innerHTML=DS.rows.map((r,i)=>`<div class="szr"><span>Row ${i+1}</span><button class="chip" data-sz="${i}" data-d="-1" aria-label="Remove a square from row ${i+1}">−</button><b>${r.length}</b><button class="chip" data-sz="${i}" data-d="1" aria-label="Add a square to row ${i+1}">+</button></div>`).join('');
 }
 function score(w,row){let s=0,m=1;const k=mult();[...w].forEach((ch,i)=>{const b=row[i]||'';s+=(VAL[ch]||0)*k*(LM[b]||1);m*=WM[b]||1});return s*m}
@@ -657,7 +657,7 @@ function dsolve(){
   const bf=all.find(x=>x.full),nf=all.filter(x=>x.full).length;bestFull[i]=bf?bf.t:-1;
   for(const x of all)ALL.push({...x,L,i});
   const list=all.slice(0,shown('w'+i));if(bf&&!list.includes(bf))list.push(bf);
-  return`<tr class="grp"><th colspan="4">Row ${i+1} · ${L} squares${row.some(Boolean)?' · '+row.map((b,j)=>b?b+' on '+(j+1):'').filter(Boolean).join(', '):''}${openRows.length>1?`<span class="pmove">${L>=HARD&&!bf?'fill as soon as you can':planMove[i]===kNow?'best played now':'best on move '+planMove[i]}</span>`:''}<span class="cnt">${all.length} words · ${nf} fill the row</span></th></tr>${list.length?list.map((x,n)=>`<tr${n===0?' class="top"':''}><td>${tag(x)}</td><td class="num">${x.t}${x.bonus?`<small class="incl">incl. +${x.bonus}</small>`:''}</td><td>${x.full?'<span class="yes">Yes</span>':'<span class="no2">No</span>'}</td><td class="pc">${playBtn(x,i)}</td></tr>`).join('')+more('w'+i,all.length,4)+(bf?'':'<tr><td colspan="4" class="nt">No word fills this whole row with these letters.</td></tr>'):'<tr><td colspan="4" class="nt">No word fits this row with these letters.</td></tr>'}`}).join('');
+  return`<tbody class="gb${GOPEN.has('w'+i)?'':' shut'}" data-g="w${i}"><tr class="grp"><th colspan="4">${gtog('w'+i)}Row ${i+1} · ${L} squares${row.some(Boolean)?' · '+row.map((b,j)=>b?b+' on '+(j+1):'').filter(Boolean).join(', '):''}${openRows.length>1?`<span class="pmove">${L>=HARD&&!bf?'fill as soon as you can':planMove[i]===kNow?'best played now':'best on move '+planMove[i]}</span>`:''}<span class="cnt">${all.length} words · ${nf} fill the row</span></th></tr>${list.length?list.map((x,n)=>`<tr${n===0?' class="top"':''}><td>${tag(x)}</td><td class="num">${x.t}${x.bonus?`<small class="incl">incl. +${x.bonus}</small>`:''}</td><td>${x.full?'<span class="yes">Yes</span>':'<span class="no2">No</span>'}</td><td class="pc">${playBtn(x,i)}</td></tr>`).join('')+more('w'+i,all.length,4)+(bf?'':'<tr><td colspan="4" class="nt">No word fills this whole row with these letters.</td></tr>'):'<tr><td colspan="4" class="nt">No word fits this row with these letters.</td></tr>'}</tbody>`}).join('');
  ALL.sort((a,b)=>b.t-a.t||b.full-a.full||a.rare-b.rare);
  const fv={};for(const i of openRows){const rest=openRows.filter(j=>j!==i).map(j=>DS.rows[j]),fp=futurePts(rest,kNow+1);fv[i]=[fp+expBonus(F,rest),fp+expBonus(F+1,rest)]}
  for(const x of ALL)x.sv=x.s+fv[x.i][x.full?1:0];
@@ -702,10 +702,10 @@ function dsolve(){
   const arr=Object.values(g).filter(x=>(!DN||x.n===DN)&&(!BEAT||x.t>bestFull[i])).sort(SORTS[SORT]);
   if(L>=HARD&&arr.length){const g1=arr.slice().sort((a,b)=>b.e-a.e)[0];g1.ws.sort((a,b)=>a.rare-b.rare||b.t-a.t);seven7[i]=g1}
   totalR+=arr.length;if(!arr.length)return;
-  rhtml+=`<tr class="grp"><th colspan="6">Row ${i+1} · ${L} squares<span class="cnt">${arr.length} ideas</span></th></tr>`+arr.slice(0,shown('r'+i)).map(x=>{x.ws.sort((a,b)=>a.rare-b.rare||b.t-a.t);const c=chance(x),ws=x.ws.slice(0,12).map(y=>`<b>${esc(y.w)}</b>${y.rare?' <small class="rare">rare</small>':''}`).join(', ')+(x.ws.length>12?` <small class="rare">+${x.ws.length-12} more</small>`:'');
-   return`<tr><td class="m"><span class="swp">${esc(rr(x))} → ${x.miss.map(esc).join(' + ')}</span><small class="ch ${c[1]}">${c[0]}</small></td><td class="d">${esc(rr(x))}</td><td class="d"><b>${x.miss.map(esc).join(' + ')}</b></td><td>${ws}</td><td class="num">${x.t}</td><td class="d"><small class="ch ${c[1]}">${c[0]}</small></td></tr>`}).join('')+more('r'+i,arr.length,6)});
+  rhtml+=`<tbody class="gb${GOPEN.has('r'+i)?'':' shut'}" data-g="r${i}"><tr class="grp"><th colspan="6">${gtog('r'+i)}Row ${i+1} · ${L} squares<span class="cnt">${arr.length} ideas</span></th></tr>`+arr.slice(0,shown('r'+i)).map(x=>{x.ws.sort((a,b)=>a.rare-b.rare||b.t-a.t);const c=chance(x),ws=x.ws.slice(0,12).map(y=>`<b>${esc(y.w)}</b>${y.rare?' <small class="rare">rare</small>':''}`).join(', ')+(x.ws.length>12?` <small class="rare">+${x.ws.length-12} more</small>`:'');
+   return`<tr><td class="m"><span class="swp">${esc(rr(x))} → ${x.miss.map(esc).join(' + ')}</span><small class="ch ${c[1]}">${c[0]}</small></td><td class="d">${esc(rr(x))}</td><td class="d"><b>${x.miss.map(esc).join(' + ')}</b></td><td>${ws}</td><td class="num">${x.t}</td><td class="d"><small class="ch ${c[1]}">${c[0]}</small></td></tr>`}).join('')+more('r'+i,arr.length,6)+'</tbody>'});
  const ctl=`<div class="rbar"><div class="rctl"><span>Sort:</span>${[['best','Best bet'],['chance','Chance'],['points','Points']].map(([k,v])=>`<button class="chip" data-sort="${k}" aria-pressed="${SORT===k}">${v}</button>`).join('')}</div><div class="rctl"><span>Dice:</span>${['All',1,2,3].map((v,j)=>`<button class="chip" data-dn="${j}" aria-pressed="${DN===j}">${v}</button>`).join('')}<label><input type="checkbox" id="beat" ${BEAT?'checked':''}> Beats my best now</label></div></div>`;
- const swHtml=`<h3 class="th3">Re-roll ideas <span class="cnt">${totalR} in total</span></h3><p class="note" style="margin:0 0 8px">Re-roll the dice on the left of the arrow, hoping for the letters on the right. Every idea fills a row.</p>${ctl}`+(rhtml?`<table class="dt"><thead><tr><th class="m">Swap dice</th><th class="d">Re-roll</th><th class="d">You need</th><th>Words you could make</th><th class="num"><button class="hs" data-sort="points" aria-pressed="${SORT==='points'}">Points${SORT==='points'?' ↓':''}</button></th><th class="d"><button class="hs" data-sort="chance" aria-pressed="${SORT==='chance'}">Chance${SORT==='chance'?' ↓':''}</button></th></tr></thead><tbody>${rhtml}</tbody></table>`:'<p class="note">No re-roll ideas match these settings.</p>');
+ const swHtml=`<h3 class="th3">Re-roll ideas <span class="cnt">${totalR} in total</span></h3><p class="note" style="margin:0 0 8px">Re-roll the dice on the left of the arrow, hoping for the letters on the right. Every idea fills a row.</p>${ctl}`+(rhtml?`<table class="dt"><thead><tr><th class="m">Swap dice</th><th class="d">Re-roll</th><th class="d">You need</th><th>Words you could make</th><th class="num"><button class="hs" data-sort="points" aria-pressed="${SORT==='points'}">Points${SORT==='points'?' ↓':''}</button></th><th class="d"><button class="hs" data-sort="chance" aria-pressed="${SORT==='chance'}">Chance${SORT==='chance'?' ↓':''}</button></th></tr></thead>${rhtml}</table>`:'<p class="note">No re-roll ideas match these settings.</p>');
  if(!open){$('dst').textContent='';$('dout').innerHTML=prog+'<div class="best">Every row is played. Tap <b>Edit board</b> and <b>Start a new game</b> for the next one.</div>';return}
  $('dst').textContent=DS.rack.length<3?'Roll your dice, then scan a screenshot or type at least 3 letters.':'';
  if(DS.rack.length<3){$('dout').innerHTML=prog;return}
@@ -724,9 +724,12 @@ function dsolve(){
   card('sa','Safest word',safe,safe&&safe.full?'A common word that fills its row.':'The best common word you can play.')].join('');
  const vsl=vsOn&&smart?`<div class="vsline">Now: you <b>${+DS.me||0}</b>, them <b>${DS.opp}</b> (${OPP.om} of ${OPP.n} moves played).${OPP.left>0?` Forecast for their final score, after their last ${OPP.left===1?'move':OPP.left+' moves'}: about <b>${Math.round(OPP.mean)}</b>.`:' They have finished.'} Your chance to win with the smart pick: <b class="wc">about ${Math.round(100*smart.win)}%</b>.</div>`:'';
  drawMini(noFill?null:smart);
- $('dout').innerHTML=prog+vsl+`<h3 class="th3">Top picks</h3><div class="picks">${picks}</div><details class="sect" data-s="words"${SECT.words?' open':''}><summary>Best words for each row <span class="cnt">${totalW} in total</span></summary><div class="sbody"><table class="dt"><thead><tr><th>Word</th><th class="num">Points</th><th>Fills row</th><th class="pc"><span class="sr">Play</span></th></tr></thead><tbody>${out}</tbody></table></div></details><details class="sect" data-s="rolls"${SECT.rolls?' open':''}><summary>Re-roll ideas <span class="cnt">${totalR} in total</span></summary><div class="sbody">`+swHtml.replace(/^<h3 class="th3">Re-roll ideas[^<]*<span class="cnt">[^<]*<\/span><\/h3>/,'')+`</div></details>`;
+ $('dout').innerHTML=prog+vsl+`<h3 class="th3">Top picks</h3><div class="picks">${picks}</div><details class="sect" data-s="words"${SECT.words?' open':''}><summary>Best words for each row <span class="cnt">${totalW} in total</span></summary><div class="sbody"><table class="dt"><thead><tr><th>Word</th><th class="num">Points</th><th>Fills row</th><th class="pc"><span class="sr">Play</span></th></tr></thead>${out}</table></div></details><details class="sect" data-s="rolls"${SECT.rolls?' open':''}><summary>Re-roll ideas <span class="cnt">${totalR} in total</span></summary><div class="sbody">`+swHtml.replace(/^<h3 class="th3">Re-roll ideas[^<]*<span class="cnt">[^<]*<\/span><\/h3>/,'')+`</div></details>`;
 }
-const SECT={words:false,rolls:false};
+const SECT={words:false,rolls:false},GOPEN=new Set();
+const gtog=id=>`<button class="gtog" data-gt="${id}" aria-expanded="${GOPEN.has(id)}">${GOPEN.has(id)?'Hide':'Show'}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('.gtog');if(!b)return;e.preventDefault();const id=b.dataset.gt,tb=b.closest('tbody');
+ if(GOPEN.has(id))GOPEN.delete(id);else GOPEN.add(id);const on=GOPEN.has(id);tb.classList.toggle('shut',!on);b.textContent=on?'Hide':'Show';b.setAttribute('aria-expanded',on)});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.sect')){SECT[d.dataset.s]=d.open}},true);
 function drawMini(pick){const m=$('mini');if(!m)return;
  m.innerHTML=`<div class="mg">${DS.rows.map((row,i)=>{const u=DS.used[i],w=DS.played[i]||'';const isPick=pick&&pick.i===i;
@@ -771,7 +774,7 @@ document.addEventListener('click',e=>{if(POP&&!e.target.closest('#pop')&&!e.targ
 $('brd').onclick=e=>{const c=e.target.closest('button.cell'),u=e.target.closest('.used');
  if(c){openPop(c);return}
  if(u){const r=+u.dataset.u;DS.used[r]=((DS.used[r]||0)+1)%3;if(!DS.used[r])DS.played[r]='';reset();dsave();drawDice();dsolve()}};
-$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p.split('-').map(Number);DS.rows=p.map((n,i)=>Array.from({length:n},(_,j)=>(DS.rows[i]||[])[j]||''));reset();dsave();drawDice();dsolve()};
+if($('presets'))$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p.split('-').map(Number);DS.rows=p.map((n,i)=>Array.from({length:n},(_,j)=>(DS.rows[i]||[])[j]||''));reset();dsave();drawDice();dsolve()};
 $('sz').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const r=DS.rows[+b.dataset.sz];if(+b.dataset.d>0){if(r.length<7)r.push('')}else if(r.length>2)r.pop();reset();dsave();drawDice();dsolve()};
 $('newgame').onclick=()=>{DS.me=null;DS.opp=null;DS.om=null;DS.oppRows=null;DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
 async function dscan(f){
