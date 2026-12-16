@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.25 · 16 Dec 2026: screenshot scan for Slide words
+- **Added** a **Scan a screenshot / Type it in** switch to the Slide words tab, the same as Word search and Letter dice. Your choice is remembered.
+- The scan finds the yellow row and the tiles above and below it, then fills in every column for you. Locked columns are skipped. Nothing is uploaded.
+  - *From your game:* it reads PAFL, ALE, WARO and lists 12 words.
+  - Checked on your screenshot at 5 sizes, plus 64 made-up boards with 3 to 7 columns.
+- When a new column unlocks, scan again. If it's the same puzzle your found words are kept, and if it's a new puzzle they're cleared.
+
 ## 0.24 · 16 Dec 2026: re-roll chances as percentages
 - **Changed** "good chance / fair chance / long shot" to a **percentage over the re-rolls you have left** (2 or 1).
 - **Changed** the **Roll first** card. It now compares which dice to re-roll, and each percentage is your chance to fill **any** open row, not just to get one hoped-for word. Under each one it lists the best letters to hope for.
