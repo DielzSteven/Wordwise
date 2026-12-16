@@ -1,7 +1,10 @@
+// This file runs twice: on the page, and again in the background (a worker) so the page stays usable during a scan.
+const PAGE=typeof document!=='undefined';
 const OCR=(()=>{
+const canvas=(w=1,h=1)=>{if(!PAGE)return new OffscreenCanvas(w,h);const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const N=20,AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 //['bold 100px Arial','bold 100px Helvetica','bold 100px "Liberation Sans"','bold 100px Roboto','100px Arial','500 100px Montserrat','700 100px Montserrat','500 100px Poppins','600 100px "Avenir Next"','500 100px Futura'];
-const c1=document.createElement('canvas'),c2=document.createElement('canvas');
+const c1=canvas(),c2=canvas();
 let TPL=null;
 function bbox(L,W,x0,y0,x1,y1,thr){let a=1e9,b=1e9,c=-1,d=-1;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(L[y*W+x]<thr){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}return c<0?null:{x:a,y:b,w:c-a+1,h:d-b+1}}
 function norm(L,W,b,thr){
@@ -229,7 +232,7 @@ async function read(file){
  await templates();
  const img=await createImageBitmap(file);
  const sc=Math.min(1,1400/img.width),W=Math.round(img.width*sc),H=Math.round(img.height*sc);
- const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,W,H);
+ const cv=canvas(W,H),cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,W,H);if(img.close)img.close();
  const D=cx.getImageData(0,0,W,H).data,view=views(D,W,H);
  // quick way first: dark letters on a light panel. If anything looks off, read it again by shape and keep the better result
  let g=null;try{g=lightPanel(D,W,H)}catch(e){}
@@ -241,9 +244,12 @@ async function read(file){
  const fit=fitter(g.rows);let list=g.words.map(o=>trimEnds(o,fit));
  if(list.length<3||!list.every(o=>fit(o.w)===1)){const a=anyWords(view,W,H,g,fit);if(a&&listScore(a.map(o=>o.w),fit)>listScore(list.map(o=>o.w),fit))list=a}
  // a small cut-out of word i from the screenshot, so a doubtful word can be checked by eye
- const pic=i=>{const b=list[i].b,m=Math.round(.35*b.h),x=Math.max(0,b.x-m),y=Math.max(0,b.y-m),c=document.createElement('canvas');
-  c.width=Math.min(W-x,b.w+2*m);c.height=Math.min(H-y,b.h+2*m);c.getContext('2d').drawImage(cv,x,y,c.width,c.height,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)};
- return{grid:g.rows.join('\n'),words:list.map(o=>o.w),pic};
+ const cut=i=>{const b=list[i].b,m=Math.round(.35*b.h),x=Math.max(0,b.x-m),y=Math.max(0,b.y-m),w=Math.min(W-x,b.w+2*m),h=Math.min(H-y,b.h+2*m),c=canvas(w,h);c.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);return c};
+ const out={grid:g.rows.join('\n'),words:list.map(o=>o.w)};
+ if(PAGE)return{...out,pic:i=>cut(i).toDataURL('image/jpeg',.8)};
+ // in the background, only make the cut-outs that can be needed: words that aren't in the grid exactly as read
+ out.pics=await Promise.all(list.map(async(o,i)=>{if(fit(o.w)===1)return'';const a=new Uint8Array(await(await cut(i).convertToBlob({type:'image/jpeg',quality:.8})).arrayBuffer());return'data:image/jpeg;base64,'+btoa(String.fromCharCode(...a))}));
+ return out;
 }
 
 // ---- letter dice screenshot: dice letters + board (rows, bonus squares, filled rows) ----
@@ -383,3 +389,16 @@ async function readDice(file){
 }
 return{read,readDice};
 })();
+if(!PAGE)onmessage=async e=>{try{postMessage({ok:await OCR.read(e.data)})}catch(err){postMessage({err:err.message})}};
+else{
+ // each scan gets its own worker: it frees its memory when done, and stop() ends it at once when a newer picture is chosen
+ const here=OCR.read,src=document.currentScript&&document.currentScript.src;
+ OCR.read=file=>{
+  if(!src||typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined')return here(file);
+  let w,stop;const p=new Promise((ok,no)=>{
+   const end=()=>{if(w)w.terminate();w=null},onPage=()=>{end();here(file).then(ok,no)};
+   stop=()=>{end();no(new Error('stopped'))};
+   try{w=new Worker(src);w.onmessage=e=>{const d=e.data;if(d.ok){end();ok({...d.ok,pic:i=>d.ok.pics[i]||''})}else if(d.err==='No letter grid found'){end();no(new Error(d.err))}else onPage()};
+    // blocked or unsupported: do it on the page, the way it always worked
+    w.onerror=e=>{e.preventDefault();onPage()};w.postMessage(file)}catch(e){onPage()}});
+  p.stop=stop;return p}}

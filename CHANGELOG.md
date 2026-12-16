@@ -6,6 +6,16 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.36 · 16 Dec 2026: faster opening and scans that don't freeze
+- **Changed** word search scans to run in the background, so the page no longer freezes. On a computer slowed down to act like a phone, the longest freeze went from about 12 seconds to 0.1. Scans take about as long as before.
+  - Choosing a new picture stops the old scan and reads the new one.
+  - Browsers that can't do this, such as iPhones older than iOS 16.4, scan the way they always did.
+- **Changed** what loads when the page opens. Guess word now gets only the 5-letter words (23 KB instead of 475 KB). The other games load the full list when opened, and that download is 37% smaller (299 KB).
+- **Changed** each game to get ready when you first open it. Before, Letter dice worked out its moves on every visit, which froze the page as it opened.
+- **Added** **Select the puzzle in the picture** for when a word search scan fails or finds few words. Drag a box around the puzzle and scan only that part. This makes computer and tablet screenshots work.
+- **Tested** against the version before: scans are just as accurate, and Guess word, Letter dice, Slide words and Crossword give the same answers.
+- **Tried and left out**, because they made scans worse: shrinking screenshots to 900 pixels, and giving extra weight to the corners of letters.
+
 ## 0.35 · 16 Dec 2026: suggest an improvement
 - **Added** a **Suggest an improvement** button next to Report a problem. It opens an email with the subject "WordWise idea", so ideas and problems are easy to tell apart.
 
