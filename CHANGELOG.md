@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.33 · 16 Dec 2026: visitor counter
+- **Added** an anonymous visitor counter (GoatCounter) to the live site. It uses no cookies, and it never sees screenshots or typed letters.
+  - It only runs on the live site, so the Claude page and test copies aren't counted.
+  - If an ad blocker stops it, the solvers and scanning work as normal.
+  - To stop counting your own visits, open `https://dielzsteven.github.io/Wordwise/#toggle-goatcounter` once in each browser you use.
+- **Added** "Do you count visitors?" to the FAQ.
+
 ## 0.32 · 16 Dec 2026: games in a new order
 - **Changed** the order of the game tabs to put the most used first: Guess word, Letter dice, Word search, Slide words, Crossword.
 - **Changed** the page to open on **Guess word**. Before, it opened on Word search.
