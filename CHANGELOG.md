@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.16 · 16 Dec 2026: opponent's moves from the scan
+- **Fixed** the opponent's move count. The scan now counts the filled boxes in the "Them" column, instead of assuming they've played as many moves as you.
+  - *From your game:* Mai_Linh had played 3 moves, not 4, so your win chance was 46%, not 97%.
+  - Checked on 30 past screenshots.
+- **Fixed** phones keeping an old copy of the scanner after an update. The page now asks for the newest version.
+
 ## 0.15 · 15 Dec 2026: rethink of the 6-square row
 - **Changed** how the planner judges hard rows. Every move you leave a row open is another chance to roll a word for it:
   - **6-square row:** about 4 rolls in 10 give a 6-letter word. Over four moves that's about 99 times in 100, so it can wait.

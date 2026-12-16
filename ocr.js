@@ -214,7 +214,12 @@ async function readDice(file){
   rack+=classify(norm(Qb,S,qb,128))}
  const unrolled=rack.includes('?');rack=rack.replace(/\?/g,'');
  let scores=null;try{scores=readScores(L,W,H,panel.y)}catch(e){}
- return{rack,rows,used,unrolled,scores};
+ // opponent's moves: filled boxes in the "Them" column (right of the board) have a thick blue outline
+ let them=null;try{const x0=panel.x+panel.w+Math.round(.01*W);if(W-x0>.06*W){const runs=[];let st=-1;
+  for(let y=panel.y;y<=panel.y+panel.h;y++){let n=0;if(y<panel.y+panel.h)for(let x=x0;x<W;x++){const i=y*W+x;if(B[i]>R[i]+60&&B[i]>G[i]+20&&L[i]<170)n++}
+   if(n>2&&st<0)st=y;else if(n<=2&&st>=0){runs.push(y-st);st=-1}}
+  them=runs.filter(h=>h>=.045*W&&h<=.12*W).length}}catch(e){}
+ return{rack,rows,used,unrolled,scores,them};
 }
 return{read,readDice};
 })();
