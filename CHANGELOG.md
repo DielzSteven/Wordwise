@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.31 · 16 Dec 2026: clearer pricing before sharing with friends
+- **Changed** the "Most popular" label on the Ad-free plan to "Coming soon", because nobody can buy it yet.
+- **Changed** "Unscrambler and Wordle helper" to "Word unscrambler". Wordle is a brand name, and the Free plan already has a 5-letter word helper.
+- **Changed** "Small banner ads" in the Free plan to "No ads right now (small banners may come later)", because the site has no ads.
+
 ## 0.30 · 16 Dec 2026: word search scans any colour theme
 - **Added** a second way of reading Word search screenshots that doesn't depend on colour, because games change their colours at any time. Before, the scan needed dark letters on a light grid.
   - It looks for letter-sized shapes in even rows and columns, whatever the colours: dark themes, coloured letters, gradients, tiled squares and low contrast.
