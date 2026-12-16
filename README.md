@@ -20,10 +20,13 @@ Screenshots are read on the device. Nothing is uploaded.
 | `ocr.js` | Reads word search grids and dice boards from screenshots |
 | `CHANGELOG.md` | Every change to WordWise, newest first |
 | `words.json` | Word list (ENABLE, public domain, about 168,000 words, with slurs removed) |
+| `dict.json`, `words5.json` | Smaller files the site loads, made from `words.json` by `node build-dict.js` |
 
 ## Run it
 
-Open the site through a web server, not by double-clicking `index.html`. Browsers block loading `words.json` from a local file.
+Open the site through a web server, not by double-clicking `index.html`. Browsers block loading the word files from a local file.
+
+After changing `words.json`, run `node build-dict.js` to rebuild the two smaller files.
 
 - **GitHub Pages:** go to Settings > Pages and choose "Deploy from a branch", then `main` and `/ (root)`.
 - **On a computer:** run `python3 -m http.server` in this folder, then open http://localhost:8000.

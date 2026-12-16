@@ -84,6 +84,19 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .wchk{border:1.5px solid light-dark(#e8c56a,#6d5518);border-radius:20px;padding:14px 16px 4px;margin-top:16px}
 .wdone:not(:empty){display:flex;align-items:center;gap:12px;background:light-dark(#d9f5e5,#12392a);color:light-dark(#13512f,#c4f0d8);border-radius:20px;padding:12px 12px 12px 16px;margin-top:16px;font-size:15px}
 .wdone span{flex:1;min-width:0}.wdone b{display:block}.wdone .btn{flex:none;min-height:44px;padding:0 16px;font-size:15px}
+#wcrop{margin:12px auto 0}#wcrop:not([hidden]){display:block}
+.busy::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:wspin .8s linear infinite}
+@keyframes wspin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.busy::before{animation-duration:3s}}
+#crop{border:0;padding:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#14131c;color:#fff}
+#crop[open]{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+#crop h3{margin:0;font-size:18px;text-align:center}#crop p{margin:0;font-size:14px;color:#c9c6da;text-align:center}
+#cwrap{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center}
+#cstage{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;overflow:hidden;line-height:0}
+#cimg{display:block;max-width:calc(100vw - 28px);max-height:calc(100vh - 210px);max-height:calc(100dvh - 210px);pointer-events:none}
+#cbox{position:absolute;border:2px solid #b0a7ff;box-shadow:0 0 0 9999px rgba(10,8,24,.6);cursor:move}
+#cbox i{position:absolute;width:44px;height:44px;margin:-22px;display:grid;place-items:center}#cbox i::after{content:"";width:16px;height:16px;border-radius:50%;background:#5b4bff;border:2px solid #fff;pointer-events:none}
+#cbox [data-h=nw]{left:0;top:0;cursor:nwse-resize}#cbox [data-h=ne]{left:100%;top:0;cursor:nesw-resize}#cbox [data-h=sw]{left:0;top:100%;cursor:nesw-resize}#cbox [data-h=se]{left:100%;top:100%;cursor:nwse-resize}
+.cbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}#crop .btn.o{background:none;color:#fff;border-color:#5a5672}#crop .btn:disabled{opacity:.45}
 .wchk h3{margin:0;font-size:18px}
 .wchk>p{margin:2px 0 8px;color:var(--mute);font-size:14px}
 .wck{border-top:1px solid var(--line);padding:12px 0}
@@ -97,6 +110,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <label class="drop dropx" id="drop"><svg class="shot" viewBox="0 0 74 132" role="img" aria-label="Example: a full word search screenshot with the word list at the top and the letter grid below"><rect x="1" y="1" width="72" height="130" rx="10" fill="#fff" stroke="#c9c3ef" stroke-width="2"/><rect x="2" y="2" width="70" height="128" rx="9" fill="#2b1c7a"/><rect x="7" y="19" width="60" height="33" rx="5" fill="#9c92d6"/><rect x="7" y="13" width="60" height="9" rx="3" fill="#3b1f88"/><rect x="20" y="16" width="34" height="3" rx="1.5" fill="#fff" opacity=".85"/><rect x="10" y="26" width="17" height="6" rx="3" fill="#fff"/><rect x="29" y="26" width="20" height="6" rx="3" fill="#fff"/><rect x="51" y="26" width="14" height="6" rx="3" fill="#fff"/><rect x="13" y="35" width="22" height="6" rx="3" fill="#fff"/><rect x="37" y="35" width="15" height="6" rx="3" fill="#fff"/><rect x="54" y="35" width="11" height="6" rx="3" fill="#fff"/><rect x="18" y="44" width="16" height="6" rx="3" fill="#fff"/><rect x="36" y="44" width="20" height="6" rx="3" fill="#fff"/><rect x="7" y="55" width="60" height="70" rx="6" fill="#f1efff"/><line x1="20.4" y1="82.4" x2="45.6" y2="82.4" stroke="#ff5c8a" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/><line x1="62.4" y1="73.2" x2="62.4" y2="100.8" stroke="#2fb8ff" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/><g font-family="sans-serif" font-weight="800" font-size="6.2" fill="#3a1170" text-anchor="middle"><text x="12.0" y="64.0">R</text><text x="20.4" y="64.0">P</text><text x="28.8" y="64.0">G</text><text x="37.2" y="64.0">I</text><text x="45.6" y="64.0">U</text><text x="54.0" y="64.0">B</text><text x="62.4" y="64.0">Y</text><text x="12.0" y="73.2">P</text><text x="20.4" y="73.2">A</text><text x="28.8" y="73.2">B</text><text x="37.2" y="73.2">E</text><text x="45.6" y="73.2">Y</text><text x="54.0" y="73.2">H</text><text x="62.4" y="73.2">D</text><text x="12.0" y="82.4">R</text><text x="20.4" y="82.4">W</text><text x="28.8" y="82.4">O</text><text x="37.2" y="82.4">R</text><text x="45.6" y="82.4">D</text><text x="54.0" y="82.4">K</text><text x="62.4" y="82.4">I</text><text x="12.0" y="91.6">I</text><text x="20.4" y="91.6">R</text><text x="28.8" y="91.6">I</text><text x="37.2" y="91.6">F</text><text x="45.6" y="91.6">C</text><text x="54.0" y="91.6">E</text><text x="62.4" y="91.6">C</text><text x="12.0" y="100.8">N</text><text x="20.4" y="100.8">P</text><text x="28.8" y="100.8">T</text><text x="37.2" y="100.8">L</text><text x="45.6" y="100.8">E</text><text x="54.0" y="100.8">H</text><text x="62.4" y="100.8">E</text><text x="12.0" y="110.0">B</text><text x="20.4" y="110.0">C</text><text x="28.8" y="110.0">M</text><text x="37.2" y="110.0">C</text><text x="45.6" y="110.0">P</text><text x="54.0" y="110.0">W</text><text x="62.4" y="110.0">I</text><text x="12.0" y="119.2">U</text><text x="20.4" y="119.2">O</text><text x="28.8" y="119.2">T</text><text x="37.2" y="119.2">I</text><text x="45.6" y="119.2">Y</text><text x="54.0" y="119.2">S</text><text x="62.4" y="119.2">H</text></g></svg><span class="dtext"><b>Scan a word search screenshot</b><span class="ok">✓ Word list and grid showing</span><span class="ok">✓ Whole screen, not cropped</span></span><input type="file" id="file" accept="image/*"></label>
 <p class="status" id="wst"></p>
 <div class="wrap"><div class="grid" id="grid"></div><svg id="svg"></svg></div>
+<button class="btn o" id="wcrop" hidden>Select the puzzle in the picture</button>
 <div class="wchk" id="wchk" hidden></div>
 <div class="wdone" id="wdone" role="status"></div>
 <div class="chips" id="chips"></div>
@@ -538,8 +552,11 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <div class="band"><div class="in"><h2>Ready to finish your next puzzle?</h2><p>Grab a screenshot and let WordWise find every word for you. It's free.</p><a class="btn" href="#solve">Solve a puzzle now</a></div></div>
 <footer><div class="in"><span>© 2026 WordWise</span><span>Not affiliated with any game publisher.</span></div></footer>
 
+<dialog id="crop" aria-labelledby="ctitle"><h3 id="ctitle">Select the puzzle</h3><p>Put the box around the letters and the word list.</p>
+<div id="cwrap"><div id="cstage"><img id="cimg" alt="Your screenshot" draggable="false"><div id="cbox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
+<div class="cbtns"><button class="btn o" id="ccancel">Cancel</button><button class="btn o" id="creset">Reset box</button><button class="btn" id="cgo">Scan this part</button></div></dialog>
 <button id="totop" aria-label="Back to the top" title="Back to the top">↑</button>
-<script src="ocr.js?v=21"></script>
+<script src="ocr.js?v=22"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -561,7 +578,8 @@ $('faqs').innerHTML=[['How does the screenshot scan work?','WordWise finds the l
 
 // mode tabs
 const tabs=(a,b,pa,pb,on)=>{$(a).setAttribute('aria-selected',on);$(b).setAttribute('aria-selected',!on);if(pa)$(pa).hidden=!on;if(pb)$(pb).hidden=on};
-const mode=m=>{['m1','m2','m3','m4','m5'].forEach((t,i)=>$(t).setAttribute('aria-selected',i+1===m));$('ws').hidden=m!==1;$('ll').hidden=m!==2;$('cw').hidden=m!==3;$('dc').hidden=m!==4;$('gw').hidden=m!==5;if(m>1)loadDict()};
+let TAB=5;
+const mode=m=>{['m1','m2','m3','m4','m5'].forEach((t,i)=>$(t).setAttribute('aria-selected',i+1===m));$('ws').hidden=m!==1;$('ll').hidden=m!==2;$('cw').hidden=m!==3;$('dc').hidden=m!==4;$('gw').hidden=m!==5;TAB=m;if(m===5)load5();else if(m>1){loadDict();ready()}};
 $('m1').onclick=()=>mode(1);$('m2').onclick=()=>mode(2);$('m3').onclick=()=>mode(3);$('m4').onclick=()=>mode(4);$('m5').onclick=()=>mode(5);
 $('w1').onclick=()=>{tabs('w1','w2',null,null,true);$('drop').hidden=false;$('edit').hidden=true};
 $('w2').onclick=()=>{tabs('w1','w2',null,null,false);$('drop').hidden=true;$('edit').hidden=false};
@@ -627,17 +645,43 @@ function snap(words,grid){
   if(best.length!==k.length)return best;
   let j=0;return[...w].map(ch=>/[A-Z]/.test(ch)?best[j++]:ch).join('')});
 }
-async function scan(f){
- if(!f)return;$('wst').textContent='Reading your screenshot…';shot=0;wsolve();
- try{await new Promise(r=>setTimeout(r,30));const o=await OCR.read(f);
+let job=0,run=null,last=null;
+async function scan(f,cropped){
+ if(!f)return;const my=++job;if(run&&run.stop)run.stop(); // a newer picture replaces the one being read
+ if(!cropped)last=f;$('wcrop').hidden=true;
+ $('wst').textContent='Reading your screenshot…';$('wst').classList.add('busy');shot=0;wsolve();
+ try{await new Promise(r=>setTimeout(r,30));if(my!==job)return;const o=await(run=OCR.read(f));if(my!==job)return;
   const fin=snap(o.words,o.grid);
   $('g').value=o.grid;$('w').value=fin.join(', ');chk=[];wsolve();shot=1;
   // doubtful: the spelling was changed to fit the grid, or the word isn't in the grid at all
   fin.forEach((w,i)=>{if((w!==o.words[i]||(res.find(x=>x.w===w)||{}).miss)&&!chk.some(k=>k.w===w))chk.push({w,was:o.words[i],pic:o.pic(i)})});const n=wsolve();const G=o.grid.split('\n');
   $('wst').textContent=o.words.length?`Read the grid (${G[0].length} across, ${G.length} down) and ${o.words.length} words. Found ${n} of them.${chk.length?` Please check ${chk.length}, below the grid.`:''}`:'Read the grid, but not the word list. Tap "Type it in" and add the words.';
+  // few words found usually means the wrong part of the picture was read
+  $('wcrop').hidden=n>=.5*res.length&&res.length>0;
   $('grid').scrollIntoView({behavior:'smooth',block:'center'});
- }catch(err){$('wst').textContent="Couldn't find a letter grid in that picture. Try a full, uncropped screenshot, or tap \"Type it in\"."}
+ }catch(err){if(my!==job)return;$('wst').textContent="Couldn't find a letter grid in that picture. Select the puzzle yourself, or tap \"Type it in\".";$('wcrop').hidden=false}
+ finally{if(my===job){$('wst').classList.remove('busy');run=null}}
 }
+// ---- select the puzzle yourself: drag a box over the part of the picture to read ----
+const cropBox=()=>{let b,d=null;const dlg=$('crop'),stage=$('cstage'),img=$('cimg'),box=$('cbox'),cl=(v,a,z)=>Math.max(a,Math.min(z,v)),MIN=.08;
+ // the box is kept as fractions of the picture, so turning the phone doesn't move it
+ const show=()=>{for(const[k,v]of Object.entries({left:b.x,top:b.y,width:b.w,height:b.h}))box.style[k]=v*100+'%';$('cgo').disabled=b.w<MIN||b.h<MIN};
+ const reset=()=>{const tall=img.naturalHeight>1.3*img.naturalWidth;b=tall?{x:.02,y:.3,w:.96,h:.63}:{x:.25,y:.1,w:.5,h:.8};show()};
+ const at=e=>{const r=stage.getBoundingClientRect();return[cl((e.clientX-r.left)/r.width,0,1),cl((e.clientY-r.top)/r.height,0,1)]};
+ stage.onpointerdown=e=>{if(e.button)return;e.preventDefault();stage.setPointerCapture(e.pointerId);const[x,y]=at(e),h=e.target.dataset.h;d={m:h||(e.target===box?'move':'draw'),x,y,b:{...b}}};
+ stage.onpointermove=e=>{if(!d)return;const[x,y]=at(e),dx=x-d.x,dy=y-d.y,o=d.b;
+  if(d.m==='draw'){if(Math.abs(dx)<.02&&Math.abs(dy)<.02)return;b={x:Math.min(x,d.x),y:Math.min(y,d.y),w:Math.abs(dx),h:Math.abs(dy)}}
+  else if(d.m==='move')b={...o,x:cl(o.x+dx,0,1-o.w),y:cl(o.y+dy,0,1-o.h)};
+  else{let l=o.x,t=o.y,r=o.x+o.w,q=o.y+o.h;if(d.m.includes('w'))l=cl(l+dx,0,r-MIN);if(d.m.includes('e'))r=cl(r+dx,l+MIN,1);if(d.m.includes('n'))t=cl(t+dy,0,q-MIN);if(d.m.includes('s'))q=cl(q+dy,t+MIN,1);b={x:l,y:t,w:r-l,h:q-t}}
+  show()};
+ stage.onpointerup=stage.onpointercancel=()=>{d=null};
+ const close=()=>{if(dlg.close)dlg.close();else dlg.removeAttribute('open');URL.revokeObjectURL(img.src);img.removeAttribute('src')};
+ $('creset').onclick=reset;$('ccancel').onclick=close;dlg.oncancel=e=>{e.preventDefault();close()};
+ $('cgo').onclick=()=>{const W=img.naturalWidth,H=img.naturalHeight,w=b.w*W,h=b.h*H,z=Math.max(1,Math.min(3,1100/w)),c=document.createElement('canvas');
+  // small selections are enlarged, because the scanner expects phone-sized letters
+  c.width=Math.round(w*z);c.height=Math.round(h*z);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,b.x*W,b.y*H,w,h,0,0,c.width,c.height);close();c.toBlob(f=>scan(f,1))};
+ return f=>{img.onload=()=>{if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');reset()};img.src=URL.createObjectURL(f)}};
+const openCrop=cropBox();$('wcrop').onclick=()=>{if(last)openCrop(last)};
 $('file').onchange=e=>{scan(e.target.files[0]);e.target.value=''};
 const dz=$('drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');scan(e.dataTransfer.files[0])};
@@ -675,9 +719,18 @@ function lsolve(){
  $('lst').textContent=LS.cols.length<3?'Add at least 3 columns to start.':LS.cols.slice(0,LS.len).some(c=>!c)?'Fill in every column to see words.':`${all.length} ${LS.len}-letter word${all.length===1?'':'s'} to try`;
  $('lout').innerHTML=(com.length?`<p class="fl" style="margin-top:8px">Common words</p>${chips(com,'background:#ffc21a;color:#10144a')}`:'')+(rar.length?`<p class="fl" style="margin-top:16px">Less common</p>${chips(rar,'')}`:'');
 }
+const unpack=s=>{let p='';return s.split(' ').map(t=>p=p.slice(0,parseInt(t[0],36))+t.slice(1))}; // see build-dict.js
+const json=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()});
+// work out a game the first time it's opened, not all of them at once. The short wait lets the tab appear first
+const solved=new Set(),ready=()=>{const m=TAB;if(!CW||solved.has(m))return;solved.add(m);setTimeout(()=>({2:lsolve,3:csolve,4:dsolve})[m](),30)};
 function loadDict(){
  if(CW||loading)return;loading=true;
- fetch('words.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(([c,r])=>{CW=new Set(c.split(' '));RW=new Set(r.split(' '));CL=c.split(' ');RL=r.split(' ');lsolve();csolve();dsolve();gwSolve()}).catch(()=>{loading=false;$('lst').textContent='The dictionary did not load. Tap the tab again to retry.';$('cst').textContent=$('dst').textContent=$('lst').textContent});
+ json('dict.json').then(([c,r])=>{CL=unpack(c);RL=unpack(r);CW=new Set(CL);RW=new Set(RL);if(TAB>1&&TAB<5)ready()}).catch(()=>{loading=false;$('cst').textContent=$('dst').textContent=$('lst').textContent='The dictionary did not load. Tap the tab again to retry.'});
+}
+let loading5=false;
+function load5(){
+ if(GC5||loading5)return;loading5=true;
+ json('words5.json').then(([c,r])=>{GC5=c.split(' ');GR5=r.split(' ');GALL=new Set([...GC5,...GR5]);gwSolve()}).catch(()=>{loading5=false;$('gwhead').textContent='The words did not load. Tap Guess word again to retry.'});
 }
 $('rounds').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;LS.len=+b.dataset.l;lsave();lsolve()};
 $('lout').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const w=b.dataset.w;LS.found=(LS.found.trim()+' '+w).trim();$('fnd').value=LS.found;lsave();lsolve();
@@ -1129,8 +1182,7 @@ function gwBon(){
  $('gwrows').innerHTML=GROWN.map((m,i)=>`<button data-row="${i}" aria-pressed="${GS.row===i}">${i+1}<small>${m}</small></button>`).join('');
  $('gwbs').innerHTML=GS.b.map((v,i)=>`<button data-b="${i}" class="b${v}" aria-label="Spot ${i+1}: ${v===3?'triple letter':v===2?'double letter':'no bonus'}">${v===3?'TL':v===2?'DL':i+1}</button>`).join('')}
 function gwSolve(){
- if(!CW){$('gwhead').textContent='Loading words…';return}
- if(!GC5){GC5=CL.filter(w=>w.length===5);GR5=RL.filter(w=>w.length===5);GALL=new Set([...GC5,...GR5])}
+ if(!GC5){$('gwhead').textContent='Loading words…';return}
  const my=++gwJob,ok=gwRule();
  const c=GC5.filter(ok),r=GS.rare?GR5.filter(ok):[];
  // letter-frequency score: words using common letters of the remaining answers tell you the most
