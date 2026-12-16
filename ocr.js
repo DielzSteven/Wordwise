@@ -210,7 +210,11 @@ async function readDice(file){
   const S=Math.ceil(Math.hypot(big.w,big.h))+6,Qb=new Float32Array(S*S).fill(255),ccx=big.x+big.w/2,ccy=big.y+big.h/2,co=Math.cos(-ang),si=Math.sin(-ang);
   for(let y=big.y;y<big.y+big.h;y++)for(let x=big.x;x<big.x+big.w;x++){if(k.lab[y*W+x]!==big.id)continue;const u=(x-ccx)*co-(y-ccy)*si+S/2,v=(x-ccx)*si+(y-ccy)*co+S/2;
    for(const[du,dv]of[[0,0],[1,0],[0,1],[1,1]]){const iu=Math.floor(u)+du,iv=Math.floor(v)+dv;if(iu>=0&&iu<S&&iv>=0&&iv<S)Qb[iv*S+iu]=0}}
-  const qb=bbox(Qb,S,0,0,S,S,128);if(!qb)continue;
+  let qb=bbox(Qb,S,0,0,S,S,128);if(!qb)continue;
+  // the point value (like 12) can touch the letter's top-right corner: trim rows at the top that only have ink on the right
+  {const lim=Math.round(.35*qb.h),xl=qb.x+Math.round(.55*qb.w);let cut=0;
+   for(let y=qb.y;y<qb.y+lim;y++){let left=0;for(let x=qb.x;x<xl;x++)if(Qb[y*S+x]<128){left=1;break}if(left)break;cut++}
+   if(cut>2&&cut<lim){const q2=bbox(Qb,S,0,qb.y+cut,S,qb.y+qb.h,128);if(q2&&q2.h>.6*qb.h)qb=q2}}
   rack+=classify(norm(Qb,S,qb,128))}
  const unrolled=rack.includes('?');rack=rack.replace(/\?/g,'');
  let scores=null;try{scores=readScores(L,W,H,panel.y)}catch(e){}

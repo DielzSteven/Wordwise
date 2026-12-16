@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.21 · 16 Dec 2026: dice letters touching their points
+- **Fixed** dice where the point value (like the 12 on an H) touches the top-right of the letter. The scanner read the two as one shape (H became R). It now trims off ink that sits only at the top right before reading the letter.
+  - *From your game:* ZXTNIHD now reads correctly.
+  - The same fix corrected an older screenshot where an M (worth 20) was read as V.
+  - All other 31 screenshots read the same as before.
+
 ## 0.20 · 16 Dec 2026: type-it-in option for Letter dice
 - **Added** a **Scan a screenshot / Type it in** switch to the Letter dice tab, the same as Word search.
 - **Type it in** hides the scan box and shows a step-by-step guide:
