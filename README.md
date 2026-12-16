@@ -21,6 +21,8 @@ Screenshots are read on the device. Nothing is uploaded.
 | `CHANGELOG.md` | Every change to WordWise, newest first |
 | `words.json` | Word list (ENABLE, public domain, about 168,000 words, with slurs removed) |
 | `dict.json`, `words5.json` | Smaller files the site loads, made from `words.json` by `node build-dict.js` |
+| `manifest.webmanifest`, `icons/` | Name and icons for installing WordWise on a phone or computer |
+| `sw.js` | Makes the installed app work offline and receive shared screenshots. It needs no changes when the site is updated |
 
 ## Run it
 
