@@ -176,6 +176,13 @@ details.sect .sbody{padding:0 12px 12px}
 .pick.roll .rl div{background:var(--soft);border-radius:10px;padding:7px 10px;font-weight:600;font-size:14px}
 #totop{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:20;width:48px;height:48px;padding:0;font-size:20px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
 #totop.on{opacity:1;pointer-events:auto}
+.dman{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;background:var(--card)}
+.dmh{margin:0 0 6px;font-weight:800;font-size:17px}
+.dms{margin:0;padding-left:20px;display:grid;gap:10px;font-size:15px;line-height:1.45}
+.szbox{display:grid;gap:6px;margin-top:8px}
+.szbox .szr{display:flex;align-items:center;gap:8px}.szbox .szr span{min-width:56px;font-weight:700}.szbox .szr b{min-width:22px;text-align:center}
+.szbox .chip{min-height:40px;min-width:40px;padding:0 10px}
+.szbox .szadd{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
 .rbar{position:sticky;top:var(--rk,126px);z-index:3;background:var(--card);margin:0 -20px;padding:8px 20px 4px;border-bottom:1px solid var(--line);box-shadow:0 8px 12px -12px rgba(0,0,0,.25)}
 .rbar .rctl{margin:2px 0 6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.rbar .rctl::-webkit-scrollbar{display:none}.rbar .chip{min-height:36px;padding:0 12px;font-size:14px;flex:none}.rbar span,.rbar label{flex:none;white-space:nowrap}
 .rctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px;font-weight:700;font-size:14px}.rctl .chip{min-height:38px}.hs{border:0;background:none;font:inherit;color:inherit;font-weight:800;cursor:pointer;padding:0}.hs[aria-pressed=true]{color:var(--acc)}.rctl label{display:flex;gap:6px;align-items:center}.rctl input{width:20px;height:20px;accent-color:var(--acc)}
@@ -228,6 +235,17 @@ details.sect .sbody{padding:0 12px 12px}
 .sc{display:inline-grid;place-items:center;min-width:28px;height:24px;border-radius:12px;background:var(--acc);color:#fff;font-size:13px;padding:0 7px}
 </style>
 <div class="pane" id="dc" hidden>
+<div class="seg sm" role="tablist" style="margin-bottom:12px"><button role="tab" id="dm1" aria-selected="true">Scan a screenshot</button><button role="tab" id="dm2" aria-selected="false">Type it in</button></div>
+<div class="dman" id="dman" hidden>
+<p class="dmh">Set up your game by hand</p>
+<ol class="dms">
+<li><b>Board shape.</b> Match the number of rows and squares in each row.<div id="sz2" class="szbox"></div></li>
+<li><b>Bonus squares.</b> On the board below, tap a square and pick its bonus (DL, TL, QL, DW, TW, QW).</li>
+<li><b>Rows already played.</b> Tap a row's <b>Open</b> button to mark it Full or Part filled.</li>
+<li><b>Your letters.</b> Roll in the game, then type your dice in <b>Your letters</b>.</li>
+<li><b>Scores</b> <span style="color:var(--mute)">(optional)</span>. Fill in You, Them and Their moves, so the Smart pick plays to win.</li>
+</ol>
+</div>
 <label class="drop dropx" id="ddrop" style="margin-top:0"><svg class="shot" viewBox="0 0 74 132" role="img" aria-label="Example: a full game screenshot with the board at the top and rolled dice showing letters at the bottom"><rect x="1" y="1" width="72" height="130" rx="10" fill="#fff" stroke="#c9c3ef" stroke-width="2"/><rect x="8" y="12" width="58" height="56" rx="6" fill="#eef3fb"/><g fill="#c9d6e4"><rect x="12" y="16" width="8" height="8" rx="1.5"/><rect x="21" y="16" width="8" height="8" rx="1.5"/><rect x="30" y="16" width="8" height="8" rx="1.5"/><rect x="12" y="26" width="8" height="8" rx="1.5"/><rect x="21" y="26" width="8" height="8" rx="1.5"/><rect x="30" y="26" width="8" height="8" rx="1.5"/><rect x="12" y="36" width="8" height="8" rx="1.5"/><rect x="21" y="36" width="8" height="8" rx="1.5"/><rect x="30" y="36" width="8" height="8" rx="1.5"/><rect x="39" y="36" width="8" height="8" rx="1.5"/><rect x="12" y="46" width="8" height="8" rx="1.5"/><rect x="21" y="46" width="8" height="8" rx="1.5"/><rect x="30" y="46" width="8" height="8" rx="1.5"/><rect x="48" y="46" width="8" height="8" rx="1.5"/><rect x="12" y="56" width="8" height="8" rx="1.5"/><rect x="21" y="56" width="8" height="8" rx="1.5"/><rect x="30" y="56" width="8" height="8" rx="1.5"/><rect x="39" y="56" width="8" height="8" rx="1.5"/></g><rect x="39" y="26" width="8" height="8" rx="1.5" fill="#cf6bbf"/><rect x="39" y="46" width="8" height="8" rx="1.5" fill="#86ab36"/><rect x="48" y="56" width="8" height="8" rx="1.5" fill="#dd5a46"/><rect x="1" y="84" width="72" height="47" fill="#3a63d6"/><g fill="#f7c55e"><rect x="9" y="89" width="12" height="12" rx="2"/><rect x="24" y="89" width="12" height="12" rx="2"/><rect x="39" y="89" width="12" height="12" rx="2"/><rect x="54" y="89" width="12" height="12" rx="2"/><rect x="16" y="105" width="12" height="12" rx="2"/><rect x="31" y="105" width="12" height="12" rx="2"/><rect x="46" y="105" width="12" height="12" rx="2"/></g><g font-family="sans-serif" font-weight="800" font-size="9" fill="#5a2a0c" text-anchor="middle"><text x="15" y="98.5">W</text><text x="30" y="98.5">O</text><text x="45" y="98.5">R</text><text x="60" y="98.5">D</text><text x="22" y="114.5">S</text><text x="37" y="114.5">E</text><text x="52" y="114.5">A</text></g></svg><span class="dtext"><b>Scan a game screenshot</b><span class="ok">✓ Dice rolled, letters showing</span><span class="ok">✓ Whole screen, not cropped</span><span class="ok">✓ Before you place any letters</span></span><input type="file" id="dfile" accept="image/*"></label>
 <p class="status" id="dscan" style="margin-bottom:12px"></p>
 <p class="status played" id="dplay" hidden></p>
@@ -576,7 +594,7 @@ const BNAME={'':'No bonus',DL:'Double letter',TL:'Triple letter',QL:'Quad letter
 const PRESETS=[[3,4,5,6,7],[3,3,4,5,5]];
 const DS=store('dice-solver')||{rack:'BVESLIP',rows:[['','',''],['','','','QW'],['TL','','','',''],['','','','','DL',''],['QL','','','','','','']],used:[0,0,0,0,0]};
 const fixDS=()=>{if(DS.oppRows===undefined)DS.oppRows=null;if(DS.me===undefined)DS.me=null;if(DS.opp===undefined)DS.opp=null;if(DS.om===undefined)DS.om=null;DS.used=DS.rows.map((r,i)=>DS.used[i]||0);DS.played=DS.rows.map((r,i)=>(DS.played||[])[i]||'');DS.hist=DS.hist||[]};fixDS();
-let EDIT=false;
+let EDIT=false,DMODE='scan';try{if(localStorage.getItem('dice-mode')==='type')DMODE='type'}catch(e){}
 const dsave=()=>store('dice-solver',DS);
 const mult=()=>Math.min(DS.used.filter(Boolean).length+1,DS.rows.length);
 $('rack').value=DS.rack;
@@ -586,6 +604,7 @@ function drawDice(){drawMini(null);
  $('tiles').innerHTML=[...DS.rack].map(ch=>`<span class="tile">${esc(ch)}<sup>${VAL[ch]?VAL[ch]*mult():''}</sup></span>`).join('');
  const F=DS.used.filter(u=>u===1).length,P=DS.used.filter(u=>u===2).length,bon=DS.rows.flat().filter(Boolean).length;
  $('bline').textContent=`${DS.rows.map(r=>r.length).join('-')} · ${bon} bonus square${bon===1?'':'s'} · move ${mult()} of ${DS.rows.length}${F?` · ${F} full`:''}${P?` · ${P} partly`:''}`;
+ if(DMODE==='type')EDIT=true;$('bedit').hidden=DMODE==='type';{const sz=document.querySelector('#bpanel .sizes');if(sz)sz.hidden=DMODE==='type'}
  $('brd').classList.toggle('editing',EDIT);$('bpanel').hidden=!EDIT;$('bedit').textContent=EDIT?'Done':'Edit board';$('bedit').setAttribute('aria-expanded',EDIT);
  $('undo').hidden=!DS.hist.length;
  if(document.activeElement!==$('sme'))$('sme').value=DS.me??'';if(document.activeElement!==$('sop'))$('sop').value=DS.opp??'';
@@ -594,7 +613,8 @@ function drawDice(){drawMini(null);
   return`<div class="brow${DS.used[i]?' off':''}">${r.map((b,j)=>{const ch=pw[j]||'',cls=ch?'cell tilef':DS.used[i]&&!pw?'cell done':'cell '+b,txt=ch?esc(ch):(DS.used[i]&&!pw?'':b),lab=`Row ${i+1} square ${j+1}${b?', '+BNAME[b]:''}`;
    return EDIT?`<button class="${cls}" data-r="${i}" data-c="${j}" aria-label="${lab}. Change bonus" aria-haspopup="menu">${txt}</button>`:`<span class="${cls}" aria-label="${lab}">${txt}</span>`}).join('')}<button class="used u${DS.used[i]||0}" data-u="${i}" aria-label="Row ${i+1}: ${['open','full','partly filled'][DS.used[i]||0]}. Tap to change">${['Open','Full','Partly'][DS.used[i]||0]}</button></div>`}).join('');
  if($('presets'))$('presets').innerHTML=PRESETS.map(p=>{const on=p.join()===DS.rows.map(r=>r.length).join();return`<button class="chip preset" data-p="${p.join('-')}" aria-pressed="${on}"><span class="pv">${p.map(n=>`<i style="width:${n*5}px"></i>`).join('')}</span>${p.join('-')}</button>`}).join('');
- $('sz').innerHTML=DS.rows.map((r,i)=>`<div class="szr"><span>Row ${i+1}</span><button class="chip" data-sz="${i}" data-d="-1" aria-label="Remove a square from row ${i+1}">−</button><b>${r.length}</b><button class="chip" data-sz="${i}" data-d="1" aria-label="Add a square to row ${i+1}">+</button></div>`).join('');
+ const szh=DS.rows.map((r,i)=>`<div class="szr"><span>Row ${i+1}</span><button class="chip" data-sz="${i}" data-d="-1" aria-label="Remove a square from row ${i+1}">−</button><b>${r.length}</b><button class="chip" data-sz="${i}" data-d="1" aria-label="Add a square to row ${i+1}">+</button></div>`).join('');
+ $('sz').innerHTML=szh;$('sz2').innerHTML=szh+`<div class="szadd"><button class="chip" data-row="1"${DS.rows.length>=7?' disabled':''}>+ Add a row</button><button class="chip" data-row="-1"${DS.rows.length<=2?' disabled':''}>− Remove last row</button></div>`;
 }
 function score(w,row){let s=0,m=1;const k=mult();[...w].forEach((ch,i)=>{const b=row[i]||'';s+=(VAL[ch]||0)*k*(LM[b]||1);m*=WM[b]||1});return s*m}
 const MS={2:25,4:50,5:100};
@@ -775,6 +795,11 @@ $('brd').onclick=e=>{const c=e.target.closest('button.cell'),u=e.target.closest(
  if(c){openPop(c);return}
  if(u){const r=+u.dataset.u;DS.used[r]=((DS.used[r]||0)+1)%3;if(!DS.used[r])DS.played[r]='';reset();dsave();drawDice();dsolve()}};
 if($('presets'))$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p.split('-').map(Number);DS.rows=p.map((n,i)=>Array.from({length:n},(_,j)=>(DS.rows[i]||[])[j]||''));reset();dsave();drawDice();dsolve()};
+function setDMode(m){DMODE=m;try{localStorage.setItem('dice-mode',m)}catch(e){}
+ $('dm1').setAttribute('aria-selected',m==='scan');$('dm2').setAttribute('aria-selected',m==='type');
+ $('ddrop').hidden=m==='type';$('dman').hidden=m!=='type';if(m==='scan')EDIT=false;closePop();drawDice()}
+$('dm1').onclick=()=>setDMode('scan');$('dm2').onclick=()=>setDMode('type');
+$('sz2').onclick=e=>{const a=e.target.closest('[data-row]');if(a){const d=+a.dataset.row;if(d>0&&DS.rows.length<7){DS.rows.push(Array(Math.min(7,(DS.rows[DS.rows.length-1]||[]).length+1)||3).fill(''));DS.used.push(0);DS.played.push('')}else if(d<0&&DS.rows.length>2){DS.rows.pop();DS.used.pop();DS.played.pop()}reset();dsave();drawDice();dsolve();return}$('sz').onclick(e)};
 $('sz').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const r=DS.rows[+b.dataset.sz];if(+b.dataset.d>0){if(r.length<7)r.push('')}else if(r.length>2)r.pop();reset();dsave();drawDice();dsolve()};
 $('newgame').onclick=()=>{DS.me=null;DS.opp=null;DS.om=null;DS.oppRows=null;DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
 async function dscan(f){
@@ -793,7 +818,7 @@ async function dscan(f){
 }
 $('dfile').onchange=e=>{dscan(e.target.files[0]);e.target.value=''};
 {const z=$('ddrop');z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');dscan(e.dataTransfer.files[0])}}
-drawDice();
+setDMode(DMODE);
 $('minitog').onclick=()=>{const rb=$('rackbar'),on=!rb.classList.toggle('nomini');$('minitog').setAttribute('aria-expanded',on);$('minitog').textContent=on?'Board ▴':'Board ▾';try{localStorage.setItem('dice-mini',on?'1':'0')}catch(e){};rkh()};
 try{if(localStorage.getItem('dice-mini')==='0'){$('rackbar').classList.add('nomini');$('minitog').textContent='Board ▾';$('minitog').setAttribute('aria-expanded','false')}}catch(e){}
 addEventListener('scroll',()=>$('totop').classList.toggle('on',scrollY>1000),{passive:true});
