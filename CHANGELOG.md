@@ -6,6 +6,16 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.20 · 16 Dec 2026: type-it-in option for Letter dice
+- **Added** a **Scan a screenshot / Type it in** switch to the Letter dice tab, the same as Word search.
+- **Type it in** hides the scan box and shows a step-by-step guide:
+  1. **Board shape:** set the squares in each row with − / +, and add or remove rows.
+  2. **Bonus squares:** tap a square on the board and pick DL, TL, QL, DW, TW or QW.
+  3. **Rows already played:** tap Open to mark a row Full or Part.
+  4. **Your letters:** type your dice.
+  5. **Scores** (optional), so the Smart pick plays to win.
+- **Changed:** in Type mode the board is always editable, so there's no need to tap Edit board. Your choice of Scan or Type is remembered.
+
 ## 0.19 · 16 Dec 2026: tidier dice tab
 - **Removed** the layout preset buttons (3-4-5-6-7 and 3-3-4-5-5) from Edit board, because boards come in many shapes. The scan reads your actual board, and "Row sizes" is still there if a scan gets one wrong.
 - **Changed:** in "Best words for each row" and "Re-roll ideas", each row's group (4-, 5-, 6-, 7-square rows…) now folds under its own **Show** button. Groups you open stay open when you re-sort.
