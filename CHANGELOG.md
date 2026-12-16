@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.17 · 16 Dec 2026: clearer, more realistic opponent forecast
+- **Changed** the score line to separate now from later: "Now: you 60, them 105 (2 of 5 moves played). Forecast for their final score, after their last 3 moves: about 380."
+- **Added:** the scan now reads **which** rows the opponent has filled (from the Them column), not just how many. Their forecast uses the rows they actually have left.
+- **Fixed** forecasts that ran too high after a strong start. One big early move (like a 44 in the 7-square row) now only nudges how good the planner thinks they are.
+  - *From your game:* the forecast dropped from about 480 to about 380.
+
 ## 0.16 · 16 Dec 2026: opponent's moves from the scan
 - **Fixed** the opponent's move count. The scan now counts the filled boxes in the "Them" column, instead of assuming they've played as many moves as you.
   - *From your game:* Mai_Linh had played 3 moves, not 4, so your win chance was 46%, not 97%.
