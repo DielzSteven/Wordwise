@@ -6,6 +6,10 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.19 · 16 Dec 2026: tidier dice tab
+- **Removed** the layout preset buttons (3-4-5-6-7 and 3-3-4-5-5) from Edit board, because boards come in many shapes. The scan reads your actual board, and "Row sizes" is still there if a scan gets one wrong.
+- **Changed:** in "Best words for each row" and "Re-roll ideas", each row's group (4-, 5-, 6-, 7-square rows…) now folds under its own **Show** button. Groups you open stay open when you re-sort.
+
 ## 0.18 · 16 Dec 2026: fill rows first, pinned board, shorter page
 - **Changed** the Smart pick to **fill a row whenever it can**. A part-filled row can never be filled later, so it gives up the +25 / +50 / +100 bonus.
   - *From your game:* EATYTEA now gets TYEE filling row 2 (72 pts), not TYEE dumped in the 7-square row.
