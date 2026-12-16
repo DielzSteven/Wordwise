@@ -188,13 +188,13 @@ async function readDice(file){
   found.push({r,cs:cells.map(c=>cell(c.a,c.b,r.a,r.b))})}
  // 2) the usual 3-4-5-6-7 board: if rows were missed, lay the grid out from the top row instead
  const std=found.length===5&&found.every((f,i)=>f.cs.length===3+i);
- let out;
+ let out,rowC=null;
  const incr=found.every((f,i)=>i===0||f.cs.length===found[i-1].cs.length+1);
  // rows can be any length (3-3-4-5-5 boards too); only fill in the grid when a 3-4-5-6-7 board lost rows
- if(std||!found.length||found[0].cs.length!==3||!incr||found.length>=5)out=pack(found.map(f=>f.cs));
+ if(std||!found.length||found[0].cs.length!==3||!incr||found.length>=5){out=pack(found.map(f=>f.cs));rowC=found.map(f=>(f.r.a+f.r.b)/2)}
  else{const ra=found[0].r.a,rowP=rp||cp*1.093,list=[];
   for(let j=0;j<5;j++){const a=Math.round(ra+j*rowP),cs=[];for(let i=0;i<3+j;i++){const ca=Math.round(sa0+i*cp);cs.push(cell(ca,ca+h0-1,a,a+h0-1))}list.push(cs)}
-  out=pack(list)}
+  out=pack(list);rowC=[0,1,2,3,4].map(j=>ra+j*rowP+h0/2)}
  const rows=out.rows,used=out.used;
  if(!rows.length)throw new Error('No board rows found');
  // dice: big yellow faces below the board
@@ -215,11 +215,13 @@ async function readDice(file){
  const unrolled=rack.includes('?');rack=rack.replace(/\?/g,'');
  let scores=null;try{scores=readScores(L,W,H,panel.y)}catch(e){}
  // opponent's moves: filled boxes in the "Them" column (right of the board) have a thick blue outline
- let them=null;try{const x0=panel.x+panel.w+Math.round(.01*W);if(W-x0>.06*W){const runs=[];let st=-1;
+ let them=null,themRows=null;try{const x0=panel.x+panel.w+Math.round(.01*W);if(W-x0>.06*W){const runs=[];let st=-1;
   for(let y=panel.y;y<=panel.y+panel.h;y++){let n=0;if(y<panel.y+panel.h)for(let x=x0;x<W;x++){const i=y*W+x;if(B[i]>R[i]+60&&B[i]>G[i]+20&&L[i]<170)n++}
-   if(n>2&&st<0)st=y;else if(n<=2&&st>=0){runs.push(y-st);st=-1}}
-  them=runs.filter(h=>h>=.045*W&&h<=.12*W).length}}catch(e){}
- return{rack,rows,used,unrolled,scores,them};
+   if(n>2&&st<0)st=y;else if(n<=2&&st>=0){runs.push({h:y-st,c:(st+y)/2});st=-1}}
+  const full=runs.filter(r=>r.h>=.045*W&&r.h<=.12*W);them=full.length;
+  // which of their rows are filled: match each filled box to the nearest board row
+  if(rowC&&rowC.length===rows.length){themRows=rows.map(()=>0);for(const f of full){let bi=0,bd=1e9;rowC.forEach((c,i)=>{const d=Math.abs(c-f.c);if(d<bd){bd=d;bi=i}});themRows[bi]=1}}}}catch(e){}
+ return{rack,rows,used,unrolled,scores,them,themRows};
 }
 return{read,readDice};
 })();

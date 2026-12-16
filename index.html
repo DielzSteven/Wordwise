@@ -409,7 +409,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <div class="band"><div class="in"><h2>Ready to finish your next puzzle?</h2><p>Grab a screenshot and let WordWise find every word for you. It's free.</p><a class="btn" href="#solve">Solve a puzzle now</a></div></div>
 <footer><div class="in"><span>© 2026 WordWise</span><span>Not affiliated with any game publisher.</span></div></footer>
 
-<script src="ocr.js?v=16"></script>
+<script src="ocr.js?v=17"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -547,7 +547,7 @@ const BON=['','DL','TL','QL','DW','TW','QW'],LM={DL:2,TL:3,QL:4},WM={DW:2,TW:3,Q
 const BNAME={'':'No bonus',DL:'Double letter',TL:'Triple letter',QL:'Quad letter',DW:'Double word',TW:'Triple word',QW:'Quad word'};
 const PRESETS=[[3,4,5,6,7],[3,3,4,5,5]];
 const DS=store('dice-solver')||{rack:'BVESLIP',rows:[['','',''],['','','','QW'],['TL','','','',''],['','','','','DL',''],['QL','','','','','','']],used:[0,0,0,0,0]};
-const fixDS=()=>{if(DS.me===undefined)DS.me=null;if(DS.opp===undefined)DS.opp=null;if(DS.om===undefined)DS.om=null;DS.used=DS.rows.map((r,i)=>DS.used[i]||0);DS.played=DS.rows.map((r,i)=>(DS.played||[])[i]||'');DS.hist=DS.hist||[]};fixDS();
+const fixDS=()=>{if(DS.oppRows===undefined)DS.oppRows=null;if(DS.me===undefined)DS.me=null;if(DS.opp===undefined)DS.opp=null;if(DS.om===undefined)DS.om=null;DS.used=DS.rows.map((r,i)=>DS.used[i]||0);DS.played=DS.rows.map((r,i)=>(DS.played||[])[i]||'');DS.hist=DS.hist||[]};fixDS();
 let EDIT=false;
 const dsave=()=>store('dice-solver',DS);
 const mult=()=>Math.min(DS.used.filter(Boolean).length+1,DS.rows.length);
@@ -591,14 +591,19 @@ function bonusMV(F,rows){let d=[1];for(const r of rows){const p=pAny(r.length,ro
  let m=0,m2=0;d.forEach((q,k)=>{const b=bonusOf(F+k);m+=q*b;m2+=q*b*b});return[m,Math.max(0,m2-m*m)]}
 function futureVar(rows,m0){return rows.slice().sort((a,c)=>orderKey(a)-orderKey(c)).reduce((t,r,j)=>t+(CVROW*rowBase(r)*(m0+j))**2,0)}
 const PHI=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
-function oppModel(kNow){const n=DS.rows.length,om=Math.max(0,Math.min(n,DS.om??kNow));
- // a sensible plan plays the weakest rows first, so early moves score little: judge them against that plan
- const ord=DS.rows.slice().sort((a,c)=>orderKey(a)-orderKey(c)),pts=ord.map((r,j)=>rowBase(r)*(j+1));
- const Gb=expBonus(0,ord),bEarly=om?expBonus(0,ord.slice(0,om)):0;
- const Ek=pts.slice(0,om).reduce((a,b)=>a+b,0)+bEarly,Rp=pts.slice(om).reduce((a,b)=>a+b,0),Rb=Math.max(0,Gb-bEarly);
- let s=OPP0;if(om>0&&Ek>0){const so=DS.opp/Ek;s=Math.max(.5,Math.min(1.4,(so*om+OPP0*2)/(om+2)))}
- const fut=s*Rp+Rb*Math.min(1,s),sd=CVROW*s*Math.sqrt(pts.slice(om).reduce((a,b)=>a+b*b,0))+.45*Rb;
- return{om,n,mean:DS.opp+fut,v:sd*sd+1,fut,s}}
+function oppModel(kNow){const n=DS.rows.length;
+ const known=Array.isArray(DS.oppRows)&&DS.oppRows.length===n&&(DS.om==null||DS.om===DS.oppRows.filter(Boolean).length);
+ const om=known?DS.oppRows.filter(Boolean).length:Math.max(0,Math.min(n,DS.om??kNow));
+ let done,open;
+ if(known){done=DS.rows.filter((_,i)=>DS.oppRows[i]);open=DS.rows.filter((_,i)=>!DS.oppRows[i])}
+ else{const ord=DS.rows.slice().sort((a,c)=>orderKey(a)-orderKey(c));done=ord.slice(0,om);open=ord.slice(om)}
+ // what a typical player would have by now on those rows, and what's left for them
+ const Ek=futurePts(done,1)+bonusOf(om);
+ // their skill: nudged by how they've done so far, but gently, since one lucky roll shouldn't swing the forecast
+ const s=om>0&&Ek>0?Math.max(.6,Math.min(1.2,OPP0*Math.pow(Math.max(.05,DS.opp/Ek),.3))):OPP0;
+ const Rp=futurePts(open,om+1),Rb=Math.max(0,expBonus(om,open)-bonusOf(om));
+ const fut=s*Rp+Rb*Math.min(1,s+.1),sd=CVROW*s*Math.sqrt(open.slice().sort((a,c)=>orderKey(a)-orderKey(c)).reduce((t,r,j)=>t+(rowBase(r)*(om+1+j))**2,0))+.45*Rb;
+ return{om,n,mean:DS.opp+fut,v:sd*sd+1,fut,s,left:n-om}}
 const pAny=(L,k)=>1-Math.pow(1-exL(L)[1],Math.max(1,k));
 function expBonus(F,rows){let d=[1];for(const r of rows){const p=pAny(r.length,rows.length),nd=Array(d.length+1).fill(0);d.forEach((q,k)=>{nd[k]+=q*(1-p);nd[k+1]+=q*p});d=nd}return d.reduce((t,q,k)=>t+q*bonusOf(F+k),0)}
 const HARD=7; // rows this long are hard to fill (about 1 in 5 turns), so plan them early
@@ -680,7 +685,7 @@ function dsolve(){
   card('hi','Highest score right now',hi,hi&&hi.full?'Fills the row too, but uses a row worth more later.':"Most points this move, but it doesn't think ahead."),
   card('fi','Fills the row',fill,'Counts toward the +25 / +50 / +100 bar.'),
   card('sa','Safest word',safe,safe&&safe.full?'A common word that fills its row.':'The best common word you can play.')].join('');
- const vsl=vsOn&&smart?`<div class="vsline">You <b>${+DS.me||0}</b> · Them <b>${DS.opp}</b> after ${OPP.om} of ${OPP.n} moves. They're on course for about <b>${Math.round(OPP.mean)}</b>. Your chance to win with the smart pick: <b class="wc">about ${Math.round(100*smart.win)}%</b>.</div>`:'';
+ const vsl=vsOn&&smart?`<div class="vsline">Now: you <b>${+DS.me||0}</b>, them <b>${DS.opp}</b> (${OPP.om} of ${OPP.n} moves played).${OPP.left>0?` Forecast for their final score, after their last ${OPP.left===1?'move':OPP.left+' moves'}: about <b>${Math.round(OPP.mean)}</b>.`:' They have finished.'} Your chance to win with the smart pick: <b class="wc">about ${Math.round(100*smart.win)}%</b>.</div>`:'';
  $('dout').innerHTML=prog+vsl+`<h3 class="th3">Top picks</h3><div class="picks">${picks}</div><h3 class="th3">Best words for each row <span class="cnt">${totalW} in total</span></h3><table class="dt"><thead><tr><th>Word</th><th class="num">Points</th><th>Fills row</th><th class="pc"><span class="sr">Play</span></th></tr></thead><tbody>${out}</tbody></table>`+swHtml;
 }
 function play(i,w){
@@ -723,12 +728,13 @@ $('brd').onclick=e=>{const c=e.target.closest('button.cell'),u=e.target.closest(
  if(u){const r=+u.dataset.u;DS.used[r]=((DS.used[r]||0)+1)%3;if(!DS.used[r])DS.played[r]='';reset();dsave();drawDice();dsolve()}};
 $('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p.split('-').map(Number);DS.rows=p.map((n,i)=>Array.from({length:n},(_,j)=>(DS.rows[i]||[])[j]||''));reset();dsave();drawDice();dsolve()};
 $('sz').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const r=DS.rows[+b.dataset.sz];if(+b.dataset.d>0){if(r.length<7)r.push('')}else if(r.length>2)r.pop();reset();dsave();drawDice();dsolve()};
-$('newgame').onclick=()=>{DS.me=null;DS.opp=null;DS.om=null;DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
+$('newgame').onclick=()=>{DS.me=null;DS.opp=null;DS.om=null;DS.oppRows=null;DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
 async function dscan(f){
  if(!f)return;$('dscan').textContent='Reading your screenshot…';$('dplay').hidden=true;
  try{await new Promise(r=>setTimeout(r,30));const o=await OCR.readDice(f);
   DS.rack=o.rack;DS.rows=o.rows;DS.used=o.used;DS.played=o.rows.map(()=>'');DS.hist=[];DS.om=null;
   if(o.scores){DS.me=o.scores[0];DS.opp=o.scores[1]}
+  DS.oppRows=Array.isArray(o.themRows)&&o.themRows.length===o.rows.length?o.themRows:null;
   if(o.them!=null&&o.them<=o.rows.length&&o.them!==mult())DS.om=o.them;EDIT=false;$('dscan').classList.toggle('warn',!!o.unrolled);
   reset();$('rack').value=DS.rack;dsave();drawDice();dsolve();
   const full=o.used.filter(u=>u===1).length,part=o.used.filter(u=>u===2).length,bon=o.rows.flat().filter(Boolean).length;
