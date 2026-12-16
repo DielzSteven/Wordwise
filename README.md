@@ -4,11 +4,11 @@ A free word puzzle solver that runs in the browser.
 
 ## Tools
 
+- **Guess word**: a 5-letter word finder. Enter green, yellow and grey letters to see every word that fits, plus the best next guess.
+- **Letter dice**: scan or type your dice and board to get the best-scoring word for each row, plus re-roll ideas.
 - **Word search**: scan a screenshot or type the grid and word list, and every word is highlighted in all 8 directions.
 - **Slide words**: solve sliding-column rounds from 3 to 7 letters.
 - **Crossword**: fill in the letters you know, or type a pattern like `C_O_S_O_D`, to find every word that fits.
-- **Letter dice**: scan or type your dice and board to get the best-scoring word for each row, plus re-roll ideas.
-- **Guess word**: a 5-letter word finder. Enter green, yellow and grey letters to see every word that fits, plus the best next guess.
 
 Screenshots are read on the device. Nothing is uploaded.
 
