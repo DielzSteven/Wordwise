@@ -6,6 +6,10 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.37 · 16 Dec 2026: free while in beta
+- **Changed** the Pricing section to a short "Free while in beta" message, with buttons to start solving or share feedback. The old section showed sample prices for plans nobody could buy yet.
+- **Removed** the Pricing link from the menu.
+
 ## 0.36 · 16 Dec 2026: faster opening and scans that don't freeze
 - **Changed** word search scans to run in the background, so the page no longer freezes. On a computer slowed down to act like a phone, the longest freeze went from about 12 seconds to 0.1. Scans take about as long as before.
   - Choosing a new picture stops the old scan and reads the new one.
@@ -295,3 +299,4 @@ Live site: https://dielzsteven.github.io/Wordwise/
 - Letter dice: read how many re-rolls are left from the game's Roll button when scanning.
 - Option to delete a screenshot after it has been scanned (app version only, because a website can't delete photos from a phone).
 - App Store / Play Store version.
+- Paid plans for the app launch (the draft is in version 0.36).
