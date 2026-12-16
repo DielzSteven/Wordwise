@@ -6,6 +6,9 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.35 · 16 Dec 2026: suggest an improvement
+- **Added** a **Suggest an improvement** button next to Report a problem. It opens an email with the subject "WordWise idea", so ideas and problems are easy to tell apart.
+
 ## 0.34 · 16 Dec 2026: report a problem
 - **Added** a **Report a problem** button under the solver, on every game. It opens an email to wordwise.fb@gmail.com.
   - The email already says which game was open, what the page said after a scan, the screen size, the browser and when the page was last updated. People can see all of it before they send.

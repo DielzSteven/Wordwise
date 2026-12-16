@@ -447,9 +447,11 @@ details.sect .sbody{padding:0 12px 12px}
 .report p{margin:2px 0 0;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
 .report button{border:0;background:none;color:light-dark(#5b4bff,#b0a7ff);font:inherit;font-weight:800;cursor:pointer;padding:8px 4px;min-height:40px}
 .report button:focus-visible{outline:3px solid var(--acc2);border-radius:8px}
-@media(max-width:520px){.report .btn{width:100%}}
+.rpb{display:flex;flex-direction:column;gap:10px;flex:none}
+.rpb .btn{text-align:center}
+@media(max-width:620px){.rpb{flex:1 1 100%}}
 </style>
-<div class="report" id="report" hidden><div><b>Something not right?</b><p>Tell us what happened and attach your screenshot. You can also write to <span id="rpaddr"></span> <button id="rpcopy">Copy address</button></p></div><a class="btn" id="rpgo" href="#report">Report a problem</a></div>
+<div class="report" id="report" hidden><div><b>Found a problem or have an idea?</b><p>For a problem, please attach your screenshot. You can also write to <span id="rpaddr"></span> <button id="rpcopy">Copy address</button></p></div><span class="rpb"><a class="btn" id="rpgo" href="#report">Report a problem</a><a class="btn o" id="rpidea" href="#report">Suggest an improvement</a></span></div>
 </section>
 <style>
 .hero{padding:56px 0 64px;background:radial-gradient(ellipse at 50% 0,var(--soft),transparent 70%)}
@@ -1191,9 +1193,14 @@ const FEEDBACK='wordwise.fb@gmail.com';
 const reportMail=()=>{const t=document.querySelector('#mtabs [aria-selected=true]'),game=t?t.textContent:'WordWise',scan=game==='Word search'?$('wst').textContent:game==='Letter dice'?$('dscan').textContent:game==='Slide words'?$('lscan').textContent:'';
  const body=`What went wrong?\n\n\n\n(Please attach your screenshot to this email.)\n\n--- Details that help us fix it ---\nGame: ${game}\n${scan?`The page said: ${scan}\n`:''}Screen: ${innerWidth} x ${innerHeight}\nPage updated: ${document.lastModified}\nBrowser: ${navigator.userAgent}`;
  return`mailto:${FEEDBACK}?subject=${encodeURIComponent('WordWise problem: '+game)}&body=${encodeURIComponent(body.replace(/\n/g,'\r\n'))}`};
-if(FEEDBACK){$('report').hidden=false;$('rpaddr').textContent=FEEDBACK;$('rpgo').href=reportMail();
+// ideas get their own subject line, so they're easy to tell apart from problems
+const ideaMail=()=>{const t=document.querySelector('#mtabs [aria-selected=true]'),game=t?t.textContent:'WordWise';
+ const body=`What would you like WordWise to do, or do better?\n\n\n\nWhich game or app is it for? (optional)\n\n\n---\nGame open at the time: ${game}`;
+ return`mailto:${FEEDBACK}?subject=${encodeURIComponent('WordWise idea')}&body=${encodeURIComponent(body.replace(/\n/g,'\r\n'))}`};
+if(FEEDBACK){$('report').hidden=false;$('rpaddr').textContent=FEEDBACK;$('rpgo').href=reportMail();$('rpidea').href=ideaMail();
  // refresh the details at the moment of the tap
  $('rpgo').addEventListener('click',()=>{$('rpgo').href=reportMail()});
+ $('rpidea').addEventListener('click',()=>{$('rpidea').href=ideaMail()});
  $('rpcopy').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText(FEEDBACK)}catch(e){ok=0;const r=document.createRange();r.selectNodeContents($('rpaddr'));const z=getSelection();z.removeAllRanges();z.addRange(r)}
   $('rpcopy').textContent=ok?'Copied':'Selected, now copy';setTimeout(()=>{$('rpcopy').textContent='Copy address'},2500)}}
 
