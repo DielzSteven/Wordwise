@@ -89,19 +89,41 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <p class="note">Tap a word to show just that one. A crossed-out word isn't in the grid, so check for a typo. Loaded first: a sample puzzle about word games.</p>
 </div>
 
+<style>
+#lbody{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+#lscan:empty{margin:0!important;min-height:0}
+#ldrop,#lguide{margin-bottom:16px}
+.lhow summary{cursor:pointer;font-weight:800;color:var(--acc);min-height:44px;display:flex;align-items:center;font-size:15px}
+.lhow summary::after{content:"Show";margin-left:auto;background:var(--soft);border-radius:16px;padding:4px 14px;font-size:14px}
+.lhow[open] summary::after{content:"Hide"}
+.lhow summary::-webkit-details-marker{display:none}
+.lhow summary:focus-visible{outline:3px solid var(--acc2);border-radius:12px}
+.lex{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--soft);border-radius:16px;padding:10px 12px 10px 16px;margin-bottom:18px;font-size:15px}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;min-height:44px}
+.lhead .status{margin:0}
+.lex .btn,.lhead .btn,.lbtns .btn{min-height:44px;padding:0 14px;font-size:14px;flex:none;white-space:nowrap}
+.lbtns{gap:8px}
+</style>
 <div class="pane" id="ll" hidden>
 <div class="seg sm" role="tablist" style="margin-bottom:12px"><button role="tab" id="lm1" aria-selected="true">Scan a screenshot</button><button role="tab" id="lm2" aria-selected="false">Type it in</button></div>
 <label class="drop dropx" id="ldrop" style="margin-top:0"><svg class="shot" viewBox="0 0 74 132" role="img" aria-label="Example: a full game screenshot with columns of letter tiles and the yellow row across the middle"><rect x="1" y="1" width="72" height="130" rx="10" fill="#fff" stroke="#c9c3ef" stroke-width="2"/><rect x="2" y="2" width="70" height="128" rx="9" fill="#2f7f93"/><path d="M2 20V11a9 9 0 0 1 9-9h52a9 9 0 0 1 9 9v9z" fill="#1a1fa8"/><rect x="7" y="26" width="42" height="14" rx="3" fill="#79b3bb"/><rect x="52" y="26" width="15" height="14" rx="3" fill="#79b3bb"/><g font-family="sans-serif" font-weight="800" font-size="8" fill="#3a1d12" text-anchor="middle"><rect x="8" y="46" width="10" height="10" rx="2" fill="#cfe0ff"/><text x="13" y="53.8">A</text><rect x="8" y="58" width="10" height="10" rx="2" fill="#cfe0ff"/><text x="13" y="65.8">T</text><rect x="8" y="70" width="10" height="10" rx="2" fill="#ffc21a"/><text x="13" y="77.8">W</text><rect x="8" y="82" width="10" height="10" rx="2" fill="#cfe0ff"/><text x="13" y="89.8">E</text><rect x="20" y="58" width="10" height="10" rx="2" fill="#cfe0ff"/><text x="25" y="65.8">I</text><rect x="20" y="70" width="10" height="10" rx="2" fill="#ffc21a"/><text x="25" y="77.8">O</text><rect x="20" y="82" width="10" height="10" rx="2" fill="#cfe0ff"/><text x="25" y="89.8">A</text><rect x="32" y="58" width="10" height="10" rx="2" fill="#cfe0ff"/><text x="37" y="65.8">V</text><rect x="32" y="70" width="10" height="10" rx="2" fill="#ffc21a"/><text x="37" y="77.8">R</text><rect x="32" y="82" width="10" height="10" rx="2" fill="#cfe0ff"/><text x="37" y="89.8">C</text><rect x="32" y="94" width="10" height="10" rx="2" fill="#cfe0ff"/><text x="37" y="101.8">T</text><rect x="44" y="70" width="10" height="10" rx="2" fill="#3b49d8"/><rect x="47" y="74" width="4" height="4" rx="1" fill="#10144a"/><rect x="56" y="70" width="10" height="10" rx="2" fill="#3b49d8"/><rect x="59" y="74" width="4" height="4" rx="1" fill="#10144a"/></g><rect x="23" y="114" width="28" height="9" rx="4.5" fill="#eaf2ff"/></svg><span class="dtext"><b>Scan a game screenshot</b><span class="ok">✓ All the letter columns showing</span><span class="ok">✓ Whole screen, not cropped</span><span class="ok">✓ Scan again when a column unlocks</span></span><input type="file" id="lfile" accept="image/*"></label>
 <p class="status" id="lscan" role="status" style="margin-bottom:12px"></p>
-<div class="guide" id="lguide"><svg class="shot wide" viewBox="0 0 118 100" role="img" aria-label="Example: columns of letter tiles that slide up and down, with the highlighted row spelling WORDS"><rect x="1" y="1" width="116" height="98" rx="10" fill="#1a1fa8"/><rect x="9" y="43" width="104" height="21" rx="5" fill="none" stroke="#ffc21a" stroke-width="1.5" stroke-dasharray="3 2"/><g font-family="sans-serif" font-weight="800" font-size="9" fill="#10144a" text-anchor="middle"><rect x="12.0" y="29" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="20.5" y="40">T</text><rect x="12.0" y="12" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="20.5" y="23">F</text><rect x="12.0" y="46" width="17" height="15" rx="3" fill="#ffc21a"/><text x="20.5" y="57">W</text><rect x="12.0" y="63" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="20.5" y="74">E</text><rect x="12.0" y="80" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="20.5" y="91">R</text><rect x="32.5" y="29" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="41.0" y="40">A</text><rect x="32.5" y="12" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="41.0" y="23">I</text><rect x="32.5" y="46" width="17" height="15" rx="3" fill="#ffc21a"/><text x="41.0" y="57">O</text><rect x="53.0" y="29" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="61.5" y="40">V</text><rect x="53.0" y="46" width="17" height="15" rx="3" fill="#ffc21a"/><text x="61.5" y="57">R</text><rect x="53.0" y="63" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="61.5" y="74">C</text><rect x="53.0" y="80" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="61.5" y="91">E</text><rect x="73.5" y="29" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="82.0" y="40">I</text><rect x="73.5" y="46" width="17" height="15" rx="3" fill="#ffc21a"/><text x="82.0" y="57">D</text><rect x="73.5" y="63" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="82.0" y="74">T</text><rect x="94.0" y="29" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="102.5" y="40">N</text><rect x="94.0" y="12" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="102.5" y="23">E</text><rect x="94.0" y="46" width="17" height="15" rx="3" fill="#ffc21a"/><text x="102.5" y="57">S</text><rect x="94.0" y="63" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="102.5" y="74">A</text></g><path d="M6 13v18" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><path d="M3.5 28l2.5 3.5 2.5-3.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dtext"><b>How to enter a round</b><span class="ok">Type each column top to bottom</span><span class="ok">The yellow row is the word</span></span></div>
+<details class="lhow" id="lguide"><summary>How to enter a round</summary><div class="guide"><svg class="shot wide" viewBox="0 0 118 100" role="img" aria-label="Example: columns of letter tiles that slide up and down, with the highlighted row spelling WORDS"><rect x="1" y="1" width="116" height="98" rx="10" fill="#1a1fa8"/><rect x="9" y="43" width="104" height="21" rx="5" fill="none" stroke="#ffc21a" stroke-width="1.5" stroke-dasharray="3 2"/><g font-family="sans-serif" font-weight="800" font-size="9" fill="#10144a" text-anchor="middle"><rect x="12.0" y="29" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="20.5" y="40">T</text><rect x="12.0" y="12" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="20.5" y="23">F</text><rect x="12.0" y="46" width="17" height="15" rx="3" fill="#ffc21a"/><text x="20.5" y="57">W</text><rect x="12.0" y="63" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="20.5" y="74">E</text><rect x="12.0" y="80" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="20.5" y="91">R</text><rect x="32.5" y="29" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="41.0" y="40">A</text><rect x="32.5" y="12" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="41.0" y="23">I</text><rect x="32.5" y="46" width="17" height="15" rx="3" fill="#ffc21a"/><text x="41.0" y="57">O</text><rect x="53.0" y="29" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="61.5" y="40">V</text><rect x="53.0" y="46" width="17" height="15" rx="3" fill="#ffc21a"/><text x="61.5" y="57">R</text><rect x="53.0" y="63" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="61.5" y="74">C</text><rect x="53.0" y="80" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="61.5" y="91">E</text><rect x="73.5" y="29" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="82.0" y="40">I</text><rect x="73.5" y="46" width="17" height="15" rx="3" fill="#ffc21a"/><text x="82.0" y="57">D</text><rect x="73.5" y="63" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="82.0" y="74">T</text><rect x="94.0" y="29" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="102.5" y="40">N</text><rect x="94.0" y="12" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="102.5" y="23">E</text><rect x="94.0" y="46" width="17" height="15" rx="3" fill="#ffc21a"/><text x="102.5" y="57">S</text><rect x="94.0" y="63" width="17" height="15" rx="3" fill="#cfe0ff"/><text x="102.5" y="74">A</text></g><path d="M6 13v18" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><path d="M3.5 28l2.5 3.5 2.5-3.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dtext"><b>How to enter a round</b><span class="ok">Type each column top to bottom</span><span class="ok">The yellow row is the word</span></span></div></details>
+<div class="lex" id="lex" hidden><span><b>Example puzzle.</b> These aren't your letters yet.</span><button class="btn o" id="lexc">Clear it</button></div>
+<div id="lbody">
+<div id="lans">
 <p class="fl">Round</p>
 <div class="chips" id="rounds" style="margin-top:0"></div>
-<p class="fl" style="margin-top:16px">Column letters, top to bottom</p>
-<div class="edit" id="cols" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-top:0"></div>
-<div class="row"><button class="btn" id="add">+ Add column</button><button class="btn o" id="del">Remove last</button><button class="btn o" id="clr">Start over</button></div>
-<label class="fl" for="fnd" style="margin-top:16px">Words already found</label><input type="text" id="fnd" autocomplete="off" spellcheck="false">
-<p class="status" id="lst">Loading the dictionary…</p>
+<div class="lhead"><p class="status" id="lst">Loading the dictionary…</p><button class="btn o lundo" hidden>Undo</button></div>
 <div id="lout"></div>
+</div>
+<div id="lcol">
+<p class="fl">Column letters, top to bottom</p>
+<div class="edit" id="cols" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-top:0"></div>
+<div class="row lbtns"><button class="btn" id="add">+ Add column</button><button class="btn o" id="del">Remove last</button><button class="btn o" id="clr">Start over</button><button class="btn o lundo" hidden>Undo</button></div>
+</div>
+</div>
+<label class="fl" for="fnd" style="margin-top:20px">Words already found</label><input type="text" id="fnd" autocomplete="off" spellcheck="false">
 <p class="note">Each round uses columns 1 up to the round's length. When the game adds a column, tap "+ Add column". Tap a word to mark it found.</p>
 </div>
 <div class="pane" id="cw" hidden>
@@ -562,7 +584,13 @@ dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');scan(e.dataTransfer
 // ---- slide words ----
 const LS=store('ll-solver2')||{cols:['RFTD','IAE','VDCR','IOT','FNTA','NUEG','DLT'],found:'DIVINED DIVING',len:7};
 let CW=null,RW=null,CL=[],RL=[],loading=false;
-const lsave=()=>store('ll-solver2',LS);
+const LEX=JSON.stringify(['RFTD','IAE','VDCR','IOT','FNTA','NUEG','DLT']),isEx=()=>JSON.stringify(LS.cols)===LEX;
+const lsave=()=>{store('ll-solver2',LS);$('lex').hidden=!isEx()};
+// undo: each step knows how to put itself back
+const LU=[],lundo=f=>{if(f){LU.push(f);if(LU.length>30)LU.shift()}document.querySelectorAll('.lundo').forEach(b=>b.hidden=!LU.length)};
+const lshow=()=>{$('fnd').value=LS.found;drawCols();lsave();lsolve()};
+const lsnap=()=>{const o=JSON.stringify(LS);return()=>{Object.assign(LS,JSON.parse(o));$('lscan').textContent=''}};
+document.querySelectorAll('.lundo').forEach(b=>b.onclick=()=>{const f=LU.pop();if(f){f();lshow()}lundo()});
 function drawCols(){
  $('cols').innerHTML=LS.cols.map((c,i)=>`<div style="display:flex;align-items:center;gap:8px"><label for="c${i}" style="flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:800;font-size:14px">${i+1}</label><input type="text" id="c${i}" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-weight:800;letter-spacing:4px;font-size:20px"></div>`).join('');
  LS.cols.forEach((c,i)=>{const el=$('c'+i);el.value=c;el.oninput=()=>{el.value=el.value.replace(/[^a-z]/gi,'').toUpperCase();LS.cols[i]=el.value;lsave();lsolve()}});
@@ -582,7 +610,7 @@ function lsolve(){
  $('rounds').innerHTML=lens.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${l===LS.len}">${l} letters · ${left(l).length}</button>`).join('');
  const all=left(LS.len),com=all.filter(w=>CW.has(w)).sort(),rar=all.filter(w=>!CW.has(w)).sort();
  const chips=(l,st)=>`<div class="chips">${l.map(w=>`<button class="chip" data-w="${esc(w)}" style="${st}">${esc(w)}</button>`).join('')}</div>`;
- $('lst').textContent=LS.cols.length<3?'Add at least 3 columns to start.':`${all.length} ${LS.len}-letter words to try`;
+ $('lst').textContent=LS.cols.length<3?'Add at least 3 columns to start.':LS.cols.slice(0,LS.len).some(c=>!c)?'Fill in every column to see words.':`${all.length} ${LS.len}-letter word${all.length===1?'':'s'} to try`;
  $('lout').innerHTML=(com.length?`<p class="fl" style="margin-top:8px">Common words</p>${chips(com,'background:#ffc21a;color:#10144a')}`:'')+(rar.length?`<p class="fl" style="margin-top:16px">Less common</p>${chips(rar,'')}`:'');
 }
 function loadDict(){
@@ -590,11 +618,14 @@ function loadDict(){
  fetch('words.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(([c,r])=>{CW=new Set(c.split(' '));RW=new Set(r.split(' '));CL=c.split(' ');RL=r.split(' ');lsolve();csolve();dsolve();gwSolve()}).catch(()=>{loading=false;$('lst').textContent='The dictionary did not load. Tap the tab again to retry.';$('cst').textContent=$('dst').textContent=$('lst').textContent});
 }
 $('rounds').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;LS.len=+b.dataset.l;lsave();lsolve()};
-$('lout').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;LS.found=(LS.found.trim()+' '+b.dataset.w).trim();$('fnd').value=LS.found;lsave();lsolve()};
+$('lout').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const w=b.dataset.w;LS.found=(LS.found.trim()+' '+w).trim();$('fnd').value=LS.found;lsave();lsolve();
+ lundo(()=>{LS.found=LS.found.split(/[^A-Za-z]+/).filter(x=>x&&x.toUpperCase()!==w).join(' ')})};
 $('fnd').value=LS.found;$('fnd').oninput=()=>{LS.found=$('fnd').value;lsave();lsolve()};
 $('add').onclick=()=>{if(LS.cols.length>=12)return;LS.cols.push('');LS.len=LS.cols.length;drawCols();lsave();lsolve();$('c'+(LS.cols.length-1)).focus()};
-$('del').onclick=()=>{if(!LS.cols.length)return;LS.cols.pop();LS.len=Math.min(LS.len,LS.cols.length);drawCols();lsave();lsolve()};
-$('clr').onclick=()=>{LS.cols=['','',''];LS.len=3;LS.found='';$('fnd').value='';drawCols();lsave();lsolve();$('c0').focus()};
+$('del').onclick=()=>{if(!LS.cols.length)return;const c=LS.cols.pop(),n=LS.len;lundo(()=>{LS.cols.push(c);LS.len=n});LS.len=Math.min(LS.len,LS.cols.length);drawCols();lsave();lsolve()};
+const lblank=()=>{lundo(lsnap());LS.cols=['','',''];LS.len=3;LS.found='';lshow();
+ if($('ldrop').hidden)$('c0').focus();else{$('lscan').textContent='Cleared. Scan your new puzzle, or tap Undo to bring the last one back.';$('ldrop').scrollIntoView({behavior:'smooth',block:'center'})}};
+$('clr').onclick=$('lexc').onclick=lblank;
 drawCols();
 
 // screenshot scan: find the yellow row, then the pale blue tiles stacked above and below it
@@ -640,19 +671,22 @@ async function slideScan(f){
  if(!f)return;$('lscan').textContent='Reading your screenshot…';
  try{await new Promise(r=>setTimeout(r,30));const cols=await readSlide(f);
   // same puzzle if the columns we already had are still there (the game adds columns as you go)
-  const key=c=>[...c].sort().join(''),old=LS.cols.filter(Boolean),k=Math.min(old.length,cols.length),same=k>0&&old.slice(0,k).every((c,i)=>key(c)===key(cols[i])),had=LS.found.trim();
+  const key=c=>[...c].sort().join(''),old=LS.cols.filter(Boolean),k=Math.min(old.length,cols.length),same=k>0&&old.slice(0,k).every((c,i)=>key(c)===key(cols[i])),had=!isEx()&&LS.found.trim();
+  lundo(lsnap());
   if(!same){LS.found='';$('fnd').value=''}
   LS.cols=cols;LS.len=cols.length;drawCols();lsave();lsolve();
-  $('lscan').textContent=`Read ${cols.length} columns: ${cols.join(', ')}.${had?same?' Same puzzle, so your found words are kept.':' New puzzle, so the found words were cleared.':''} If a letter is wrong, fix it below.`;
+  $('lscan').textContent=`Read ${cols.length} columns: ${cols.join(', ')}.${had?same?' Same puzzle, so your found words are kept.':' New puzzle, so the found words were cleared.':''} If a letter is wrong, fix it under Column letters.`;
   $('lscan').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){$('lscan').textContent="Couldn't find the letter columns in that picture. Try a full, uncropped screenshot of the game, or tap \"Type it in\"."}
 }
 function setLMode(m){try{localStorage.setItem('slide-mode',m)}catch(e){}
- $('lm1').setAttribute('aria-selected',m==='scan');$('lm2').setAttribute('aria-selected',m==='type');$('ldrop').hidden=$('lscan').hidden=m==='type';$('lguide').hidden=m==='scan'}
+ $('lm1').setAttribute('aria-selected',m==='scan');$('lm2').setAttribute('aria-selected',m==='type');$('ldrop').hidden=$('lscan').hidden=m==='type';$('lguide').hidden=m==='scan';
+ // scanning: words first. Typing: columns first.
+ $('lbody').prepend($(m==='scan'?'lans':'lcol'))}
 $('lm1').onclick=()=>setLMode('scan');$('lm2').onclick=()=>setLMode('type');
 $('lfile').onchange=e=>{slideScan(e.target.files[0]);e.target.value=''};
 {const z=$('ldrop');z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');slideScan(e.dataTransfer.files[0])}}
-{let m='scan';try{if(localStorage.getItem('slide-mode')==='type')m='type'}catch(e){}setLMode(m)}
+{let m='scan';try{if(localStorage.getItem('slide-mode')==='type')m='type'}catch(e){}setLMode(m);$('lex').hidden=!isEx()}
 
 // ---- crossword pattern finder ----
 const CS=Object.assign({p:'',x:'',i:''},store('cw-solver'));$('pat').value=CS.p;$('exc').value=CS.x;$('inc').value=CS.i;
