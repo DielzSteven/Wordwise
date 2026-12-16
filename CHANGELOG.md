@@ -6,6 +6,16 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.28 · 16 Dec 2026: check doubtful words after a scan
+- **Added** a **Check these words** list to Word search. After a scan it shows each word the scanner wasn't sure of: ones it corrected to match the grid, and ones that aren't in the grid.
+  - Each one sits next to a picture of that word cut from your screenshot, so you can compare them without reopening the photo.
+  - Tap **It's right**, or type the correct spelling and tap **Save**. Empty the box to remove a word.
+  - These words also get a **?** and a yellow background in the word list. The list is still there if you reload the page.
+- **Fixed** the whole word list being missed on some screenshots. The soft top edge of the grid was mistaken for the word panel.
+  - *From your game:* "It starts with a dog" now reads all 12 words. Before, it read none. Checked at 8 sizes.
+- **Fixed** your own puzzle being called "Sample puzzle" after a reload.
+- **Tested** on 426 made-up screenshots: leaving out one extra-heavy font, all 17 wrongly read words were flagged, and about 1 in 100 correct words was flagged too.
+
 ## 0.27 · 16 Dec 2026: word search reads touching letters
 - **Fixed** words in the word list whose letters touch or overlap (like the P-A-T-T in PATTERN, which came out as "ERN"). The scanner could only split pairs. It now splits any number of joined letters.
 - **Fixed** lines missing from the word list when a line was full of T's. The crossbars made it look like the edge of the panel, so everything above was skipped.

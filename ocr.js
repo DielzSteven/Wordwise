@@ -91,12 +91,14 @@ async function read(file){
  const pit=cols.length>1?(cols[cols.length-1].a-cols[0].a)/(cols.length-1):40;
  const XA=Math.max(grid.x,Math.round(cols[0].a-.25*pit)),XB=Math.min(grid.x+grid.w,Math.round(cols[cols.length-1].b+.25*pit));
  const lf=y=>{let n=0;for(let x=XA;x<XB;x++)if(L[y*W+x]>110)n++;return n/(XB-XA)};
- let y=grid.y-1;while(y>0&&lf(y)<.5&&grid.y-y<.15*H)y--;const wb=y;
  // a line full of T's is mostly ink across the crossbars: step over a short dip like that, but stop at a real edge
  const dip=Math.max(3,Math.round(.008*W));
- while(y>0){if(lf(y)>=.5){y--;continue}let k=0;while(k<=dip&&y-k>0&&lf(y-k)<.5&&lf(y-k)>=.25)k++;if(k&&k<=dip&&lf(y-k)>=.5)y-=k;else break}
- const wt=y+1;
- const words=[];
+ let y=grid.y-1,wb=0,wt=0;
+ // a strip too thin to hold a word (the soft edge or shadow of the grid panel) isn't the word list: look above it
+ while(y>0&&wb-wt<.015*H){while(y>0&&lf(y)<.5&&grid.y-y<.15*H)y--;if(lf(y)<.5)break;wb=y;
+  while(y>0){if(lf(y)>=.5){y--;continue}let k=0;while(k<=dip&&y-k>0&&lf(y-k)<.5&&lf(y-k)>=.25)k++;if(k&&k<=dip&&lf(y-k)>=.5)y-=k;else break}
+  wt=y+1}
+ const words=[],boxes=[];
  if(wb-wt>10){
   const P=new Float32Array(W*H).fill(255);
   for(let y=wt;y<=wb;y++){let a=-1,b=-1;for(let x=XA;x<XB;x++)if(L[y*W+x]>110){if(a<0)a=x;b=x}if(a>=0)for(let x=a;x<=b;x++)P[y*W+x]=L[y*W+x]}
@@ -107,13 +109,17 @@ async function read(file){
   const lns=keep(runs(qy,2)).filter(l=>l.b-l.a>=5),lmh=lns.length?med(lns.map(l=>l.b-l.a+1)):0;
   for(const ln of lns){const h=ln.b-ln.a+1;if(h<.6*lmh||h>1.8*lmh)continue;
    const qx=new Array(W).fill(0);for(let y=ln.a;y<=ln.b;y++)for(let x=XA;x<XB;x++)if(P[y*W+x]<TT)qx[x]++;
-   let cur='',prev=null;
+   let cur='',prev=null,from=0;const add=()=>{words.push(cur);boxes.push({x:from,y:ln.a,w:prev-from+1,h})};
    for(const r of runs(qx,1)){const b=bbox(P,W,r.a,ln.a,r.b+1,ln.b+1,TT);if(!b||b.h<.45*h)continue;
-    if(prev!==null){const g=r.a-prev;if(g>.9*h){words.push(cur);cur=''}else if(g>.47*h)cur+=' '}
-    cur+=glyphs(P,W,b,TT);prev=r.b}
-   if(cur)words.push(cur)}
+    if(prev!==null){const g=r.a-prev;if(g>.9*h){add();cur=''}else if(g>.47*h)cur+=' '}
+    if(!cur)from=r.a;cur+=glyphs(P,W,b,TT);prev=r.b}
+   if(cur)add()}
  }
- return{grid:grows.join('\n'),words:words.map(w=>w.trim()).filter(Boolean)};
+ const list=words.map((w,i)=>({w:w.trim(),b:boxes[i]})).filter(o=>o.w);
+ // a small cut-out of word i from the screenshot, so a doubtful word can be checked by eye
+ const pic=i=>{const b=list[i].b,m=Math.round(.35*b.h),x=Math.max(0,b.x-m),y=Math.max(0,b.y-m),c=document.createElement('canvas');
+  c.width=Math.min(W-x,b.w+2*m);c.height=Math.min(H-y,b.h+2*m);c.getContext('2d').drawImage(cv,x,y,c.width,c.height,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)};
+ return{grid:grows.join('\n'),words:list.map(o=>o.w),pic};
 }
 
 // ---- letter dice screenshot: dice letters + board (rows, bonus squares, filled rows) ----
