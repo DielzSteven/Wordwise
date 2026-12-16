@@ -409,7 +409,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <div class="band"><div class="in"><h2>Ready to finish your next puzzle?</h2><p>Grab a screenshot and let WordWise find every word for you. It's free.</p><a class="btn" href="#solve">Solve a puzzle now</a></div></div>
 <footer><div class="in"><span>© 2026 WordWise</span><span>Not affiliated with any game publisher.</span></div></footer>
 
-<script src="ocr.js"></script>
+<script src="ocr.js?v=16"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -728,11 +728,12 @@ async function dscan(f){
  if(!f)return;$('dscan').textContent='Reading your screenshot…';$('dplay').hidden=true;
  try{await new Promise(r=>setTimeout(r,30));const o=await OCR.readDice(f);
   DS.rack=o.rack;DS.rows=o.rows;DS.used=o.used;DS.played=o.rows.map(()=>'');DS.hist=[];DS.om=null;
-  if(o.scores){DS.me=o.scores[0];DS.opp=o.scores[1]}EDIT=false;$('dscan').classList.toggle('warn',!!o.unrolled);
+  if(o.scores){DS.me=o.scores[0];DS.opp=o.scores[1]}
+  if(o.them!=null&&o.them<=o.rows.length&&o.them!==mult())DS.om=o.them;EDIT=false;$('dscan').classList.toggle('warn',!!o.unrolled);
   reset();$('rack').value=DS.rack;dsave();drawDice();dsolve();
   const full=o.used.filter(u=>u===1).length,part=o.used.filter(u=>u===2).length,bon=o.rows.flat().filter(Boolean).length;
   if(o.unrolled){$('dscan').innerHTML=`<b>Roll your dice first.</b> Your dice still show question marks. Tap <b>Roll</b> in the game so the letters appear, then scan a new screenshot. Your board is loaded (${full} row${full===1?'':'s'} filled, move ${mult()}).`;rkh();return}
-  $('dscan').textContent=`Read ${o.rack.length} dice (${o.rack}) and a ${o.rows.map(r=>r.length).join('-')} board with ${bon} bonus square${bon===1?'':'s'}. ${full} row${full===1?'':'s'} filled${part?`, ${part} partly`:''}. Move ${mult()}.${o.scores?` Scores: you ${o.scores[0]}, them ${o.scores[1]}.`:" Couldn't read the scores, so type them in under Board."} If anything's wrong, fix the letters or tap Edit board.`;
+  $('dscan').textContent=`Read ${o.rack.length} dice (${o.rack}) and a ${o.rows.map(r=>r.length).join('-')} board with ${bon} bonus square${bon===1?'':'s'}. ${full} row${full===1?'':'s'} filled${part?`, ${part} partly`:''}. Move ${mult()}.${o.scores?` Scores: you ${o.scores[0]}, them ${o.scores[1]}${o.them!=null?` after ${o.them} move${o.them===1?'':'s'}`:''}.`:" Couldn't read the scores, so type them in under Board."} If anything's wrong, fix the letters or tap Edit board.`;
   rkh();$('dout').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){$('dscan').textContent="Couldn't read a dice board in that picture. Try a full, uncropped screenshot of the game, or type your letters below."}
 }
