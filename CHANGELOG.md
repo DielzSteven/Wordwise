@@ -6,6 +6,18 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.18 · 16 Dec 2026: fill rows first, pinned board, shorter page
+- **Changed** the Smart pick to **fill a row whenever it can**. A part-filled row can never be filled later, so it gives up the +25 / +50 / +100 bonus.
+  - *From your game:* EATYTEA now gets TYEE filling row 2 (72 pts), not TYEE dumped in the 7-square row.
+  - The only part-filled play it suggests is on your very last move.
+- **Added** a **Roll first** card when no word fills any row. It lists your three best re-rolls (which dice, which letters you need, the word, its points and your chance), plus a fallback word if you're out of rolls.
+- **Added** a **pinned mini board** under your letters:
+  - Filled rows show yellow, and bonus squares show their colours.
+  - The suggested word is ghosted into its row, so you can see where it lands without scrolling.
+  - It also shows the move number and both scores. Tap **Board ▴** to hide it.
+- **Changed:** "Best words for each row" and "Re-roll ideas" are now folded sections (tap Show). The page is about a third shorter.
+- **Added** a round **↑** button that appears once you scroll down and takes you back to the top of the solver.
+
 ## 0.17 · 16 Dec 2026: clearer, more realistic opponent forecast
 - **Changed** the score line to separate now from later: "Now: you 60, them 105 (2 of 5 moves played). Forecast for their final score, after their last 3 moves: about 380."
 - **Added:** the scan now reads **which** rows the opponent has filled (from the Them column), not just how many. Their forecast uses the rows they actually have left.
