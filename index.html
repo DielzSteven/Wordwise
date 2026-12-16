@@ -438,7 +438,19 @@ details.sect .sbody{padding:0 12px 12px}
 </div>
 
 </div>
-</div></section>
+</div>
+<style>
+.report{max-width:760px;margin:14px auto 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px 20px}
+.report[hidden]{display:none}
+.report>div{flex:1 1 260px;min-width:0}
+.report b{display:block;font-size:17px}
+.report p{margin:2px 0 0;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.report button{border:0;background:none;color:light-dark(#5b4bff,#b0a7ff);font:inherit;font-weight:800;cursor:pointer;padding:8px 4px;min-height:40px}
+.report button:focus-visible{outline:3px solid var(--acc2);border-radius:8px}
+@media(max-width:520px){.report .btn{width:100%}}
+</style>
+<div class="report" id="report" hidden><div><b>Something not right?</b><p>Tell us what happened and attach your screenshot. You can also write to <span id="rpaddr"></span> <button id="rpcopy">Copy address</button></p></div><a class="btn" id="rpgo" href="#report">Report a problem</a></div>
+</section>
 <style>
 .hero{padding:56px 0 64px;background:radial-gradient(ellipse at 50% 0,var(--soft),transparent 70%)}
 .hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
@@ -1174,6 +1186,17 @@ $('gwsort').onchange=e=>{GS.sort=e.target.value;gwRender()};
 {const az=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];$('gwstart').innerHTML=az.map(l=>`<button data-p="0" data-l="${l}" aria-label="Words starting with ${l}">${l}</button>`).join('');$('gwend').innerHTML=az.map(l=>`<button data-p="4" data-l="${l}" aria-label="Words ending with ${l}">${l}</button>`).join('')}
 $('gw').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;GS.g=['','','','',''];GS.y=['','','','',''];GS.a='';GS.x='';GS.g[+b.dataset.p]=b.dataset.l;gwFill();gwRender();$('gwhead').scrollIntoView({behavior:'smooth',block:'start'})});
 gwFill();
+// ---- report a problem: opens an email with the details we need to fix it. No address here = the box stays hidden ----
+const FEEDBACK='';
+const reportMail=()=>{const t=document.querySelector('#mtabs [aria-selected=true]'),game=t?t.textContent:'WordWise',scan=game==='Word search'?$('wst').textContent:game==='Letter dice'?$('dscan').textContent:game==='Slide words'?$('lscan').textContent:'';
+ const body=`What went wrong?\n\n\n\n(Please attach your screenshot to this email.)\n\n--- Details that help us fix it ---\nGame: ${game}\n${scan?`The page said: ${scan}\n`:''}Screen: ${innerWidth} x ${innerHeight}\nPage updated: ${document.lastModified}\nBrowser: ${navigator.userAgent}`;
+ return`mailto:${FEEDBACK}?subject=${encodeURIComponent('WordWise problem: '+game)}&body=${encodeURIComponent(body.replace(/\n/g,'\r\n'))}`};
+if(FEEDBACK){$('report').hidden=false;$('rpaddr').textContent=FEEDBACK;$('rpgo').href=reportMail();
+ // refresh the details at the moment of the tap
+ $('rpgo').addEventListener('click',()=>{$('rpgo').href=reportMail()});
+ $('rpcopy').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText(FEEDBACK)}catch(e){ok=0;const r=document.createRange();r.selectNodeContents($('rpaddr'));const z=getSelection();z.removeAllRanges();z.addRange(r)}
+  $('rpcopy').textContent=ok?'Copied':'Selected, now copy';setTimeout(()=>{$('rpcopy').textContent='Copy address'},2500)}}
+
 // Guess word is the first tab, so it's the one that opens
 mode(5);
 }
