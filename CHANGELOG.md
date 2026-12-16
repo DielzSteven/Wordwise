@@ -6,6 +6,16 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.24 · 16 Dec 2026: re-roll chances as percentages
+- **Changed** "good chance / fair chance / long shot" to a **percentage over the re-rolls you have left** (2 or 1).
+- **Changed** the **Roll first** card. It now compares which dice to re-roll, and each percentage is your chance to fill **any** open row, not just to get one hoped-for word. Under each one it lists the best letters to hope for.
+  - *Example:* TJRRUTF with the 6- and 7-square rows open: re-roll F, J, R and T for a 78% chance over 2 re-rolls, or 53% with 1 left.
+  - Checked against 30,000 simulated turns for each of 24 cases. All were within about 1 point.
+- **Changed** Re-roll ideas: each percentage is the chance of getting those exact letters, keeping any you need as they turn up. Spare dice are all re-rolled, not just one of them, which gives better odds. "Dice" is now "Need" (how many letters you need).
+- **Fixed** overlapping text in the Roll first card on phones.
+- **Fixed** the Your letters box cutting off the last letters on phones.
+- **Added** a message when no word fits any open row, instead of an empty list.
+
 ## 0.23 · 16 Dec 2026: letter boxes for Crossword
 - **Added** **Letter boxes** to the Crossword tab. Pick how many letters (2 to 15), then tap a box and type the letters you know. You don't need to type `_` any more.
   - Typing moves to the next box, and space skips one. Pasting a word or pattern fills the boxes.
@@ -195,5 +205,6 @@ Live site: https://dielzsteven.github.io/Wordwise/
 ---
 
 ## Planned
+- Letter dice: read how many re-rolls are left from the game's Roll button when scanning.
 - Option to delete a screenshot after it has been scanned.
 - App Store / Play Store version.
