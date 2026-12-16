@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.32 · 16 Dec 2026: games in a new order
+- **Changed** the order of the game tabs to put the most used first: Guess word, Letter dice, Word search, Slide words, Crossword.
+- **Changed** the page to open on **Guess word**. Before, it opened on Word search.
+- **Changed** the heading above the intro, the Free plan and the README to list the games in the same order.
+- **Checked** the live site in Firefox on a PC: word search scans read both real puzzles correctly.
+
 ## 0.31 · 16 Dec 2026: clearer pricing before sharing with friends
 - **Changed** the "Most popular" label on the Ad-free plan to "Coming soon", because nobody can buy it yet.
 - **Changed** "Unscrambler and Wordle helper" to "Word unscrambler". Wordle is a brand name, and the Free plan already has a 5-letter word helper.
