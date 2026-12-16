@@ -6,6 +6,15 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.26 · 16 Dec 2026: undo, quicker answers and a labelled example in Slide words
+- **Added** an **Undo** button. It puts back a word you tapped by mistake, a removed column, or everything cleared by Start over or a new scan.
+- **Changed** the order of the tab so answers are easier to reach:
+  - After a scan, the words come straight after the round. *From your game:* all 12 words now fit on the first screen.
+  - In Type it in, the column boxes come first and the how-to guide is folded under **Show**.
+- **Added** an **Example puzzle** label with a **Clear it** button, so new visitors know the sample letters aren't theirs.
+- **Fixed** "1 3-letter words" to "1 3-letter word". Empty columns now say "Fill in every column to see words."
+- **Fixed** the first scan saying your found words were cleared when they were only the example's.
+
 ## 0.25 · 16 Dec 2026: screenshot scan for Slide words
 - **Added** a **Scan a screenshot / Type it in** switch to the Slide words tab, the same as Word search and Letter dice. Your choice is remembered.
 - The scan finds the yellow row and the tiles above and below it, then fills in every column for you. Locked columns are skipped. Nothing is uploaded.
