@@ -22,7 +22,12 @@ async function templates(){
  return TPL;
 }
 function classify(s,only){return classifyD(s,only)[0]}
-function classifyD(s,only){let best='?',bd=1e9;for(const t of TPL){if(only&&!only.includes(t.ch))continue;let d=0;for(let i=0;i<s.v.length;i++){const e=s.v[i]-t.v[i];d+=e*e}const r=Math.log(s.a/t.a);d+=30*r*r;if(d<bd){bd=d;best=t.ch}}return[best,bd]}
+// 5x5 summary of a 20x20 letter. Comparing summaries gives a misfit the full comparison can never beat, so most letters are skipped
+function coarse(v){const q=new Float32Array(25);for(let i=0;i<N*N;i++)q[(i/80|0)*5+(i%N>>2)]+=v[i]/4;return q}
+function classifyD(s,only){let best='?',bd=1e9;const a=s.v,qa=coarse(a),n=TPL.length,lb=new Float32Array(n);let first=-1;
+ for(let k=0;k<n;k++){const t=TPL[k];if(only&&!only.includes(t.ch)){lb[k]=Infinity;continue}const r=Math.log(s.a/t.a),qb=t.q||(t.q=coarse(t.v));let d=30*r*r;for(let i=0;i<25;i++){const e=qa[i]-qb[i];d+=e*e}lb[k]=d;if(first<0||d<lb[first])first=k}
+ const full=k=>{const t=TPL[k],b=t.v,r=Math.log(s.a/t.a);let d=30*r*r;for(let i=0;i<a.length&&d<bd;i+=20)for(let j=i;j<i+20;j++){const e=a[j]-b[j];d+=e*e}if(d<bd){bd=d;best=t.ch}};
+ if(first>=0)full(first);for(let k=0;k<n;k++)if(k!==first&&lb[k]<bd+.01)full(k);return[best,bd]}
 function runs(p,gap){const m=Math.max(...p),out=[];let s=-1,last=-9;
  for(let i=0;i<p.length;i++)if(p[i]>0){if(s<0||i-last>gap+1){if(s>=0)out.push([s,last]);s=i}last=i}
  if(s>=0)out.push([s,last]);
@@ -54,12 +59,8 @@ function cutUp(P,W,b,TT){const one=classifyD(norm(P,W,b,TT)),w=b.w,h=b.h;if(w<1.
    const r=classifyD(norm(P,W,q,TT)),d=best[i].d+r[1]+8+(cuts[j]<w?20*col[cuts[j]]/h:0);
    if(!best[j]||d<best[j].d)best[j]={d,s:best[i].s+r[0],n:(best[i].n||0)+1}}}
  const z=best[cuts.length-1];return z&&z.n>1&&(w>1.8*h||z.d<one[1]+8)?z.s:one[0]}
-async function read(file){
- await templates();
- const img=await createImageBitmap(file);
- const sc=Math.min(1,1400/img.width),W=Math.round(img.width*sc),H=Math.round(img.height*sc);
- const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,W,H);
- const D=cx.getImageData(0,0,W,H).data,L=new Float32Array(W*H),br=new Uint8Array(W*H);
+function lightPanel(D,W,H){
+ const L=new Float32Array(W*H),br=new Uint8Array(W*H);
  for(let i=0;i<W*H;i++){const r=D[i*4],g=D[i*4+1],b=D[i*4+2];L[i]=.299*r+.587*g+.114*b;br[i]=L[i]>200&&Math.max(r,g,b)-Math.min(r,g,b)<45?1:0}
  // largest bright panel = the grid
  const lab=new Int32Array(W*H),st=new Int32Array(W*H);let id=0,grid=null;
@@ -85,7 +86,8 @@ async function read(file){
  // columns measured only inside the letter rows
  for(const r of rows)for(let y=r.a;y<=r.b;y++)for(let x=grid.x;x<grid.x+grid.w;x++)if(G[y*W+x]<T)px[x]++;
  let cols=keep(runs(px,2));
- const grows=rows.map(r=>cols.map(c=>{const b=bbox(G,W,c.a,r.a,c.b+1,r.b+1,T);return b?classify(norm(G,W,b,T)):'?'}).join(''));
+ let clear=0;const ds=[];const grows=rows.map(r=>cols.map(c=>{const b=bbox(G,W,c.a,r.a,c.b+1,r.b+1,T);if(!b){ds.push(1e9);return'?'}const z=classifyD(norm(G,W,b,T));ds.push(z[1]);if(z[1]<GOOD)clear++;return z[0]}).join(''));
+ if(!rows.length||!cols.length)throw new Error('No letters found');
  // word list: the light panel just above the grid
  // limit it to the grid's letter span (plus a little), so background at the screen edges is ignored
  const pit=cols.length>1?(cols[cols.length-1].a-cols[0].a)/(cols.length-1):40;
@@ -115,11 +117,133 @@ async function read(file){
     if(!cur)from=r.a;cur+=glyphs(P,W,b,TT);prev=r.b}
    if(cur)add()}
  }
- const list=words.map((w,i)=>({w:w.trim(),b:boxes[i]})).filter(o=>o.w);
+ const n=rows.length*cols.length,mid=r=>(r.a+r.b)/2,hp=pit/2;
+ return{rows:grows,n,clear,ds,words:words.map((w,i)=>({w:w.trim(),b:boxes[i]})).filter(o=>o.w),
+  x0:mid(cols[0])-hp,x1:mid(cols[cols.length-1])+hp,y0:rows[0].a-.4*hp,y1:rows[rows.length-1].b+.4*hp}}
+// ---- any colours: find the grid and words by shape, not brightness ----
+// Games change their colours often, so this reader never asks "is it light?". It looks for letter-sized shapes that
+// stand out from whatever is right around them (darker or lighter, in any colour channel), sitting in even rows and columns.
+const GOOD=32; // a letter whose misfit is under this was read clearly
+const median=a=>{const b=a.slice().sort((x,y)=>x-y);return b[b.length>>1]};
+// the picture as plain numbers: brightness first, then red, green, blue; odd views are flipped so letters are always the darker part.
+// views 8 and up look at a smaller area around each point, for small pills on a very different background
+function views(D,W,H){const N=W*H,memo=[];return k=>{if(memo[k])return memo[k];const c=(k&7)>>1,inv=k&1,A=new Float32Array(N);
+ for(let i=0;i<N;i++){const p=i*4,v=c?D[p+c-1]:.299*D[p]+.587*D[p+1]+.114*D[p+2];A[i]=inv?255-v:v}
+ // shapes clearly darker than the area around them, judged by how much that area varies (so a pill's edge isn't ink)
+ const r=Math.round((k>7?.014:.035)*W),w1=W+1,S=new Float64Array(w1*(H+1)),Q=new Float64Array(w1*(H+1)),m=new Uint8Array(N);
+ for(let y=0;y<H;y++){let s=0,q=0;for(let x=0;x<W;x++){const v=A[y*W+x],i=(y+1)*w1+x+1;s+=v;q+=v*v;S[i]=S[i-w1]+s;Q[i]=Q[i-w1]+q}}
+ for(let y=0;y<H;y++){const a=Math.max(0,y-r)*w1,b=Math.min(H,y+r+1)*w1;for(let x=0;x<W;x++){const l=Math.max(0,x-r),e=Math.min(W,x+r+1),n=(b-a)/w1*(e-l),
+   u=(S[b+e]-S[a+e]-S[b+l]+S[a+l])/n,d=u-A[y*W+x];if(d<9)continue;const z=(Q[b+e]-Q[a+e]-Q[b+l]+Q[a+l])/n-u*u;if(d*d>.49*z)m[y*W+x]=1}}
+ const cs=[],st=new Int32Array(N);
+ for(let p=0;p<N;p++){if(m[p]!==1)continue;let top=0,n=0,x0=W,x1=0,y0=H,y1=0;st[top++]=p;m[p]=2;
+  while(top){const q=st[--top],x=q%W,y=(q-x)/W;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   if(x>0&&m[q-1]===1){m[q-1]=2;st[top++]=q-1}if(x<W-1&&m[q+1]===1){m[q+1]=2;st[top++]=q+1}if(y>0&&m[q-W]===1){m[q-W]=2;st[top++]=q-W}if(y<H-1&&m[q+W]===1){m[q+W]=2;st[top++]=q+W}}
+  const w=x1-x0+1,h=y1-y0+1;if(h>.011*W&&h<.11*W&&w<12*h&&w>.08*h&&n>.1*w*h&&!(n>.88*w*h&&w>.6*h))cs.push({x:x0,y:y0,w,h,n,cx:x0+w/2,cy:y0+h/2})}
+ return memo[k]={A,cs}}}
+// redraw one shape in black on white, cutting halfway between its own colour and the colour right around it
+function redraw(A,W,H,c){if('m'in c)return c;const x0=Math.max(0,c.x-2),y0=Math.max(0,c.y-2),x1=Math.min(W,c.x+c.w+2),y1=Math.min(H,c.y+c.h+2),w=x1-x0,h=y1-y0,ins=[],rim=[];
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)(x===x0||y===y0||x===x1-1||y===y1-1?rim:ins).push(A[y*W+x]);
+ ins.sort((p,q)=>p-q);const t=(ins[Math.floor(ins.length*.06)]+median(rim))/2,m=new Float32Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)m[y*w+x]=A[(y+y0)*W+x+x0]<t?0:255;
+ c.m=m;c.mw=w;c.b=bbox(m,w,0,0,w,h,128);return c}
+// the likeliest letter heights in a set of shapes
+function heights(cs){const n={};for(const c of cs){const k=Math.round(Math.log(c.h)/.08);n[k]=(n[k]||0)+1}
+ return Object.keys(n).map(k=>[Math.exp(k*.08),(n[k]||0)+(n[+k+1]||0)+(n[+k-1]||0)]).filter(z=>z[1]>=6).sort((a,b)=>b[1]-a[1]).map(z=>z[0])}
+function inRows(cs,h){const s=cs.slice().sort((a,b)=>a.cy-b.cy),rows=[];for(const c of s){const r=rows[rows.length-1];if(r&&c.cy-r.y<.4*h){r.c.push(c);r.y=r.c.reduce((t,q)=>t+q.cy,0)/r.c.length}else rows.push({y:c.cy,c:[c]})}
+ for(const r of rows)r.c.sort((a,b)=>a.cx-b.cx);return rows}
+// evenly spaced positions that the most values sit on, e.g. the centres of the columns
+function ladder(v,step,tol){let best=null;for(const s of v){let a=s,b=s,hit=0;const near=t=>{const z=v.filter(q=>Math.abs(q-t)<tol*step);return z.length?median(z):null},out=[s];
+  for(const dir of[-1,1]){let t=s,miss=0;const add=[];while(miss<2){const q=near(t+dir*step);if(q===null){miss++;t+=dir*step;add.push(t)}else{miss=0;t=q;add.push(t)}}
+   while(miss--)add.pop();if(dir<0)out.unshift(...add.reverse());else out.push(...add)}
+  hit=v.filter(q=>out.some(t=>Math.abs(q-t)<tol*step)).length;if(!best||hit>best.hit)best={hit,at:out}}
+ return best?best.at:[]}
+// read one square of the grid on its own: whatever doesn't match the colour at the square's edge is the letter
+function square(A,W,H,cx,cy,rx,ry,h){const x0=Math.max(0,Math.round(cx-rx)),y0=Math.max(0,Math.round(cy-ry)),x1=Math.min(W,Math.round(cx+rx)),y1=Math.min(H,Math.round(cy+ry)),w=x1-x0,hh=y1-y0,n=w*hh;if(w<6||hh<6)return null;
+ const hist=new Float64Array(256);let sum=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const v=Math.max(0,Math.min(255,Math.round(A[y*W+x])));hist[v]++;sum+=v}
+ let a=0,sa=0,t=0,bv=0;for(let v=0;v<256;v++){a+=hist[v];sa+=v*hist[v];if(!a||a===n)continue;const d=sa/a-(sum-sa)/(n-a),z=a*(n-a)*d*d;if(z>bv){bv=z;t=v}}
+ const dark=new Uint8Array(n);let mid=0,mn=0;for(let y=0;y<hh;y++)for(let x=0;x<w;x++){const d=A[(y+y0)*W+x+x0]<=t?1:0;dark[y*w+x]=d;if(Math.abs(x-w/2)<.36*w&&Math.abs(y-hh/2)<.42*hh){mid+=d;mn++}}
+ // the letter covers less than half of the middle of its square
+ const ink=mid<mn/2?1:0,cs=comps(dark.map(d=>d===ink?1:0),w,hh,0,0,w,hh),c=cs.out.filter(c=>c.h>.75*h&&c.h<1.35*h&&Math.abs(c.x+c.w/2-w/2)<.25*w&&Math.abs(c.y+c.h/2-hh/2)<.25*hh).sort((p,q)=>q.n-p.n)[0];
+ if(!c)return null;const m=new Float32Array(n).fill(255);for(let i=0;i<n;i++)if(cs.lab[i]===c.id)m[i]=0;return classifyD(norm(m,w,c,128))}
+function anyGrid(view,W,H){let best=null;
+ for(let k=0;k<8;k++){const{A,cs}=view(k);const one=cs.filter(c=>c.w<1.8*c.h);
+  for(const h of heights(one).slice(0,8)){const S=one.filter(c=>Math.abs(c.h-h)<.2*h);
+   // rows of separate letters: in a grid they sit well apart, in a word they're close together
+   const rows=inRows(S,h).map(r=>{const g=r.c.slice(1).map((c,i)=>c.cx-r.c[i].cx).filter(d=>d>.5*h).sort((a,b)=>a-b);return{...r,p:g.length?g[Math.floor(g.length*.4)]:0}}).filter(r=>r.c.length>=3&&r.p>1.12*h&&r.p<7*h);
+   if(rows.length<3)continue;const p=median(rows.map(r=>r.p)),R=rows.filter(r=>Math.abs(r.p-p)<.15*p);if(R.length<3)continue;
+   const gy=R.slice(1).map((r,i)=>r.y-R[i].y).sort((a,b)=>a-b),q=gy[Math.floor(gy.length*.4)];if(q<1.1*h)continue;
+   const X=ladder(R.flatMap(r=>r.c.map(c=>c.cx)),p,.22),Y0=ladder(R.map(r=>r.y),q,.2);if(X.length<3||Y0.length<3)continue;
+   const at=(L,x,y,hh)=>{let z=null;for(const c of L)if(Math.abs(c.cx-x)<.3*p&&Math.abs(c.cy-y)<.3*q&&c.h>.75*hh&&c.h<1.35*hh&&(!z||c.n>z.n))z=c;return z};
+   // keep only the rows and columns that really hold letters
+   const has=Y0.map(y=>X.map(x=>!!(at(one,x,y,h)||at(view(k^1).cs,x,y,h)))),Y=Y0.filter((y,i)=>has[i].filter(Boolean).length>=.5*X.length),XX=X.filter((x,j)=>has.filter(r=>r[j]).length>=.3*Y.length);
+   if(Y.length<3||XX.length<3||(best&&Y.length*XX.length<best.score))continue;
+   let good=0,bad=0;const ds=[];
+   const text=Y.map(y=>XX.map(x=>{let c=at(one,x,y,h),v=k;
+    // a letter on a highlighted word can be lighter when the rest are darker
+    if(!c){c=at(view(k^1).cs,x,y,h);v=k^1}
+    let r=null;if(c){redraw(view(v).A,W,H,c);if(c.b)r=c.one||(c.one=classifyD(norm(c.m,c.mw,c.b,128)))}
+    if(!r||r[1]>=GOOD){const z=square(view(0).A,W,H,x,y,.44*p,.44*q,h);if(z&&(!r||z[1]<r[1]))r=z}
+    if(!r){bad++;ds.push(1e9);return'?'}ds.push(r[1]);r[1]<GOOD*1.6?good++:bad++;return r[0]}).join(''));
+   const n=Y.length*XX.length,score=good-2*bad;if(score>0&&(!best||score>best.score))best={rows:text,score,n,ds,h,p,q,x0:XX[0]-p/2,x1:XX[XX.length-1]+p/2,y0:Y[0]-q/2,y1:Y[Y.length-1]+q/2}}
+  // every letter read clearly: no need to try other colour channels
+  if(best&&best.n>=25&&best.score>=.97*best.n)break}
+ return best}
+// the end of a pill can look like an extra I or J beside a word
+function trimEnds(o,fit){if(fit(o.w)<1)for(const z of[o.w.replace(/ .$/,''),o.w.replace(/^. /,'')])if(z!==o.w&&fit(z)===1){o.w=z;break}return o}
+// how well a word fits the grid: 1 = it's there, part marks for a long word with a letter or two misread
+function fitter(rows){const R=rows.length,at=(r,c)=>r>=0&&r<R?rows[r][c]||'':'',DD=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]],memo={};
+ return w=>{const k=w.replace(/[^A-Z?]/g,''),n=k.length;if(n<3)return 0;if(k in memo)return memo[k];let m=n;
+  for(let r=0;r<R&&m;r++)for(let c=0;c<rows[r].length&&m;c++)for(const[a,b]of DD){if(!at(r+(n-1)*a,c+(n-1)*b))continue;let d=0;for(let i=0;i<n&&d<m;i++)if(at(r+i*a,c+i*b)!==k[i])d++;if(d<m)m=d}
+  return memo[k]=m===0?1:n>=5&&m<=Math.floor(n/4)?.6:0}}
+const listScore=(ws,fit)=>ws.reduce((t,w)=>t+(fit(w)||-.25),0);
+function anyWords(view,W,H,g,fit){let best=null;const all=[];
+ // word lists sit close to the grid; adverts and logos further off are skipped
+ const outside=c=>(c.cy<g.y0||c.cy>g.y1||c.cx<g.x0||c.cx>g.x1)&&c.cy>g.y0-.3*H&&c.cy<g.y1+.3*H;
+ for(const k of[0,1,8,9,2,3,4,5,6,7]){const{A,cs}=view(k),out=cs.filter(outside);
+  for(const h of heights(out).slice(0,6)){const S=out.filter(c=>c.h>.8*h&&c.h<1.3*h);
+   const lines=inRows(S,h).map(r=>{const ws=[];let cur=null;
+    for(const c of r.c.slice().sort((a,b)=>a.x-b.x)){if(cur&&c.x-cur.x1<.9*h){cur.c.push(c);cur.x1=Math.max(cur.x1,c.x+c.w)}else ws.push(cur={c:[c],x0:c.x,x1:c.x+c.w})}
+    return{y:r.y,ws:ws.filter(w=>w.x1-w.x0>1.2*h)}}).filter(l=>l.ws.length);
+   for(const l of lines){for(const w of l.ws){let s='',e=null;
+     for(const c of w.c){redraw(A,W,H,c);if(!c.b)continue;if(e!==null&&c.x-e>.47*h)s+=' ';s+=c.s||(c.s=glyphs(c.m,c.mw,c.b,128));e=Math.max(e||0,c.x+c.w)}
+     const ys=w.c.map(c=>c.y),ye=w.c.map(c=>c.y+c.h);Object.assign(w,{w:s.trim(),b:{x:w.x0,y:Math.min(...ys),w:w.x1-w.x0,h:Math.max(...ye)-Math.min(...ys)}});w.f=fit(trimEnds(w,fit).w);
+     if(/^. | .$/.test(w.w)&&w.w.length<6)w.f=0}
+    // three letters can match by luck, so they count for half
+    l.f=l.ws.reduce((t,w)=>t+w.f*(w.w.replace(/[^A-Z]/g,'').length>3?1:.5),0);l.ok=l.f>=.5*l.ws.length}
+   // the word list is the block of lines whose words are in the grid; titles, scores and adverts aren't
+   let run=[],runs=[];for(const l of lines){if(!l.ok)continue;const z=run[run.length-1];if(z&&l.y-z.y>6*h){runs.push(run);run=[]}run.push(l)}runs.push(run);
+   for(const r of runs){if(!r.length)continue;const a=r[0].y,b=r[r.length-1].y,gap=r.length>1?Math.min(...r.slice(1).map((l,i)=>l.y-r[i].y)):2*h;
+    // a line that fits poorly still counts if it's inside the block or directly under it (a title sits above)
+    const blk=lines.filter(l=>l.y>=a&&(l.y<=b||(l.f>0&&l.y-b<1.15*gap&&l.y<g.y0)));const ws=blk.flatMap(l=>{const every=l.ws.every(w=>w.f===1);return l.ws.filter(w=>w.w.replace(/[^A-Z]/g,'').length>2).map(w=>Object.assign(w,{every}))}),sc=listScore(ws.map(w=>w.w),fit);all.push({ws,sc,a:a-.7*h,b:blk[blk.length-1].y+.7*h,h});if(!best||sc>best.sc)best=all[all.length-1]}}
+  if(best&&k>1&&(k&1)&&best.ws.length>2&&(best.ws.every(w=>w.f===1)||(k>7&&best.ws.length>4&&best.sc>.8*best.ws.length)))break}
+ if(!best||best.sc<=0)return null;
+ // words in another colour (already found, or every pill different) come from the other views
+ const L=best.ws.slice();for(const o of all)for(const w of o.ws){const y=w.b.y+w.b.h/2;if(w.f<1||w.b.h<.75*best.h||w.b.h>1.45*best.h||/(^| ). ?.?$|^. /.test(w.w))continue;
+  // above or below the block, only take a line that fits completely (a title rarely does)
+  if((y<best.a||y>best.b)&&!(w.every&&y>best.a-2*best.h&&y<best.b+2*best.h))continue;
+  const hit=L.filter(v=>v.b.x<w.b.x+w.b.w&&w.b.x<v.b.x+v.b.w&&Math.abs(v.b.y+v.b.h/2-y)<.6*w.b.h);if(!hit.length)L.push(w);else if(hit.every(v=>v.f<1||w.w.length>v.w.length)&&(hit.length<2||w.w.length>=hit.reduce((t,v)=>t+v.w.length,0))){L[L.indexOf(hit[0])]=w;for(const v of hit.slice(1))L.splice(L.indexOf(v),1)}}
+ L.sort((a,b)=>Math.abs(a.b.y+a.b.h/2-b.b.y-b.b.h/2)>.6*a.b.h?a.b.y-b.b.y:a.b.x-b.b.x);
+ // drop smudges read as the same letter over and over (WWW)
+ return L.filter(w=>w.w&&(w.f||new Set(w.w.replace(/ /g,'')).size>2))}
+async function read(file){
+ await templates();
+ const img=await createImageBitmap(file);
+ const sc=Math.min(1,1400/img.width),W=Math.round(img.width*sc),H=Math.round(img.height*sc);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,W,H);
+ const D=cx.getImageData(0,0,W,H).data,view=views(D,W,H);
+ // quick way first: dark letters on a light panel. If anything looks off, read it again by shape and keep the better result
+ let g=null;try{g=lightPanel(D,W,H)}catch(e){}
+ if(!g||g.rows.length<2||g.rows[0].length<3||g.clear<g.n){const a=anyGrid(view,W,H);
+  // both ways found the same grid: swap in a letter only where the first reading was doubtful and the second is much clearer. Otherwise keep the grid with more clear letters
+  if(a&&g&&a.rows.length===g.rows.length&&a.rows[0].length===g.rows[0].length){const c=g.rows[0].length;g.rows=g.rows.map((r,y)=>[...r].map((ch,x)=>g.ds[y*c+x]>=GOOD&&a.ds[y*c+x]<.6*g.ds[y*c+x]?a.rows[y][x]:ch).join(''))}
+  else if(a&&(!g||a.ds.filter(d=>d<GOOD).length-2*a.ds.filter(d=>d>=GOOD).length>g.clear-2*(g.n-g.clear)))g={...a,words:g?g.words:[]}}
+ if(!g)throw new Error('No letter grid found');
+ const fit=fitter(g.rows);let list=g.words.map(o=>trimEnds(o,fit));
+ if(list.length<3||!list.every(o=>fit(o.w)===1)){const a=anyWords(view,W,H,g,fit);if(a&&listScore(a.map(o=>o.w),fit)>listScore(list.map(o=>o.w),fit))list=a}
  // a small cut-out of word i from the screenshot, so a doubtful word can be checked by eye
  const pic=i=>{const b=list[i].b,m=Math.round(.35*b.h),x=Math.max(0,b.x-m),y=Math.max(0,b.y-m),c=document.createElement('canvas');
   c.width=Math.min(W-x,b.w+2*m);c.height=Math.min(H-y,b.h+2*m);c.getContext('2d').drawImage(cv,x,y,c.width,c.height,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)};
- return{grid:grows.join('\n'),words:list.map(o=>o.w),pic};
+ return{grid:g.rows.join('\n'),words:list.map(o=>o.w),pic};
 }
 
 // ---- letter dice screenshot: dice letters + board (rows, bonus squares, filled rows) ----
