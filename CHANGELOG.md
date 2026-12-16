@@ -6,6 +6,14 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.22 · 16 Dec 2026: re-rolls left
+- **Added** a **Re-rolls left** control (2 / 1 / 0) under your letters in the Letter dice tab.
+- **Changed** the "Roll first" advice. It now only shows when you have a re-roll left:
+  - With none left, the Smart pick tells you which word to play, even if it only part-fills a row.
+  - The 7-square re-roll tip and the Re-roll ideas list also hide when you have none left.
+- **Added** automatic counting. Scan the same board again with new letters and the count goes down by one. Playing a word sets it back to 2, and Undo restores it. Tap a number to correct it.
+- **Not yet:** the scan doesn't read the squares on the game's Roll button. That needs sample screenshots showing 2, 1 and 0 re-rolls left.
+
 ## 0.21 · 16 Dec 2026: dice letters touching their points
 - **Fixed** dice where the point value (like the 12 on an H) touches the top-right of the letter. The scanner read the two as one shape (H became R). It now trims off ink that sits only at the top right before reading the letter.
   - *From your game:* ZXTNIHD now reads correctly.

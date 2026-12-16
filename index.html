@@ -171,6 +171,7 @@ details.sect>summary::after{content:"Show";margin-left:auto;font-size:13px;color
 details.sect[open]>summary::after{content:"Hide"}
 details.sect>summary .cnt{font-weight:600}
 details.sect .sbody{padding:0 12px 12px}
+.rolls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-weight:700;font-size:15px}.rolls span{margin-right:4px}.rolls button{font:inherit;font-weight:800;min-width:44px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}.rolls button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.rolls small{color:var(--mute);font-weight:600;font-size:13px;flex-basis:100%}
 .pick.roll{border-color:var(--acc)}
 .pick.roll .rl{display:grid;gap:6px;margin:8px 0 4px}
 .pick.roll .rl div{background:var(--soft);border-radius:10px;padding:7px 10px;font-weight:600;font-size:14px}
@@ -242,7 +243,7 @@ details.sect .sbody{padding:0 12px 12px}
 <li><b>Board shape.</b> Match the number of rows and squares in each row.<div id="sz2" class="szbox"></div></li>
 <li><b>Bonus squares.</b> On the board below, tap a square and pick its bonus (DL, TL, QL, DW, TW, QW).</li>
 <li><b>Rows already played.</b> Tap a row's <b>Open</b> button to mark it Full or Part filled.</li>
-<li><b>Your letters.</b> Roll in the game, then type your dice in <b>Your letters</b>.</li>
+<li><b>Your letters.</b> Roll in the game, then type your dice in <b>Your letters</b>. Tap how many <b>re-rolls</b> you have left.</li>
 <li><b>Scores</b> <span style="color:var(--mute)">(optional)</span>. Fill in You, Them and Their moves, so the Smart pick plays to win.</li>
 </ol>
 </div>
@@ -253,6 +254,7 @@ details.sect .sbody{padding:0 12px 12px}
 <input type="text" id="rack" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Roll, then type" style="font-weight:800;letter-spacing:6px;font-size:22px"><button class="chip minitog" id="minitog" aria-expanded="true">Board ▴</button>
 <div class="mini" id="mini" aria-label="Your board"></div></div>
 <div class="rack" id="tiles"></div>
+<div class="rolls" id="rolls" role="group" aria-label="Re-rolls left this round"><span>Re-rolls left</span><button data-rl="2">2</button><button data-rl="1">1</button><button data-rl="0">0</button><small id="rlnote"></small></div>
 <div class="bcard">
 <div class="bhead"><p class="fl" style="margin:0">Board</p><span id="bline" class="bline"></span><span class="bbtns"><button class="chip" id="undo" hidden>Undo last move</button><button class="chip" id="bedit" aria-expanded="false">Edit board</button></span></div>
 <div class="vs" id="vs"><span class="vsl">Scores · for your chance to win</span><label>You <input type="number" id="sme" min="0" max="2000" inputmode="numeric" placeholder="0"></label><label>Them <input type="number" id="sop" min="0" max="2000" inputmode="numeric" placeholder="?"></label><label>Their moves <select id="som"></select></label></div>
@@ -593,7 +595,8 @@ const BON=['','DL','TL','QL','DW','TW','QW'],LM={DL:2,TL:3,QL:4},WM={DW:2,TW:3,Q
 const BNAME={'':'No bonus',DL:'Double letter',TL:'Triple letter',QL:'Quad letter',DW:'Double word',TW:'Triple word',QW:'Quad word'};
 const PRESETS=[[3,4,5,6,7],[3,3,4,5,5]];
 const DS=store('dice-solver')||{rack:'BVESLIP',rows:[['','',''],['','','','QW'],['TL','','','',''],['','','','','DL',''],['QL','','','','','','']],used:[0,0,0,0,0]};
-const fixDS=()=>{if(DS.oppRows===undefined)DS.oppRows=null;if(DS.me===undefined)DS.me=null;if(DS.opp===undefined)DS.opp=null;if(DS.om===undefined)DS.om=null;DS.used=DS.rows.map((r,i)=>DS.used[i]||0);DS.played=DS.rows.map((r,i)=>(DS.played||[])[i]||'');DS.hist=DS.hist||[]};fixDS();
+const ROLLS=2; // free re-rolls each round
+const fixDS=()=>{if(![0,1,2].includes(DS.rl))DS.rl=ROLLS;if(DS.oppRows===undefined)DS.oppRows=null;if(DS.me===undefined)DS.me=null;if(DS.opp===undefined)DS.opp=null;if(DS.om===undefined)DS.om=null;DS.used=DS.rows.map((r,i)=>DS.used[i]||0);DS.played=DS.rows.map((r,i)=>(DS.played||[])[i]||'');DS.hist=DS.hist||[]};fixDS();
 let EDIT=false,DMODE='scan';try{if(localStorage.getItem('dice-mode')==='type')DMODE='type'}catch(e){}
 const dsave=()=>store('dice-solver',DS);
 const mult=()=>Math.min(DS.used.filter(Boolean).length+1,DS.rows.length);
@@ -607,6 +610,7 @@ function drawDice(){drawMini(null);
  if(DMODE==='type')EDIT=true;$('bedit').hidden=DMODE==='type';{const sz=document.querySelector('#bpanel .sizes');if(sz)sz.hidden=DMODE==='type'}
  $('brd').classList.toggle('editing',EDIT);$('bpanel').hidden=!EDIT;$('bedit').textContent=EDIT?'Done':'Edit board';$('bedit').setAttribute('aria-expanded',EDIT);
  $('undo').hidden=!DS.hist.length;
+ for(const b of $('rolls').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.rl===DS.rl);$('rlnote').textContent=DS.rl?'':'Last roll of the round: pick a word to play.';
  if(document.activeElement!==$('sme'))$('sme').value=DS.me??'';if(document.activeElement!==$('sop'))$('sop').value=DS.opp??'';
  {const n=DS.rows.length,k=mult();$('som').innerHTML=`<option value="">${k} (auto)</option>`+Array.from({length:n+1},(_,j)=>j).filter(j=>j!==k).map(j=>`<option value="${j}">${j}</option>`).join('');$('som').value=DS.om==null?'':String(DS.om)}
  $('brd').innerHTML=DS.rows.map((r,i)=>{const pw=DS.played[i]||'';
@@ -684,7 +688,7 @@ function dsolve(){
  const seven=ALL.filter(x=>x.full&&x.L>=HARD); // a word that fills a 7-square row is rare: take it
  // a part-filled row can never be filled again, which gives up the +25 / +50 / +100 bonus: fill a row whenever you can
  const fullAll=ALL.filter(x=>x.full),lastMove=openRows.length<=1,spool=seven.length?seven:fullAll.length||lastMove?(fullAll.length?fullAll:ALL):ALL;
- const noFill=!fullAll.length&&!lastMove;
+ const noFill=!fullAll.length&&!lastMove,rollFirst=noFill&&DS.rl>0;
  const adj=x=>x.sv-(x.rare?3:0); // a rare word must be clearly better: the game may not take it, and it's harder to trust
  const evSmart=spool.reduce((a,x)=>!a||adj(x)>adj(a)+.5||(Math.abs(adj(x)-adj(a))<=.5&&a.rare&&!x.rare)?x:a,null);
  let smart=evSmart,OPP=null;
@@ -725,26 +729,27 @@ function dsolve(){
   rhtml+=`<tbody class="gb${GOPEN.has('r'+i)?'':' shut'}" data-g="r${i}"><tr class="grp"><th colspan="6">${gtog('r'+i)}Row ${i+1} · ${L} squares<span class="cnt">${arr.length} ideas</span></th></tr>`+arr.slice(0,shown('r'+i)).map(x=>{x.ws.sort((a,b)=>a.rare-b.rare||b.t-a.t);const c=chance(x),ws=x.ws.slice(0,12).map(y=>`<b>${esc(y.w)}</b>${y.rare?' <small class="rare">rare</small>':''}`).join(', ')+(x.ws.length>12?` <small class="rare">+${x.ws.length-12} more</small>`:'');
    return`<tr><td class="m"><span class="swp">${esc(rr(x))} → ${x.miss.map(esc).join(' + ')}</span><small class="ch ${c[1]}">${c[0]}</small></td><td class="d">${esc(rr(x))}</td><td class="d"><b>${x.miss.map(esc).join(' + ')}</b></td><td>${ws}</td><td class="num">${x.t}</td><td class="d"><small class="ch ${c[1]}">${c[0]}</small></td></tr>`}).join('')+more('r'+i,arr.length,6)+'</tbody>'});
  const ctl=`<div class="rbar"><div class="rctl"><span>Sort:</span>${[['best','Best bet'],['chance','Chance'],['points','Points']].map(([k,v])=>`<button class="chip" data-sort="${k}" aria-pressed="${SORT===k}">${v}</button>`).join('')}</div><div class="rctl"><span>Dice:</span>${['All',1,2,3].map((v,j)=>`<button class="chip" data-dn="${j}" aria-pressed="${DN===j}">${v}</button>`).join('')}<label><input type="checkbox" id="beat" ${BEAT?'checked':''}> Beats my best now</label></div></div>`;
- const swHtml=`<h3 class="th3">Re-roll ideas <span class="cnt">${totalR} in total</span></h3><p class="note" style="margin:0 0 8px">Re-roll the dice on the left of the arrow, hoping for the letters on the right. Every idea fills a row.</p>${ctl}`+(rhtml?`<table class="dt"><thead><tr><th class="m">Swap dice</th><th class="d">Re-roll</th><th class="d">You need</th><th>Words you could make</th><th class="num"><button class="hs" data-sort="points" aria-pressed="${SORT==='points'}">Points${SORT==='points'?' ↓':''}</button></th><th class="d"><button class="hs" data-sort="chance" aria-pressed="${SORT==='chance'}">Chance${SORT==='chance'?' ↓':''}</button></th></tr></thead>${rhtml}</table>`:'<p class="note">No re-roll ideas match these settings.</p>');
+ const swHtml=!DS.rl?'<p class="note">No re-rolls left this round. Ideas come back on your next move.</p>':`<h3 class="th3">Re-roll ideas <span class="cnt">${totalR} in total</span></h3><p class="note" style="margin:0 0 8px">Re-roll the dice on the left of the arrow, hoping for the letters on the right. Every idea fills a row.</p>${ctl}`+(rhtml?`<table class="dt"><thead><tr><th class="m">Swap dice</th><th class="d">Re-roll</th><th class="d">You need</th><th>Words you could make</th><th class="num"><button class="hs" data-sort="points" aria-pressed="${SORT==='points'}">Points${SORT==='points'?' ↓':''}</button></th><th class="d"><button class="hs" data-sort="chance" aria-pressed="${SORT==='chance'}">Chance${SORT==='chance'?' ↓':''}</button></th></tr></thead>${rhtml}</table>`:'<p class="note">No re-roll ideas match these settings.</p>');
  if(!open){$('dst').textContent='';$('dout').innerHTML=prog+'<div class="best">Every row is played. Tap <b>Edit board</b> and <b>Start a new game</b> for the next one.</div>';return}
  $('dst').textContent=DS.rack.length<3?'Roll your dice, then scan a screenshot or type at least 3 letters.':'';
  if(DS.rack.length<3){$('dout').innerHTML=prog;return}
  const card=(cls,title,x,why)=>x?`<div class="pick ${cls}"><span class="pt">${title}</span><b class="pw">${esc(x.w)}</b><span class="pr">Row ${x.i+1} · ${x.L} squares${x.rare?' · rare':''}</span><span class="pp">${x.t} <small>pts</small>${x.bonus?`<small class="incl">incl. +${x.bonus} bonus</small>`:''}</span><span class="py">${why}</span>${playBtn(x,x.i,'Play this')}</div>`:'';
  const open7=openRows.filter(i=>DS.rows[i].length>=HARD&&!(smart&&smart.i===i&&smart.full));
- if(smart&&open7.length&&kNow>=2&&kNow<DS.rows.length){const i7=open7[0],g=seven7[i7];
+ if(smart&&DS.rl>0&&open7.length&&kNow>=2&&kNow<DS.rows.length){const i7=open7[0],g=seven7[i7];
   smartWhy+=` Tip: row ${i7+1} needs a 7-letter word, which is hard to get. Before you play, try a re-roll for it${g?`: re-roll ${rr(g)} hoping for ${g.miss.join(' + ')} to make ${g.ws[0].w} (${chance(g)[0]})`:''}.`}
+ if(smart&&noFill&&!DS.rl)smartWhy='No re-rolls left and no word fills a row, so this is the part-filled play that costs you least. '+smartWhy;
  let rollCard='';
- if(noFill){const q=x=>Math.pow(x.p,1/x.n),top=rollAll.slice().sort((a,b)=>(a.n-b.n)||(q(b)-q(a))||(b.t-a.t));const seenR=new Set(),ideas=[];
+ if(rollFirst){const q=x=>Math.pow(x.p,1/x.n),top=rollAll.slice().sort((a,b)=>(a.n-b.n)||(q(b)-q(a))||(b.t-a.t));const seenR=new Set(),ideas=[];
   for(const x of top){const k=x.i+'|'+x.miss.join('');if(seenR.has(k))continue;seenR.add(k);x.ws.sort((a,b)=>a.rare-b.rare||b.t-a.t);ideas.push(x);if(ideas.length>=3)break}
   const fb=smart;
-  rollCard=`<div class="pick sm roll"><span class="pt">Smart pick · roll first</span><b class="pw">Roll</b><span class="py">No word fills a row with these dice, and a part-filled row can never be filled later, so you'd lose its share of the +25 / +50 / +100 bonus. Re-roll first. Your best chances:</span><div class="rl">${ideas.map(x=>{const c=chance(x);return`<div>Re-roll <b>${esc(rr(x))}</b>, hoping for <b>${x.miss.map(esc).join(' + ')}</b> → <b>${esc(x.ws[0].w)}</b> fills row ${x.i+1} · ${x.t} pts · <span class="ch ${c[1]}">${c[0]}</span></div>`}).join('')||'<div>Re-roll your least useful dice and scan again.</div>'}</div>${fb?`<span class="py">Out of rolls? Then play <b>${esc(fb.w)}</b> in row ${fb.i+1} for ${fb.t} pts.</span>${playBtn(fb,fb.i,'Play '+esc(fb.w))}`:''}</div>`}
+  rollCard=`<div class="pick sm roll"><span class="pt">Smart pick · roll first</span><b class="pw">Roll</b><span class="py">No word fills a row with these dice, and a part-filled row can never be filled later, so you'd lose its share of the +25 / +50 / +100 bonus. Re-roll first. Your best chances:</span><div class="rl">${ideas.map(x=>{const c=chance(x);return`<div>Re-roll <b>${esc(rr(x))}</b>, hoping for <b>${x.miss.map(esc).join(' + ')}</b> → <b>${esc(x.ws[0].w)}</b> fills row ${x.i+1} · ${x.t} pts · <span class="ch ${c[1]}">${c[0]}</span></div>`}).join('')||'<div>Re-roll your least useful dice and scan again.</div>'}</div>${fb?`<span class="py">If the re-rolls don't help, play <b>${esc(fb.w)}</b> in row ${fb.i+1} for ${fb.t} pts.</span>${playBtn(fb,fb.i,'Play '+esc(fb.w))}`:''}</div>`}
  const picks=[rollCard||card('sm',vsOn?'Smart pick · best chance to win':'Smart pick · best for the game',smart,smartWhy),
   card('hi','Highest score right now',hi,hi&&hi.full?'Fills the row too, but uses a row worth more later.':"Most points this move, but it doesn't think ahead."),
   card('fi','Fills the row',fill,'Counts toward the +25 / +50 / +100 bar.'),
   card('sa','Safest word',safe,safe&&safe.full?'A common word that fills its row.':'The best common word you can play.')].join('');
  const vsl=vsOn&&smart?`<div class="vsline">Now: you <b>${+DS.me||0}</b>, them <b>${DS.opp}</b> (${OPP.om} of ${OPP.n} moves played).${OPP.left>0?` Forecast for their final score, after their last ${OPP.left===1?'move':OPP.left+' moves'}: about <b>${Math.round(OPP.mean)}</b>.`:' They have finished.'} Your chance to win with the smart pick: <b class="wc">about ${Math.round(100*smart.win)}%</b>.</div>`:'';
- drawMini(noFill?null:smart);
- $('dout').innerHTML=prog+vsl+`<h3 class="th3">Top picks</h3><div class="picks">${picks}</div><details class="sect" data-s="words"${SECT.words?' open':''}><summary>Best words for each row <span class="cnt">${totalW} in total</span></summary><div class="sbody"><table class="dt"><thead><tr><th>Word</th><th class="num">Points</th><th>Fills row</th><th class="pc"><span class="sr">Play</span></th></tr></thead>${out}</table></div></details><details class="sect" data-s="rolls"${SECT.rolls?' open':''}><summary>Re-roll ideas <span class="cnt">${totalR} in total</span></summary><div class="sbody">`+swHtml.replace(/^<h3 class="th3">Re-roll ideas[^<]*<span class="cnt">[^<]*<\/span><\/h3>/,'')+`</div></details>`;
+ drawMini(rollFirst?null:smart);
+ $('dout').innerHTML=prog+vsl+`<h3 class="th3">Top picks</h3><div class="picks">${picks}</div><details class="sect" data-s="words"${SECT.words?' open':''}><summary>Best words for each row <span class="cnt">${totalW} in total</span></summary><div class="sbody"><table class="dt"><thead><tr><th>Word</th><th class="num">Points</th><th>Fills row</th><th class="pc"><span class="sr">Play</span></th></tr></thead>${out}</table></div></details><details class="sect" data-s="rolls"${SECT.rolls?' open':''}><summary>Re-roll ideas <span class="cnt">${DS.rl?totalR+' in total':'none left'}</span></summary><div class="sbody">`+swHtml.replace(/^<h3 class="th3">Re-roll ideas[^<]*<span class="cnt">[^<]*<\/span><\/h3>/,'')+`</div></details>`;
 }
 const SECT={words:false,rolls:false},GOPEN=new Set();
 const gtog=id=>`<button class="gtog" data-gt="${id}" aria-expanded="${GOPEN.has(id)}">${GOPEN.has(id)?'Hide':'Show'}</button>`;
@@ -758,15 +763,15 @@ function drawMini(pick){const m=$('mini');if(!m)return;
  setTimeout(()=>typeof rkh==='function'&&rkh(),0)}
 function play(i,w){
  const Fb=DS.used.filter(u=>u===1).length,pts=score(w,DS.rows[i])+(w.length===DS.rows[i].length?(MS[Fb+1]||0):0);
- DS.hist.push({i,used:DS.used[i],played:DS.played[i],rack:DS.rack,me:DS.me});if(DS.me!=null||DS.opp!=null)DS.me=(+DS.me||0)+pts;if(DS.hist.length>20)DS.hist.shift();
- const full=w.length===DS.rows[i].length;DS.used[i]=full?1:2;DS.played[i]=w;DS.rack='';$('rack').value='';
+ DS.hist.push({i,used:DS.used[i],played:DS.played[i],rack:DS.rack,me:DS.me,rl:DS.rl});if(DS.me!=null||DS.opp!=null)DS.me=(+DS.me||0)+pts;if(DS.hist.length>20)DS.hist.shift();
+ const full=w.length===DS.rows[i].length;DS.used[i]=full?1:2;DS.played[i]=w;DS.rl=ROLLS;DS.rack='';$('rack').value='';
  reset();dsave();drawDice();dsolve();
  const left=DS.used.filter(u=>!u).length;
  $('dscan').textContent='';$('dscan').classList.remove('warn');
  $('dplay').hidden=false;$('dplay').innerHTML=`Played <b>${esc(w)}</b> in row ${i+1} (${full?'filled the row':'partly filled'}). ${left?`Now tap <b>Roll</b> in the game for move ${mult()}, then scan your screenshot or type the new letters.`:'That was your last row.'} <button class="chip" data-undo="1">Undo</button>`;
  $('dplay').scrollIntoView({behavior:'smooth',block:'center'});
 }
-function undo(){const h=DS.hist.pop();if(!h)return;if('me' in h)DS.me=h.me;DS.used[h.i]=h.used;DS.played[h.i]=h.played;DS.rack=h.rack;$('rack').value=h.rack;$('dplay').hidden=true;reset();dsave();drawDice();dsolve()}
+function undo(){const h=DS.hist.pop();if(!h)return;if('me' in h)DS.me=h.me;DS.rl=h.rl??ROLLS;DS.used[h.i]=h.used;DS.played[h.i]=h.played;DS.rack=h.rack;$('rack').value=h.rack;$('dplay').hidden=true;reset();dsave();drawDice();dsolve()}
 $('dout').addEventListener('click',e=>{const pb=e.target.closest('.play');if(pb){play(+pb.dataset.pi,pb.dataset.pw);return}
  const m=e.target.closest('.more'),d=e.target.closest('[data-dn]'),so=e.target.closest('[data-sort]');
  if(so){SORT=so.dataset.sort;for(const k in SHOW)if(k[0]==='r')delete SHOW[k];dsolve();return}
@@ -775,6 +780,7 @@ $('dout').addEventListener('click',e=>{const pb=e.target.closest('.play');if(pb)
 $('dout').addEventListener('change',e=>{if(e.target.id==='beat'){BEAT=e.target.checked;dsolve()}});
 $('dplay').addEventListener('click',e=>{if(e.target.closest('[data-undo]'))undo()});
 $('undo').onclick=undo;
+$('rolls').onclick=e=>{const b=e.target.closest('[data-rl]');if(!b)return;DS.rl=+b.dataset.rl;reset();dsave();drawDice();dsolve()};
 $('sme').oninput=e=>{const v=e.target.value;DS.me=v===''?null:Math.max(0,+v);dsave();dsolve()};
 $('sop').oninput=e=>{const v=e.target.value;DS.opp=v===''?null:Math.max(0,+v);dsave();dsolve()};
 $('som').onchange=e=>{DS.om=e.target.value===''?null:+e.target.value;dsave();dsolve()};
@@ -801,10 +807,13 @@ function setDMode(m){DMODE=m;try{localStorage.setItem('dice-mode',m)}catch(e){}
 $('dm1').onclick=()=>setDMode('scan');$('dm2').onclick=()=>setDMode('type');
 $('sz2').onclick=e=>{const a=e.target.closest('[data-row]');if(a){const d=+a.dataset.row;if(d>0&&DS.rows.length<7){DS.rows.push(Array(Math.min(7,(DS.rows[DS.rows.length-1]||[]).length+1)||3).fill(''));DS.used.push(0);DS.played.push('')}else if(d<0&&DS.rows.length>2){DS.rows.pop();DS.used.pop();DS.played.pop()}reset();dsave();drawDice();dsolve();return}$('sz').onclick(e)};
 $('sz').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const r=DS.rows[+b.dataset.sz];if(+b.dataset.d>0){if(r.length<7)r.push('')}else if(r.length>2)r.pop();reset();dsave();drawDice();dsolve()};
-$('newgame').onclick=()=>{DS.me=null;DS.opp=null;DS.om=null;DS.oppRows=null;DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
+$('newgame').onclick=()=>{DS.rl=ROLLS;DS.me=null;DS.opp=null;DS.om=null;DS.oppRows=null;DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
 async function dscan(f){
  if(!f)return;$('dscan').textContent='Reading your screenshot…';$('dplay').hidden=true;
  try{await new Promise(r=>setTimeout(r,30));const o=await OCR.readDice(f);
+  // same round (same board, same rows played) but new letters: a re-roll was used since last time. A new round starts with both
+  const sameRound=JSON.stringify(o.rows)===JSON.stringify(DS.rows)&&o.used.every((u,i)=>!u===!DS.used[i]),sortL=x=>[...x].sort().join('');
+  DS.rl=o.unrolled||!sameRound||!DS.rack?ROLLS:sortL(o.rack)===sortL(DS.rack)?DS.rl:Math.max(0,DS.rl-1);
   DS.rack=o.rack;DS.rows=o.rows;DS.used=o.used;DS.played=o.rows.map(()=>'');DS.hist=[];DS.om=null;
   if(o.scores){DS.me=o.scores[0];DS.opp=o.scores[1]}
   DS.oppRows=Array.isArray(o.themRows)&&o.themRows.length===o.rows.length?o.themRows:null;
@@ -812,7 +821,7 @@ async function dscan(f){
   reset();$('rack').value=DS.rack;dsave();drawDice();dsolve();
   const full=o.used.filter(u=>u===1).length,part=o.used.filter(u=>u===2).length,bon=o.rows.flat().filter(Boolean).length;
   if(o.unrolled){$('dscan').innerHTML=`<b>Roll your dice first.</b> Your dice still show question marks. Tap <b>Roll</b> in the game so the letters appear, then scan a new screenshot. Your board is loaded (${full} row${full===1?'':'s'} filled, move ${mult()}).`;rkh();return}
-  $('dscan').textContent=`Read ${o.rack.length} dice (${o.rack}) and a ${o.rows.map(r=>r.length).join('-')} board with ${bon} bonus square${bon===1?'':'s'}. ${full} row${full===1?'':'s'} filled${part?`, ${part} partly`:''}. Move ${mult()}.${o.scores?` Scores: you ${o.scores[0]}, them ${o.scores[1]}${o.them!=null?` after ${o.them} move${o.them===1?'':'s'}`:''}.`:" Couldn't read the scores, so type them in under Board."} If anything's wrong, fix the letters or tap Edit board.`;
+  $('dscan').textContent=`Read ${o.rack.length} dice (${o.rack}) and a ${o.rows.map(r=>r.length).join('-')} board with ${bon} bonus square${bon===1?'':'s'}. ${full} row${full===1?'':'s'} filled${part?`, ${part} partly`:''}. Move ${mult()}.${o.scores?` Scores: you ${o.scores[0]}, them ${o.scores[1]}${o.them!=null?` after ${o.them} move${o.them===1?'':'s'}`:''}.`:" Couldn't read the scores, so type them in under Board."} Re-rolls left: ${DS.rl}, tap to change it if that's not right. If anything else is wrong, fix the letters or tap Edit board.`;
   rkh();$('dout').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){$('dscan').textContent="Couldn't read a dice board in that picture. Try a full, uncropped screenshot of the game, or type your letters below."}
 }
