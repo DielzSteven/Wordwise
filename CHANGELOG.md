@@ -6,6 +6,18 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.30 · 16 Dec 2026: word search scans any colour theme
+- **Added** a second way of reading Word search screenshots that doesn't depend on colour, because games change their colours at any time. Before, the scan needed dark letters on a light grid.
+  - It looks for letter-sized shapes in even rows and columns, whatever the colours: dark themes, coloured letters, gradients, tiled squares and low contrast.
+  - It reads words you've already found, even when the game changes the colour of those letters.
+  - It finds the word list by checking which nearby words are in the grid, so it also works when the list is below the grid. Titles and adverts are ignored.
+  - The quick reader still goes first. The new one steps in when something looks unclear, so scans in unusual colours take a little longer.
+- **Tested:**
+  - Your two real puzzles recoloured 20 ways each, plus the originals: 42 of 42 read perfectly. Before, only the 2 originals did.
+  - 60 made-up puzzles in random colours: 57 read perfectly. Before, none did.
+  - *From your game:* DOGGEREL now reads correctly, so "It starts with a dog" has nothing to check.
+- **Not yet:** very decorative or serif lettering, and colours so close that the letters are hard to see.
+
 ## 0.29 · 16 Dec 2026: "you can delete the screenshot" note
 - **Added** a green note to Word search once a scan is finished with: "All 12 words found. The puzzle stays here, so you can delete the screenshot."
   - It only shows when every word is found and there's nothing left to check. It never shows after a failed scan or for the sample puzzle.
