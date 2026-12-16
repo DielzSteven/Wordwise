@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.29 · 16 Dec 2026: "you can delete the screenshot" note
+- **Added** a green note to Word search once a scan is finished with: "All 12 words found. The puzzle stays here, so you can delete the screenshot."
+  - It only shows when every word is found and there's nothing left to check. It never shows after a failed scan or for the sample puzzle.
+  - Tap **Got it** to close it.
+- **Checked** a second real puzzle, "It starts with a cat", where the letters are taller than the white pills behind them. The whole grid and all 12 words read correctly at 8 sizes.
+
 ## 0.28 · 16 Dec 2026: check doubtful words after a scan
 - **Added** a **Check these words** list to Word search. After a scan it shows each word the scanner wasn't sure of: ones it corrected to match the grid, and ones that aren't in the grid.
   - Each one sits next to a picture of that word cut from your screenshot, so you can compare them without reopening the photo.
@@ -238,5 +244,5 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ## Planned
 - Letter dice: read how many re-rolls are left from the game's Roll button when scanning.
-- Option to delete a screenshot after it has been scanned.
+- Option to delete a screenshot after it has been scanned (app version only, because a website can't delete photos from a phone).
 - App Store / Play Store version.
