@@ -27,13 +27,33 @@ function runs(p,gap){const m=Math.max(...p),out=[];let s=-1,last=-9;
  for(let i=0;i<p.length;i++)if(p[i]>0){if(s<0||i-last>gap+1){if(s>=0)out.push([s,last]);s=i}last=i}
  if(s>=0)out.push([s,last]);
  return out.map(([a,b])=>({a,b,ink:p.slice(a,b+1).reduce((x,y)=>x+y,0)}));}
-// a blob that is too wide may be two touching letters (TA, TT…): split it if two letters fit better
-function glyphs(P,W,b,TT){const one=classifyD(norm(P,W,b,TT));if(b.w<1.05*b.h)return one[0];
- const col=[];for(let x=b.x;x<b.x+b.w;x++){let n=0;for(let y=b.y;y<b.y+b.h;y++)if(P[y*W+x]<TT)n++;col.push(n)}
- let best=null;for(let i=Math.round(.3*b.w);i<=Math.round(.7*b.w);i++){
-  const L=bbox(P,W,b.x,b.y,b.x+i,b.y+b.h,TT),R=bbox(P,W,b.x+i,b.y,b.x+b.w,b.y+b.h,TT);if(!L||!R||L.h<.6*b.h||R.h<.6*b.h)continue;
-  const a=classifyD(norm(P,W,L,TT)),c=classifyD(norm(P,W,R,TT)),d=Math.max(a[1],c[1])+col[i]*.5;if(!best||d<best.d)best={d,s:a[0]+c[0]}}
- return best&&best.d<.8*one[1]?best.s:one[0]}
+// a blob of ink in the word list can hold several letters. Letters that only overlap (the A and T in PAT) are
+// pulled apart as separate shapes; letters that really touch (TT, RTY…) are cut where they read best.
+function glyphs(P,W,b,TT){const w=b.w,h=b.h,lab=new Int32Array(w*h),st=[],tall=[];let id=0;
+ for(let p=0;p<w*h;p++){if(lab[p]||P[(b.y+(p/w|0))*W+b.x+p%w]>=TT)continue;id++;let x0=w,x1=-1,y0=h,y1=-1;st.push(p);lab[p]=id;
+  while(st.length){const q=st.pop(),x=q%w,y=q/w|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const u=x+dx,v=y+dy;if(u<0||v<0||u>=w||v>=h)continue;const r=v*w+u;if(!lab[r]&&P[(b.y+v)*W+b.x+u]<TT){lab[r]=id;st.push(r)}}}
+  if(y1-y0+1>=.6*h)tall.push({id,x0,x1})}
+ if(tall.length<2)return cutUp(P,W,b,TT);
+ // one letter with a hairline gap (a K's stem and arms) also looks like two shapes: keep it whole if it reads better that way
+ if(w<1.1*h){const one=classifyD(norm(P,W,b,TT));let d=0;
+  for(const t of tall){const m=new Float32Array(w*h).fill(255);for(let p=0;p<w*h;p++)if(lab[p]===t.id)m[p]=0;d+=classifyD(norm(m,w,bbox(m,w,0,0,w,h,128),128))[1]+8}
+  if(one[1]+8<=d)return one[0]}
+ return tall.sort((a,c)=>a.x0+a.x1-c.x0-c.x1).map(t=>{const m=new Float32Array(w*h).fill(255);for(let p=0;p<w*h;p++)if(lab[p]===t.id)m[p]=P[(b.y+(p/w|0))*W+b.x+p%w];
+  return cutUp(m,w,bbox(m,w,0,0,w,h,TT),TT)}).join('')}
+function cutUp(P,W,b,TT){const one=classifyD(norm(P,W,b,TT)),w=b.w,h=b.h;if(w<1.05*h)return one[0];
+ const col=[];for(let x=0;x<w;x++){let n=0;for(let y=b.y;y<b.y+h;y++)if(P[y*W+b.x+x]<TT)n++;col.push(n)}
+ // places worth cutting: thin spots, thinnest first, spaced out so long blobs stay quick
+ const gap=Math.max(1,Math.round(h/16)),cuts=[0,w];
+ for(const x of col.map((n,x)=>x).filter(x=>x>.12*h&&x<w-.12*h&&col[x]<=.5*h).sort((p,q)=>col[p]-col[q]))if(cuts.every(c=>Math.abs(c-x)>=gap))cuts.push(x);
+ cuts.sort((p,q)=>p-q);
+ // best way to split the whole blob: total misfit of the letters, plus a charge for each letter and for ink cut through
+ const best=[{d:0,s:'',m:0}];
+ for(let j=1;j<cuts.length;j++){best[j]=null;for(let i=0;i<j;i++){const pw=cuts[j]-cuts[i];if(!best[i]||pw<.12*h||pw>1.8*h)continue;
+   const q=bbox(P,W,b.x+cuts[i],b.y,b.x+cuts[j],b.y+h,TT);if(!q||q.h<.6*h)continue;
+   const r=classifyD(norm(P,W,q,TT)),d=best[i].d+r[1]+8+(cuts[j]<w?20*col[cuts[j]]/h:0);
+   if(!best[j]||d<best[j].d)best[j]={d,s:best[i].s+r[0],n:(best[i].n||0)+1}}}
+ const z=best[cuts.length-1];return z&&z.n>1&&(w>1.8*h||z.d<one[1]+8)?z.s:one[0]}
 async function read(file){
  await templates();
  const img=await createImageBitmap(file);
@@ -71,7 +91,11 @@ async function read(file){
  const pit=cols.length>1?(cols[cols.length-1].a-cols[0].a)/(cols.length-1):40;
  const XA=Math.max(grid.x,Math.round(cols[0].a-.25*pit)),XB=Math.min(grid.x+grid.w,Math.round(cols[cols.length-1].b+.25*pit));
  const lf=y=>{let n=0;for(let x=XA;x<XB;x++)if(L[y*W+x]>110)n++;return n/(XB-XA)};
- let y=grid.y-1;while(y>0&&lf(y)<.5&&grid.y-y<.15*H)y--;const wb=y;while(y>0&&lf(y)>=.5)y--;const wt=y+1;
+ let y=grid.y-1;while(y>0&&lf(y)<.5&&grid.y-y<.15*H)y--;const wb=y;
+ // a line full of T's is mostly ink across the crossbars: step over a short dip like that, but stop at a real edge
+ const dip=Math.max(3,Math.round(.008*W));
+ while(y>0){if(lf(y)>=.5){y--;continue}let k=0;while(k<=dip&&y-k>0&&lf(y-k)<.5&&lf(y-k)>=.25)k++;if(k&&k<=dip&&lf(y-k)>=.5)y-=k;else break}
+ const wt=y+1;
  const words=[];
  if(wb-wt>10){
   const P=new Float32Array(W*H).fill(255);

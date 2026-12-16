@@ -507,7 +507,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <footer><div class="in"><span>© 2026 WordWise</span><span>Not affiliated with any game publisher.</span></div></footer>
 
 <button id="totop" aria-label="Back to the top" title="Back to the top">↑</button>
-<script src="ocr.js?v=18"></script>
+<script src="ocr.js?v=19"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -559,11 +559,12 @@ function wdraw(){
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.classList.contains('no'))return;const i=+b.dataset.i;sel=sel===i?-1:i;wdraw()};
 $('g').oninput=$('w').oninput=()=>{const n=wsolve();$('wst').textContent=`Found ${n} of ${res.length} words`};
 function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
+// nudge a misread word to the closest run of letters in the grid: same length first, then one longer, and one shorter only for long words
 function snap(words,grid){
  const G=grid.split('\n'),R=G.length,C=G[0]?G[0].length:0,at=(r,c)=>r>=0&&r<R&&c>=0&&c<C?G[r][c]:'';
- return words.map(w=>{const k=w.replace(/[^A-Z]/g,'');let best=null,bm=1e9;
+ return words.map(w=>{const k=w.replace(/[^A-Z]/g,'');let best=null,bm=1e9,bs=1e9;
   for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const[dr,dc]of D){let t='';for(let i=0;i<=k.length;i++){const ch=at(r+i*dr,c+i*dc);if(!ch)break;t+=ch}
-   for(const L of[k.length,k.length-1,k.length+1]){if(L<3||L>t.length)continue;const m=lev(k,t.slice(0,L));if(m<bm){bm=m;best=t.slice(0,L)}}}
+   for(const L of[k.length,k.length+1,k.length-1]){if(L<3||L>t.length||(L<k.length&&k.length<6))continue;const m=lev(k,t.slice(0,L)),s=m+(L===k.length?0:L>k.length?.1:.2);if(s<bs){bs=s;bm=m;best=t.slice(0,L)}}}
   if(bm===0||bm>Math.max(1,Math.floor(k.length/4)))return w;
   if(best.length!==k.length)return best;
   let j=0;return[...w].map(ch=>/[A-Z]/.test(ch)?best[j++]:ch).join('')});
