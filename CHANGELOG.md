@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.34 · 16 Dec 2026: report a problem
+- **Added** a **Report a problem** button under the solver, on every game. It opens an email to wordwise.fb@gmail.com.
+  - The email already says which game was open, what the page said after a scan, the screen size, the browser and when the page was last updated. People can see all of it before they send.
+  - Screenshots have to be attached by hand, because a website can't attach them.
+  - **Copy address** is there for anyone whose email app doesn't open.
+
 ## 0.33 · 16 Dec 2026: visitor counter
 - **Added** an anonymous visitor counter (GoatCounter) to the live site. It uses no cookies, and it never sees screenshots or typed letters.
   - It only runs on the live site, so the Claude page and test copies aren't counted.

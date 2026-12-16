@@ -1187,7 +1187,7 @@ $('gwsort').onchange=e=>{GS.sort=e.target.value;gwRender()};
 $('gw').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;GS.g=['','','','',''];GS.y=['','','','',''];GS.a='';GS.x='';GS.g[+b.dataset.p]=b.dataset.l;gwFill();gwRender();$('gwhead').scrollIntoView({behavior:'smooth',block:'start'})});
 gwFill();
 // ---- report a problem: opens an email with the details we need to fix it. No address here = the box stays hidden ----
-const FEEDBACK='';
+const FEEDBACK='wordwise.fb@gmail.com';
 const reportMail=()=>{const t=document.querySelector('#mtabs [aria-selected=true]'),game=t?t.textContent:'WordWise',scan=game==='Word search'?$('wst').textContent:game==='Letter dice'?$('dscan').textContent:game==='Slide words'?$('lscan').textContent:'';
  const body=`What went wrong?\n\n\n\n(Please attach your screenshot to this email.)\n\n--- Details that help us fix it ---\nGame: ${game}\n${scan?`The page said: ${scan}\n`:''}Screen: ${innerWidth} x ${innerHeight}\nPage updated: ${document.lastModified}\nBrowser: ${navigator.userAgent}`;
  return`mailto:${FEEDBACK}?subject=${encodeURIComponent('WordWise problem: '+game)}&body=${encodeURIComponent(body.replace(/\n/g,'\r\n'))}`};
