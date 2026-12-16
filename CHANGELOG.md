@@ -6,6 +6,16 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.23 · 16 Dec 2026: letter boxes for Crossword
+- **Added** **Letter boxes** to the Crossword tab. Pick how many letters (2 to 15), then tap a box and type the letters you know. You don't need to type `_` any more.
+  - Typing moves to the next box, and space skips one. Pasting a word or pattern fills the boxes.
+  - Changing the length keeps your letters, and **Clear** starts again.
+- **Kept** typed patterns under a **Type a pattern** switch, for `*` searches like `*ING`. Your letters carry over when you switch, and your choice is remembered.
+- **Fixed** patterns typed with spaces or dashes: `C O S` and `C-O-S` now mean `C_O_S` (18 words). Before, they were read as COS. The tab also shows the pattern it searched for.
+- **Added** **Show more** buttons, so you can reach every word in a long list. Before, it stopped at 300 in each group. Each group now starts with 60, so "Less common" is easier to reach.
+- **Fixed** the "No words fit" hint. It only mentions the "can't be in it" and "must be in it" boxes when you've used them.
+- **Fixed** "1 words fit" to "1 word fits".
+
 ## 0.22 · 16 Dec 2026: re-rolls left
 - **Added** a **Re-rolls left** control (2 / 1 / 0) under your letters in the Letter dice tab.
 - **Changed** the "Roll first" advice. It now only shows when you have a re-roll left:
