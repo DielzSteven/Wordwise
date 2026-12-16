@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.27 · 16 Dec 2026: word search reads touching letters
+- **Fixed** words in the word list whose letters touch or overlap (like the P-A-T-T in PATTERN, which came out as "ERN"). The scanner could only split pairs. It now splits any number of joined letters.
+- **Fixed** lines missing from the word list when a line was full of T's. The crossbars made it look like the edge of the panel, so everything above was skipped.
+- **Fixed** the spelling correction shortening short words to a random match in the grid. It now tries the same length first, then one letter longer, and only drops a letter from words of 6 or more.
+- **Tested** on 426 made-up screenshots (13 font styles, normal to very tight letter spacing). On the 216 kept aside for the final check, words read correctly went from 60% to 94%. Most of the remaining misses are in one extra-heavy font.
+
 ## 0.26 · 16 Dec 2026: undo, quicker answers and a labelled example in Slide words
 - **Added** an **Undo** button. It puts back a word you tapped by mistake, a removed column, or everything cleared by Start over or a new scan.
 - **Changed** the order of the tab so answers are easier to reach:
