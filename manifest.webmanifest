@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "WordWise word puzzle solver",
+  "short_name": "WordWise",
+  "description": "Solve word searches, letter dice, slide words, crosswords and 5-letter word games from a screenshot or the letters you type.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf8",
+  "theme_color": "#5b4bff",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {"files": [{"name": "shot", "accept": ["image/*"]}]}
+  }
+}

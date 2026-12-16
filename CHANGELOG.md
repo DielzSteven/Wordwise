@@ -6,6 +6,17 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.38 · 16 Dec 2026: install it, use it offline, fix a letter with a tap
+- **Added** WordWise as an installable app. Browsers that support it show an **Install** button under the solver. iPhones show how to add it to the home screen.
+- **Added** offline use. After one visit with internet, Guess word and Word search work without it. The other games do too once opened, and the installed app saves everything.
+- **Added** sharing to WordWise on Android. With the app installed, share a screenshot from the gallery, choose WordWise, and pick the game it's from.
+- **Added** tapping a letter in a word search. It shows the words that run through it and lets you correct a wrong letter without retyping the grid.
+- **Added** **Bring back last game** in Letter dice, in case "Start a new game" is tapped by accident.
+- **Changed** the page to open on the game you used last. New visitors still start on Guess word. The left and right arrow keys also move between games.
+- **Fixed** a word search row shifting sideways when the scan couldn't read one of its letters. That letter now shows as **?** in its own place.
+- **Fixed** the feedback box touching the edges of the screen on phones.
+- **Checked and kept:** the Guess word suggestions. Over 150 test games they took 3.75 guesses on average, against 3.97 for a formula we were offered.
+
 ## 0.37 · 16 Dec 2026: free while in beta
 - **Changed** the Pricing section to a short "Free while in beta" message, with buttons to start solving or share feedback. The old section showed sample prices for plans nobody could buy yet.
 - **Removed** the Pricing link from the menu.

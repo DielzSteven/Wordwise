@@ -55,6 +55,12 @@ nav .btn{min-height:40px;padding:0 18px;font-size:15px}
 .wrap{position:relative;background:#f1efff;border-radius:18px;padding:10px;margin-top:12px}
 .grid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr))}
 .grid b{aspect-ratio:1;display:grid;place-items:center;color:#3a1170;font-weight:800;font-size:clamp(14px,4.2vw,24px)}
+.grid b{cursor:pointer;border-radius:8px}.grid b.on{outline:3px solid #5b4bff;outline-offset:-3px;background:#fff}.grid b.un{background:#ffe1a8;color:#6b4500}
+.wtip{text-align:center;margin:8px 0 0}
+.wcell{background:var(--soft);border-radius:18px;padding:12px 14px;margin-top:10px}.wcell[hidden]{display:none}
+.wcell p{margin:0 0 8px;font-size:15px}.wcell form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wcell label{font-weight:700;font-size:15px}
+.app .wcell input[type=text]{width:56px;height:48px;padding:0;text-align:center;font-weight:800;font-size:22px;text-transform:uppercase}
+.wcell .btn{min-height:48px;padding:0 16px;font-size:15px}.wcell .chips{margin:0 0 10px}
 .wrap svg{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);pointer-events:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chip{min-height:44px;border:0;border-radius:22px;padding:0 14px;font-weight:800;cursor:pointer;background:var(--soft);color:var(--ink);display:flex;align-items:center;gap:8px}
@@ -89,6 +95,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 @keyframes wspin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.busy::before{animation-duration:3s}}
 #crop{border:0;padding:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#14131c;color:#fff}
 #crop[open]{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+#shd{border:0;border-radius:24px;padding:20px;max-width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink);text-align:center}#shd::backdrop{background:rgba(10,8,24,.6)}#shd h3{margin:0 0 12px;font-size:19px}#shd img{display:block;max-width:100%;max-height:46vh;margin:0 auto 14px;border-radius:12px}
 #crop h3{margin:0;font-size:18px;text-align:center}#crop p{margin:0;font-size:14px;color:#c9c6da;text-align:center}
 #cwrap{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center}
 #cstage{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;overflow:hidden;line-height:0}
@@ -110,6 +117,8 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <label class="drop dropx" id="drop"><svg class="shot" viewBox="0 0 74 132" role="img" aria-label="Example: a full word search screenshot with the word list at the top and the letter grid below"><rect x="1" y="1" width="72" height="130" rx="10" fill="#fff" stroke="#c9c3ef" stroke-width="2"/><rect x="2" y="2" width="70" height="128" rx="9" fill="#2b1c7a"/><rect x="7" y="19" width="60" height="33" rx="5" fill="#9c92d6"/><rect x="7" y="13" width="60" height="9" rx="3" fill="#3b1f88"/><rect x="20" y="16" width="34" height="3" rx="1.5" fill="#fff" opacity=".85"/><rect x="10" y="26" width="17" height="6" rx="3" fill="#fff"/><rect x="29" y="26" width="20" height="6" rx="3" fill="#fff"/><rect x="51" y="26" width="14" height="6" rx="3" fill="#fff"/><rect x="13" y="35" width="22" height="6" rx="3" fill="#fff"/><rect x="37" y="35" width="15" height="6" rx="3" fill="#fff"/><rect x="54" y="35" width="11" height="6" rx="3" fill="#fff"/><rect x="18" y="44" width="16" height="6" rx="3" fill="#fff"/><rect x="36" y="44" width="20" height="6" rx="3" fill="#fff"/><rect x="7" y="55" width="60" height="70" rx="6" fill="#f1efff"/><line x1="20.4" y1="82.4" x2="45.6" y2="82.4" stroke="#ff5c8a" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/><line x1="62.4" y1="73.2" x2="62.4" y2="100.8" stroke="#2fb8ff" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/><g font-family="sans-serif" font-weight="800" font-size="6.2" fill="#3a1170" text-anchor="middle"><text x="12.0" y="64.0">R</text><text x="20.4" y="64.0">P</text><text x="28.8" y="64.0">G</text><text x="37.2" y="64.0">I</text><text x="45.6" y="64.0">U</text><text x="54.0" y="64.0">B</text><text x="62.4" y="64.0">Y</text><text x="12.0" y="73.2">P</text><text x="20.4" y="73.2">A</text><text x="28.8" y="73.2">B</text><text x="37.2" y="73.2">E</text><text x="45.6" y="73.2">Y</text><text x="54.0" y="73.2">H</text><text x="62.4" y="73.2">D</text><text x="12.0" y="82.4">R</text><text x="20.4" y="82.4">W</text><text x="28.8" y="82.4">O</text><text x="37.2" y="82.4">R</text><text x="45.6" y="82.4">D</text><text x="54.0" y="82.4">K</text><text x="62.4" y="82.4">I</text><text x="12.0" y="91.6">I</text><text x="20.4" y="91.6">R</text><text x="28.8" y="91.6">I</text><text x="37.2" y="91.6">F</text><text x="45.6" y="91.6">C</text><text x="54.0" y="91.6">E</text><text x="62.4" y="91.6">C</text><text x="12.0" y="100.8">N</text><text x="20.4" y="100.8">P</text><text x="28.8" y="100.8">T</text><text x="37.2" y="100.8">L</text><text x="45.6" y="100.8">E</text><text x="54.0" y="100.8">H</text><text x="62.4" y="100.8">E</text><text x="12.0" y="110.0">B</text><text x="20.4" y="110.0">C</text><text x="28.8" y="110.0">M</text><text x="37.2" y="110.0">C</text><text x="45.6" y="110.0">P</text><text x="54.0" y="110.0">W</text><text x="62.4" y="110.0">I</text><text x="12.0" y="119.2">U</text><text x="20.4" y="119.2">O</text><text x="28.8" y="119.2">T</text><text x="37.2" y="119.2">I</text><text x="45.6" y="119.2">Y</text><text x="54.0" y="119.2">S</text><text x="62.4" y="119.2">H</text></g></svg><span class="dtext"><b>Scan a word search screenshot</b><span class="ok">✓ Word list and grid showing</span><span class="ok">✓ Whole screen, not cropped</span></span><input type="file" id="file" accept="image/*"></label>
 <p class="status" id="wst"></p>
 <div class="wrap"><div class="grid" id="grid"></div><svg id="svg"></svg></div>
+<p class="note wtip" id="wtip">Tap a letter to see its words or fix it.</p>
+<div class="wcell" id="wcell" hidden></div>
 <button class="btn o" id="wcrop" hidden>Select the puzzle in the picture</button>
 <div class="wchk" id="wchk" hidden></div>
 <div class="wdone" id="wdone" role="status"></div>
@@ -454,19 +463,20 @@ details.sect .sbody{padding:0 12px 12px}
 </div>
 </div>
 <style>
-.report{max-width:760px;margin:14px auto 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px 20px}
+.report{width:calc(100% - 40px);max-width:760px;margin:14px auto 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px 20px}
 .report[hidden]{display:none}
 .report{scroll-margin-top:90px}
 .report>div{flex:1 1 260px;min-width:0}
 .report b{display:block;font-size:17px}
 .report p{margin:2px 0 0;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
-.report button{border:0;background:none;color:light-dark(#5b4bff,#b0a7ff);font:inherit;font-weight:800;cursor:pointer;padding:8px 4px;min-height:40px}
-.report button:focus-visible{outline:3px solid var(--acc2);border-radius:8px}
+.report p button{border:0;background:none;color:light-dark(#5b4bff,#b0a7ff);font:inherit;font-weight:800;cursor:pointer;padding:8px 4px;min-height:40px}
+.report p button:focus-visible{outline:3px solid var(--acc2);border-radius:8px}
 .rpb{display:flex;flex-direction:column;gap:10px;flex:none}
 .rpb .btn{text-align:center}
 @media(max-width:620px){.rpb{flex:1 1 100%}}
 </style>
 <div class="report" id="report" hidden><div><b>Found a problem or have an idea?</b><p>For a problem, please attach your screenshot. You can also write to <span id="rpaddr"></span> <button id="rpcopy">Copy address</button></p></div><span class="rpb"><a class="btn" id="rpgo" href="#report">Report a problem</a><a class="btn o" id="rpidea" href="#report">Suggest an improvement</a></span></div>
+<div class="report" id="winst" hidden><div><b>Use WordWise like an app</b><p>Open it from your home screen, even without internet.<span id="wios" hidden> Tap your browser's Share button, then <b style="display:inline;font-size:inherit">Add to Home Screen</b>.</span></p></div><span class="rpb"><button class="btn" id="wadd" hidden>Install</button></span></div>
 </section>
 <style>
 .hero{padding:56px 0 64px;background:radial-gradient(ellipse at 50% 0,var(--soft),transparent 70%)}
@@ -535,6 +545,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <div class="band"><div class="in"><h2>Ready to finish your next puzzle?</h2><p>Grab a screenshot and let WordWise find every word for you. It's free.</p><a class="btn" href="#solve">Solve a puzzle now</a></div></div>
 <footer><div class="in"><span>© 2026 WordWise</span><span>Not affiliated with any game publisher.</span></div></footer>
 
+<dialog id="shd" aria-labelledby="shh"><h3 id="shh">Which game is this from?</h3><img id="shimg" alt="The screenshot you shared"><div class="cbtns"><button class="btn" data-m="1">Word search</button><button class="btn" data-m="4">Letter dice</button><button class="btn" data-m="2">Slide words</button><button class="btn o" id="shno">Cancel</button></div></dialog>
 <dialog id="crop" aria-labelledby="ctitle"><h3 id="ctitle">Select the puzzle</h3><p>Put the box around the letters and the word list.</p>
 <div id="cwrap"><div id="cstage"><img id="cimg" alt="Your screenshot" draggable="false"><div id="cbox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
 <div class="cbtns"><button class="btn o" id="ccancel">Cancel</button><button class="btn o" id="creset">Reset box</button><button class="btn" id="cgo">Scan this part</button></div></dialog>
@@ -556,7 +567,7 @@ const COLS=['#ff5c8a','#2fb8ff','#ffb020','#3ccf7a','#a46bff','#ff7a1a','#00c2b8
 // static content
 const I={cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',eye:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',grid:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9.5 4v16M14.5 4v16M4 9.5h16M4 14.5h16"/>',bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
 $('feat').innerHTML=[['cam','Screenshot scanning','Choose a screenshot and the letter grid and word list are read for you. No typing needed.'],['eye','Every direction','Words are found forwards, backwards, up, down and on all four diagonals.'],['grid','Slide words rounds','Solve sliding-letter rounds from 3 letters up to 7, adding columns as the game does.'],['bolt','Crossword and dice helpers','Fill crossword gaps from a pattern like C_O_S, or scan your letter-dice game to find the top-scoring word for every row.'],['edit','Easy to fix','If a letter is misread, change it in one tap. The answers update straight away.'],['lock','Private by design','Screenshots are read on your device. Nothing is uploaded or stored on a server.']].map(([i,h,p])=>`<div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[i]}</svg></div><h3>${h}</h3><p>${p}</p></div>`).join('');
-$('faqs').innerHTML=[['How does the screenshot scan work?','WordWise finds the letter grid in your screenshot, whatever its colours, reads each letter by comparing its shape with common game fonts, then reads the word list above it. It all happens in your browser.'],['Which games does it work with?','The scan works best with word search games that show the whole grid and the word list on one screen, in any colours. For any other layout, use "Type it in". The Slide words solver works for any game where columns of letters slide to make a word, and the crossword pattern finder works for any crossword or fill-the-gaps game.'],['What if a letter is read wrong?','Tap "Type it in" to see the letters it read, and change any that are wrong. Answers update as you type. Scanned words are also checked against the grid, so small mistakes usually fix themselves.'],['Which dictionary does it use?','ENABLE, a free public list of about 173,000 words that most letter-tile word games are based on. It leaves out abbreviations and names, so suggested words should be playable. Some games add their own newer slang, which may not be listed.'],['Is my screenshot uploaded anywhere?','No. The picture never leaves your device.'],['Do you count visitors?','Yes, anonymously. A small counter called GoatCounter shows how many people visit, and general details such as country, browser and the site they came from. It uses no cookies, and it never sees your screenshots or the letters you type.'],['Do I need an account?','No. The solver is free to use without signing up.'],['Will there be a phone app?','Yes, Android and iPhone apps are planned. This page works on your phone today, and you can add it to your home screen.']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+$('faqs').innerHTML=[['How does the screenshot scan work?','WordWise finds the letter grid in your screenshot, whatever its colours, reads each letter by comparing its shape with common game fonts, then reads the word list above it. It all happens in your browser.'],['Which games does it work with?','The scan works best with word search games that show the whole grid and the word list on one screen, in any colours. For any other layout, use "Type it in". The Slide words solver works for any game where columns of letters slide to make a word, and the crossword pattern finder works for any crossword or fill-the-gaps game.'],['What if a letter is read wrong?','Tap "Type it in" to see the letters it read, and change any that are wrong. Answers update as you type. Scanned words are also checked against the grid, so small mistakes usually fix themselves.'],['Which dictionary does it use?','ENABLE, a free public list of about 173,000 words that most letter-tile word games are based on. It leaves out abbreviations and names, so suggested words should be playable. Some games add their own newer slang, which may not be listed.'],['Is my screenshot uploaded anywhere?','No. The picture never leaves your device.'],['Do you count visitors?','Yes, anonymously. A small counter called GoatCounter shows how many people visit, and general details such as country, browser and the site they came from. It uses no cookies, and it never sees your screenshots or the letters you type.'],['Do I need an account?','No. The solver is free to use without signing up.'],['Will there be a phone app?','Yes, Android and iPhone apps are planned. Until then, you can put this page on your home screen. It opens like an app and works without internet.']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 
 // mode tabs
 const tabs=(a,b,pa,pb,on)=>{$(a).setAttribute('aria-selected',on);$(b).setAttribute('aria-selected',!on);if(pa)$(pa).hidden=!on;if(pb)$(pb).hidden=on};
@@ -569,13 +580,13 @@ $('w2').onclick=()=>{tabs('w1','w2',null,null,false);$('drop').hidden=true;$('ed
 // ---- word search ----
 const ex={g:'EOEREVLOSEIS\nLTSALETTERRK\nIERSWNNSDTFF\nTMLCGRVOWELE\nEOLZELFFUHSW\nTUHTZFOLDOIO\nEWTCTURHDIAR\nAADTRNPEDPCD\nPAWIRAIWWBBE\nWSCOREEHYSDK\nBONUSGCSCANB\nWNRRPIBROLLA',w:'LETTER, DICE, WORD, SEARCH, PUZZLE, SOLVE, PATTERN, ROLL, SCORE, BONUS, SCAN, GRID, CLUE, TILE, ANSWER, SHUFFLE, HINT, VOWEL'};
 const WS=store('ws-solver3')||ex;$('g').value=WS.g;$('w').value=WS.w;
-let res=[],sel=-1;
+let res=[],sel=-1,cell=null;
 // words the scan wasn't sure of: w = the word now, was = what the scan read, pic = cut-out from the screenshot
 let chk=Array.isArray(WS.c)?WS.c:[];
 // 1 while this puzzle came from a scan and its "safe to delete" note hasn't been closed
 let shot=WS.s?1:0;
 function wsolve(){
- const G=$('g').value.toUpperCase().split('\n').map(r=>r.replace(/[^A-Z]/g,'')).filter(Boolean);
+ const G=$('g').value.toUpperCase().split('\n').map(r=>r.replace(/[^A-Z?]/g,'')).filter(Boolean); // ? = a letter the scan couldn't read
  const R=G.length,C=Math.max(0,...G.map(r=>r.length)),at=(r,c)=>r>=0&&r<R&&c>=0&&c<G[r].length?G[r][c]:'';
  const words=$('w').value.toUpperCase().split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);
  res=words.map(w=>{const k=w.replace(/[^A-Z]/g,'');
@@ -584,8 +595,8 @@ function wsolve(){
   return{w,miss:1}});
  chk=chk.filter(k=>res.some(x=>x.w===k.w));
  store('ws-solver3',{g:$('g').value,w:$('w').value,c:chk,s:shot});
- sel=-1;$('grid').style.setProperty('--c',C);
- $('grid').innerHTML=G.map(r=>[...r.padEnd(C,' ')].map(ch=>`<b>${esc(ch)}</b>`).join('')).join('');
+ sel=-1;cell=null;$('wcell').hidden=true;$('grid').style.setProperty('--c',C);
+ $('grid').innerHTML=G.map(r=>[...r.padEnd(C,' ')].map(ch=>`<b${ch==='?'?' class="un"':''}>${esc(ch)}</b>`).join('')).join('');
  $('svg').setAttribute('viewBox',`0 0 ${C||1} ${R||1}`);$('svg').setAttribute('preserveAspectRatio','none');
  wdraw();cdraw();return res.filter(x=>!x.miss).length;
 }
@@ -596,6 +607,23 @@ function wdraw(){
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;
  if(b.classList.contains('no')){const j=chk.findIndex(k=>k.w===res[i].w),c=$('wchk').querySelector(`[data-k="${j}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
  sel=sel===i?-1:i;wdraw()};
+// tap a letter: shows the words that run through it, and lets you correct it without retyping the grid
+const wRows=()=>$('g').value.toUpperCase().split('\n').map(r=>r.replace(/[^A-Z?]/g,'')).filter(Boolean);
+const through=(r,c)=>res.map((x,i)=>i).filter(i=>{const x=res[i];if(x.miss)return false;const n=Math.max(Math.abs(x.r2-x.r),Math.abs(x.c2-x.c)),a=Math.sign(x.r2-x.r),b=Math.sign(x.c2-x.c);for(let k=0;k<=n;k++)if(x.r+k*a===r&&x.c+k*b===c)return true;return false});
+function cellDraw(){const el=$('wcell');$('grid').querySelectorAll('.on').forEach(b=>b.classList.remove('on'));el.hidden=!cell;if(!cell)return;
+ const[r,c]=cell,ch=(wRows()[r]||'')[c]||'',C=+$('grid').style.getPropertyValue('--c'),ws=through(r,c);$('grid').children[r*C+c].classList.add('on');
+ el.innerHTML=`<p>${ch==='?'?"The scan couldn't read this letter.":ws.length?`<b>${ch}</b> is in ${ws.length===1?'this word':'these words'}:`:`<b>${ch}</b> isn't in any word found so far.`}</p>${ws.length?`<div class="chips">${ws.map(i=>`<button class="chip" data-i="${i}" aria-pressed="${sel===i}"><i style="background:${COLS[i%COLS.length]}"></i>${esc(res[i].w)}</button>`).join('')}</div>`:''}<form><label for="wfix">Wrong letter?</label><input type="text" id="wfix" maxlength="1" value="${ch==='?'?'':ch}" aria-label="Correct letter for row ${r+1}, column ${c+1}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn o">Change</button></form>`}
+$('grid').onclick=e=>{const b=e.target.closest('b');if(!b||b.textContent===' ')return;const i=[...$('grid').children].indexOf(b),C=+$('grid').style.getPropertyValue('--c'),r=Math.floor(i/C),c=i%C;
+ if(cell&&cell[0]===r&&cell[1]===c){cell=null;sel=-1}else{cell=[r,c];const t=through(r,c);sel=t.length?t[0]:-1}
+ wdraw();cellDraw()};
+$('wcell').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;sel=+b.dataset.i;wdraw();cellDraw()};
+$('wcell').addEventListener('focusin',e=>{if(e.target.id==='wfix')e.target.select()});
+$('wcell').onsubmit=e=>{e.preventDefault();const v=$('wfix').value.toUpperCase().replace(/[^A-Z]/g,''),[r,c]=cell,G=wRows(),was=G[r][c];if(!v||v===was){cell=null;sel=-1;wdraw();cellDraw();return}
+ const before=new Set(res.filter(x=>!x.miss).map(x=>x.w));G[r]=G[r].slice(0,c)+v+G[r].slice(c+1);$('g').value=G.join('\n');wsolve();
+ // a word that only went missing because of this letter doesn't need checking any more
+ chk=chk.filter(k=>{const x=res.find(x=>x.w===k.w);return x.miss||k.was!==k.w});wsolve();
+ const now=res.filter(x=>!x.miss&&!before.has(x.w)).map(x=>x.w);
+ $('wst').textContent=`Changed ${was} to ${v}. ${wcount()}.${now.length?` New: ${now.join(', ')}.`:''}`};
 const wcount=()=>`Found ${res.filter(x=>!x.miss).length} of ${res.length} words`;
 // "Check these words" list: compare with the cut-out, then confirm, fix or remove
 const CMAX=6,cbtn=(k,v)=>!v.trim()?'Remove':v.trim().toUpperCase()===k.w?"It's right":'Save';
@@ -874,7 +902,7 @@ function drawDice(){drawMini(null);
  $('bline').textContent=`${DS.rows.map(r=>r.length).join('-')} · ${bon} bonus square${bon===1?'':'s'} · move ${mult()} of ${DS.rows.length}${F?` · ${F} full`:''}${P?` · ${P} partly`:''}`;
  if(DMODE==='type')EDIT=true;$('bedit').hidden=DMODE==='type';{const sz=document.querySelector('#bpanel .sizes');if(sz)sz.hidden=DMODE==='type'}
  $('brd').classList.toggle('editing',EDIT);$('bpanel').hidden=!EDIT;$('bedit').textContent=EDIT?'Done':'Edit board';$('bedit').setAttribute('aria-expanded',EDIT);
- $('undo').hidden=!DS.hist.length;
+ $('undo').hidden=!DS.hist.length;{const h=DS.hist[DS.hist.length-1];$('undo').textContent=h&&h.all?'Bring back last game':'Undo last move'}
  for(const b of $('rolls').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.rl===DS.rl);$('rlnote').textContent=DS.rl?'':'Last roll of the round: pick a word to play.';
  if(document.activeElement!==$('sme'))$('sme').value=DS.me??'';if(document.activeElement!==$('sop'))$('sop').value=DS.opp??'';
  {const n=DS.rows.length,k=mult();$('som').innerHTML=`<option value="">${k} (auto)</option>`+Array.from({length:n+1},(_,j)=>j).filter(j=>j!==k).map(j=>`<option value="${j}">${j}</option>`).join('');$('som').value=DS.om==null?'':String(DS.om)}
@@ -1067,7 +1095,9 @@ function play(i,w){
  $('dplay').hidden=false;$('dplay').innerHTML=`Played <b>${esc(w)}</b> in row ${i+1} (${full?'filled the row':'partly filled'}). ${left?`Now tap <b>Roll</b> in the game for move ${mult()}, then scan your screenshot or type the new letters.`:'That was your last row.'} <button class="chip" data-undo="1">Undo</button>`;
  $('dplay').scrollIntoView({behavior:'smooth',block:'center'});
 }
-function undo(){const h=DS.hist.pop();if(!h)return;if('me' in h)DS.me=h.me;DS.rl=h.rl??ROLLS;DS.used[h.i]=h.used;DS.played[h.i]=h.played;DS.rack=h.rack;$('rack').value=h.rack;$('dplay').hidden=true;reset();dsave();drawDice();dsolve()}
+function undo(){const h=DS.hist.pop();if(!h)return;
+ if(h.all){Object.assign(DS,JSON.parse(h.all));fixDS();$('rack').value=DS.rack;$('dplay').hidden=true;reset();dsave();drawDice();dsolve();return} // brings back the game before "Start a new game"
+ if('me' in h)DS.me=h.me;DS.rl=h.rl??ROLLS;DS.used[h.i]=h.used;DS.played[h.i]=h.played;DS.rack=h.rack;$('rack').value=h.rack;$('dplay').hidden=true;reset();dsave();drawDice();dsolve()}
 $('dout').addEventListener('click',e=>{const pb=e.target.closest('.play');if(pb){play(+pb.dataset.pi,pb.dataset.pw);return}
  const m=e.target.closest('.more'),d=e.target.closest('[data-dn]'),so=e.target.closest('[data-sort]');
  if(so){SORT=so.dataset.sort;for(const k in SHOW)if(k[0]==='r')delete SHOW[k];dsolve();return}
@@ -1103,7 +1133,7 @@ function setDMode(m){DMODE=m;try{localStorage.setItem('dice-mode',m)}catch(e){}
 $('dm1').onclick=()=>setDMode('scan');$('dm2').onclick=()=>setDMode('type');
 $('sz2').onclick=e=>{const a=e.target.closest('[data-row]');if(a){const d=+a.dataset.row;if(d>0&&DS.rows.length<7){DS.rows.push(Array(Math.min(7,(DS.rows[DS.rows.length-1]||[]).length+1)||3).fill(''));DS.used.push(0);DS.played.push('')}else if(d<0&&DS.rows.length>2){DS.rows.pop();DS.used.pop();DS.played.pop()}reset();dsave();drawDice();dsolve();return}$('sz').onclick(e)};
 $('sz').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const r=DS.rows[+b.dataset.sz];if(+b.dataset.d>0){if(r.length<7)r.push('')}else if(r.length>2)r.pop();reset();dsave();drawDice();dsolve()};
-$('newgame').onclick=()=>{DS.rl=ROLLS;DS.me=null;DS.opp=null;DS.om=null;DS.oppRows=null;DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
+$('newgame').onclick=()=>{const was=DS.hist.length||DS.rack||DS.used.some(Boolean)?JSON.stringify(DS):'';DS.rl=ROLLS;DS.me=null;DS.opp=null;DS.om=null;DS.oppRows=null;DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=was?[{all:was}]:[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
 async function dscan(f){
  if(!f)return;$('dscan').textContent='Reading your screenshot…';$('dplay').hidden=true;
  try{await new Promise(r=>setTimeout(r,30));const o=await OCR.readDice(f);
@@ -1238,8 +1268,27 @@ if(FEEDBACK){$('report').hidden=false;$('rpaddr').textContent=FEEDBACK;$('rpgo')
  $('rpcopy').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText(FEEDBACK)}catch(e){ok=0;const r=document.createRange();r.selectNodeContents($('rpaddr'));const z=getSelection();z.removeAllRanges();z.addRange(r)}
   $('rpcopy').textContent=ok?'Copied':'Selected, now copy';setTimeout(()=>{$('rpcopy').textContent='Copy address'},2500)}}
 
-// Guess word is the first tab, so it's the one that opens
-mode(5);
+// left and right arrow keys move between the games
+$('mtabs').addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;const t=[...$('mtabs').children],n=t[(t.indexOf(document.activeElement)+d+t.length)%t.length];e.preventDefault();n.focus();n.click()});
+// new visitors start on Guess word. After that, the page opens on the game used last
+$('mtabs').addEventListener('click',()=>store('ww-tab',TAB));
+{const t=store('ww-tab');if([1,2,3,4].includes(t))$('m'+t).click();else mode(5)}
+
+// ---- installed app: works offline, and takes screenshots shared from other apps ----
+if('serviceWorker'in navigator&&/^(dielzsteven\.github\.io|localhost)$/.test(location.hostname)){
+ const link=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)},app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ link('manifest','manifest.webmanifest');link('apple-touch-icon','icons/apple-180.png');
+ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{if(app)r.active.postMessage('all')}).catch(()=>{});
+ let ask=null;
+ if(!app&&ios){$('wios').hidden=false;$('winst').hidden=false}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('wadd').hidden=false;$('winst').hidden=false});
+ addEventListener('appinstalled',()=>{$('winst').hidden=true;navigator.serviceWorker.ready.then(r=>r.active.postMessage('all'))});
+ $('wadd').onclick=()=>{if(ask){ask.prompt();ask=null;$('winst').hidden=true}};
+ // a screenshot shared to WordWise: ask which game it's from, then scan it there
+ if(/[?&]shared\b/.test(location.search))(async()=>{history.replaceState(null,'',location.pathname);const c=await caches.open('wordwise'),k=new URL('shared-screenshot',location.href).href,r=await c.match(k);if(!r)return;await c.delete(k);
+  const f=await r.blob(),d=$('shd'),u=URL.createObjectURL(f),end=()=>{d.close();URL.revokeObjectURL(u)};$('shimg').src=u;d.showModal();d.oncancel=()=>URL.revokeObjectURL(u);$('shno').onclick=end;
+  d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;end();$('m'+m).click();$('solve').scrollIntoView();({1:scan,2:slideScan,4:dscan})[m](f)})})().catch(()=>{});
+}
 }
 </script>
 <script>
