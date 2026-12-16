@@ -82,6 +82,8 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .chip.no.q{background:#ffe1e1;color:#8a0000}.chip.no .qm{background:#8a0000;color:#fff}
 .chip .qm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:light-dark(#8a5a00,#ffdf8a);color:light-dark(#fff,#2b2000);font-size:13px;text-decoration:none}
 .wchk{border:1.5px solid light-dark(#e8c56a,#6d5518);border-radius:20px;padding:14px 16px 4px;margin-top:16px}
+.wdone:not(:empty){display:flex;align-items:center;gap:12px;background:light-dark(#d9f5e5,#12392a);color:light-dark(#13512f,#c4f0d8);border-radius:20px;padding:12px 12px 12px 16px;margin-top:16px;font-size:15px}
+.wdone span{flex:1;min-width:0}.wdone b{display:block}.wdone .btn{flex:none;min-height:44px;padding:0 16px;font-size:15px}
 .wchk h3{margin:0;font-size:18px}
 .wchk>p{margin:2px 0 8px;color:var(--mute);font-size:14px}
 .wck{border-top:1px solid var(--line);padding:12px 0}
@@ -96,6 +98,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <p class="status" id="wst"></p>
 <div class="wrap"><div class="grid" id="grid"></div><svg id="svg"></svg></div>
 <div class="wchk" id="wchk" hidden></div>
+<div class="wdone" id="wdone" role="status"></div>
 <div class="chips" id="chips"></div>
 <div class="edit" id="edit" hidden>
 <div><label for="g">Letter grid (one row per line)</label><textarea id="g" spellcheck="false" autocapitalize="characters"></textarea></div>
@@ -555,6 +558,8 @@ const WS=store('ws-solver3')||ex;$('g').value=WS.g;$('w').value=WS.w;
 let res=[],sel=-1;
 // words the scan wasn't sure of: w = the word now, was = what the scan read, pic = cut-out from the screenshot
 let chk=Array.isArray(WS.c)?WS.c:[];
+// 1 while this puzzle came from a scan and its "safe to delete" note hasn't been closed
+let shot=WS.s?1:0;
 function wsolve(){
  const G=$('g').value.toUpperCase().split('\n').map(r=>r.replace(/[^A-Z]/g,'')).filter(Boolean);
  const R=G.length,C=Math.max(0,...G.map(r=>r.length)),at=(r,c)=>r>=0&&r<R&&c>=0&&c<G[r].length?G[r][c]:'';
@@ -564,7 +569,7 @@ function wsolve(){
    if(k&&i===k.length)return{w,r,c,r2:r+(k.length-1)*dr,c2:c+(k.length-1)*dc}}
   return{w,miss:1}});
  chk=chk.filter(k=>res.some(x=>x.w===k.w));
- store('ws-solver3',{g:$('g').value,w:$('w').value,c:chk});
+ store('ws-solver3',{g:$('g').value,w:$('w').value,c:chk,s:shot});
  sel=-1;$('grid').style.setProperty('--c',C);
  $('grid').innerHTML=G.map(r=>[...r.padEnd(C,' ')].map(ch=>`<b>${esc(ch)}</b>`).join('')).join('');
  $('svg').setAttribute('viewBox',`0 0 ${C||1} ${R||1}`);$('svg').setAttribute('preserveAspectRatio','none');
@@ -580,7 +585,11 @@ $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b
 const wcount=()=>`Found ${res.filter(x=>!x.miss).length} of ${res.length} words`;
 // "Check these words" list: compare with the cut-out, then confirm, fix or remove
 const CMAX=6,cbtn=(k,v)=>!v.trim()?'Remove':v.trim().toUpperCase()===k.w?"It's right":'Save';
-function cdraw(){const n=chk.length;$('wchk').hidden=!n;
+// only say the screenshot can go when nothing is left to check against it
+function shotNote(){const ok=shot&&!chk.length&&res.length&&res.every(x=>!x.miss);
+ $('wdone').innerHTML=ok?`<span><b>${res.length>1?`All ${res.length} words found.`:'Word found.'}</b> The puzzle stays here, so you can delete the screenshot.</span><button class="btn o" id="wgot">Got it</button>`:''}
+$('wdone').onclick=e=>{if(e.target.id!=='wgot')return;shot=0;wsolve()};
+function cdraw(){const n=chk.length;shotNote();$('wchk').hidden=!n;
  $('wchk').innerHTML=n?`<h3>Check ${n} word${n>1?'s':''}</h3><p>${chk.some(k=>k.pic)?'Compare with the picture from your screenshot.':'The scan may have misread these.'} Empty the box to remove a word.</p>`+chk.slice(0,CMAX).map((k,i)=>{const miss=res.find(x=>x.w===k.w).miss,v=k.v??k.w;
   return`<div class="wck" data-k="${i}">${k.pic?`<img src="${esc(k.pic)}" alt="This word in your screenshot">`:''}<p>${miss?`<b>${esc(k.w)}</b> ${k.tried?"isn't in the grid either.":"isn't in the grid."}`:`The scan read <b>${esc(k.was)}</b>. Changed to <b>${esc(k.w)}</b> to match the grid.`}</p><form><input type="text" value="${esc(v)}" aria-label="Correct spelling of ${esc(k.w)}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn${cbtn(k,v)==='Save'?'':' o'}">${cbtn(k,v)}</button></form></div>`}).join('')+(n>CMAX?`<p>${n-CMAX} more after these.</p>`:''):''}
 $('wchk').oninput=e=>{const c=e.target.closest('.wck'),k=chk[+c.dataset.k],b=c.querySelector('button');k.v=e.target.value;b.textContent=cbtn(k,k.v);b.classList.toggle('o',b.textContent!=='Save')};
@@ -591,7 +600,7 @@ $('wchk').onsubmit=e=>{e.preventDefault();const c=e.target.closest('.wck'),i=+c.
   chk[i]={w:v,pic:k.pic,was:k.was,tried:1}}
  wsolve();const r=v&&res.find(x=>x.w===v);if(v!==k.w&&r&&!r.miss){chk=chk.filter(x=>x.w!==v);wsolve();sel=res.indexOf(res.find(x=>x.w===v));wdraw()}
  $('wst').textContent=wcount()+(chk.length?`. ${chk.length} left to check.`:'');
- const nx=$('wchk').querySelector(`[data-k="${Math.min(i,chk.length-1,CMAX-1)}"] button`);if(nx)nx.focus({preventScroll:true})};
+ const nx=$('wchk').querySelector(`[data-k="${Math.min(i,chk.length-1,CMAX-1)}"] button`);if(nx)nx.focus({preventScroll:true});else if($('wgot'))$('wgot').focus({preventScroll:true})};
 $('g').oninput=$('w').oninput=()=>{wsolve();$('wst').textContent=wcount()};
 function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
 // nudge a misread word to the closest run of letters in the grid: same length first, then one longer, and one shorter only for long words
@@ -605,10 +614,10 @@ function snap(words,grid){
   let j=0;return[...w].map(ch=>/[A-Z]/.test(ch)?best[j++]:ch).join('')});
 }
 async function scan(f){
- if(!f)return;$('wst').textContent='Reading your screenshot…';
+ if(!f)return;$('wst').textContent='Reading your screenshot…';shot=0;wsolve();
  try{await new Promise(r=>setTimeout(r,30));const o=await OCR.read(f);
   const fin=snap(o.words,o.grid);
-  $('g').value=o.grid;$('w').value=fin.join(', ');chk=[];wsolve();
+  $('g').value=o.grid;$('w').value=fin.join(', ');chk=[];wsolve();shot=1;
   // doubtful: the spelling was changed to fit the grid, or the word isn't in the grid at all
   fin.forEach((w,i)=>{if((w!==o.words[i]||(res.find(x=>x.w===w)||{}).miss)&&!chk.some(k=>k.w===w))chk.push({w,was:o.words[i],pic:o.pic(i)})});const n=wsolve();const G=o.grid.split('\n');
   $('wst').textContent=o.words.length?`Read the grid (${G[0].length} across, ${G.length} down) and ${o.words.length} words. Found ${n} of them.${chk.length?` Please check ${chk.length}, below the grid.`:''}`:'Read the grid, but not the word list. Tap "Type it in" and add the words.';
