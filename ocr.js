@@ -328,6 +328,8 @@ async function readDice(file){
   const mr=med(rr),mg=med(gg),mb=med(bb);
   if(mr>200&&mg>160&&mb<160&&mr-mb>70)return'#';
   if(Math.max(mr,mg,mb)-Math.min(mr,mg,mb)<45&&mr>170)return'';
+  // while you build a word, the game shows it in every row in light blue: that's an empty square (on a bonus square the blue takes the bonus colour, read below)
+  if(Math.hypot(mr-162,mg-197,mb-234)<22)return'';
   const near=PROTO.map(([a1,b1,c1,n])=>[Math.hypot(a1-mr,b1-mg,c1-mb),n]).sort((p,q)=>p[0]-q[0])[0];
   if(near[0]<35&&near[1]!=='TW')return near[1];
   const Wt=new Float32Array(N).fill(255);let any=0;
@@ -359,7 +361,9 @@ async function readDice(file){
  if(!rows.length)throw new Error('No board rows found');
  // dice: big yellow faces below the board
  const by=panel.y+panel.h,ym=new Uint8Array(N);for(let y=by;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;ym[p]=R[p]>200&&G[p]>140&&B[p]<170&&R[p]-B[p]>70?1:0}
- const dice=comps(ym,W,H,0,by,W,H).out.filter(c=>c.w>.08*W&&c.h>.05*W&&c.w<.3*W&&c.n>.4*c.w*c.h).sort((a,b)=>Math.abs(a.y-b.y)>a.h*.5?a.y-b.y:a.x-b.x);
+ // dice side by side in the word you're building touch, and are found as one wide piece: split it back into dice
+ const pieces=comps(ym,W,H,0,by,W,H).out.filter(c=>c.w>.08*W&&c.h>.05*W&&c.h<.3*W&&c.w<.95*W&&c.n>.4*c.w*c.h),ones=pieces.filter(c=>c.w<1.3*c.h).map(c=>c.w),unit=ones.length?med(ones):.14*W;
+ const dice=pieces.flatMap(c=>{const k=Math.round(c.w/unit);if(k<2)return c.w<.3*W?[c]:[];if(k>8)return[];return Array.from({length:k},(_,i)=>({...c,x:c.x+Math.round(i*c.w/k),w:Math.round(c.w/k)}))}).sort((a,b)=>Math.abs(a.y-b.y)>a.h*.5?a.y-b.y:a.x-b.x);
  let rack='';
  for(const d of dice){const dm=new Uint8Array(N);for(let y=d.y;y<d.y+d.h;y++)for(let x=d.x;x<d.x+d.w;x++){const p=y*W+x;dm[p]=L[p]<140&&R[p]>B[p]?1:0}
   const k=comps(dm,W,H,d.x,d.y,d.x+d.w,d.y+d.h);const big=k.out.filter(c=>c.h>.3*d.h).sort((a,b)=>b.n-a.n)[0];if(!big)continue;

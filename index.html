@@ -550,7 +550,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <div id="cwrap"><div id="cstage"><img id="cimg" alt="Your screenshot" draggable="false"><div id="cbox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
 <div class="cbtns"><button class="btn o" id="ccancel">Cancel</button><button class="btn o" id="creset">Reset box</button><button class="btn" id="cgo">Scan this part</button></div></dialog>
 <button id="totop" aria-label="Back to the top" title="Back to the top">↑</button>
-<script src="ocr.js?v=22"></script>
+<script src="ocr.js?v=23"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1141,7 +1141,8 @@ async function dscan(f){
   const sameRound=JSON.stringify(o.rows)===JSON.stringify(DS.rows)&&o.used.every((u,i)=>!u===!DS.used[i]),sortL=x=>[...x].sort().join('');
   DS.rl=o.unrolled||!sameRound||!DS.rack?ROLLS:sortL(o.rack)===sortL(DS.rack)?DS.rl:Math.max(0,DS.rl-1);
   DS.rack=o.rack;DS.rows=o.rows;DS.used=o.used;DS.played=o.rows.map(()=>'');DS.hist=[];DS.om=null;
-  if(o.scores){DS.me=o.scores[0];DS.opp=o.scores[1]}
+  // scores hidden (by a notification, say): keep them only if it's the same board, never another game's
+  if(o.scores){DS.me=o.scores[0];DS.opp=o.scores[1]}else if(!sameRound){DS.me=null;DS.opp=null}
   DS.oppRows=Array.isArray(o.themRows)&&o.themRows.length===o.rows.length?o.themRows:null;
   if(o.them!=null&&o.them<=o.rows.length&&o.them!==mult())DS.om=o.them;EDIT=false;$('dscan').classList.toggle('warn',!!o.unrolled);
   reset();$('rack').value=DS.rack;dsave();drawDice();dsolve();

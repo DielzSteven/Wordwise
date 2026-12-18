@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.39 · 18 Dec 2026: Letter dice tested on 22 real screenshots
+- **Tested** Letter dice screenshot reading on 22 screenshots from real games. Before this, only made-up examples had been tried. Every board, bonus square, die and score is now read correctly.
+- **Fixed** one letter going missing when you'd started building a word. Dice next to each other in the word are found as one wide piece, so one letter was lost. This happened on all 9 such screenshots.
+- **Fixed** the word you're building being read as bonus squares. The game shows that word in light blue in every row, and that blue was taken for QL squares.
+- **Fixed** scores from an earlier screenshot being kept when a notification hides the new ones. Another game's scores are now cleared, and the page asks you to type them in.
+
 ## 0.38 · 16 Dec 2026: install it, use it offline, fix a letter with a tap
 - **Added** WordWise as an installable app. Browsers that support it show an **Install** button under the solver. iPhones show how to add it to the home screen.
 - **Added** offline use. After one visit with internet, Guess word and Word search work without it. The other games do too once opened, and the installed app saves everything.
