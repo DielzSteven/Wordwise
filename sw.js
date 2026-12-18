@@ -2,7 +2,7 @@
 // It always asks the internet first, so visitors get a new version as soon as it's live. There is no version number to change here.
 // The saved copy is only used when there's no connection, or when it's too slow.
 const CACHE='wordwise',SLOW=5000,BASE=new URL('./',self.location).href,SHARED=BASE+'shared-screenshot';
-const keyOf=url=>{const u=new URL(url);u.search='';u.hash='';return u.href===BASE+'index.html'?BASE:u.href}; // ocr.js?v=22 is saved as ocr.js
+const keyOf=url=>{const u=new URL(url);u.search='';u.hash='';return u.href===BASE+'index.html'?BASE:u.href}; // ocr.js?v=23 is saved as ocr.js
 const save=async url=>{const r=await fetch(url);if(r.ok)await(await caches.open(CACHE)).put(keyOf(new URL(url,BASE)),r)};
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(Promise.all(['./','ocr.js','words5.json'].map(save)))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
