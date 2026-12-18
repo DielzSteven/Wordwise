@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.40 · 18 Dec 2026: about 14,700 more Words With Friends words
+- **Added** about 14,700 words that Words With Friends accepts beyond the ENABLE list, the same ones Board Solver now uses. They come from two free word lists kept by other players ([wwfred](https://github.com/gonsie/wwfred) and [WWF-Cracker](https://github.com/Emmennater/wwf-cracker)), plus words seen on real boards. There are 183,129 words now.
+- **Added** them as rare words, so the everyday words puzzles usually use still come first. Letter dice, Slide words and Crossword find more words, and Guess word includes them when you choose rare words. Word search is unchanged, because it looks for the words listed in the puzzle.
+- **Checked** that every game's top answers are the same as before, and that no slurs came in with the new words. Thirteen were found in the word lists and left out, as before.
+
 ## 0.39 · 18 Dec 2026: Letter dice tested on 22 real screenshots
 - **Tested** Letter dice screenshot reading on 22 screenshots from real games. Before this, only made-up examples had been tried. Every board, bonus square, die and score is now read correctly.
 - **Fixed** one letter going missing when you'd started building a word. Dice next to each other in the word are found as one wide piece, so one letter was lost. This happened on all 9 such screenshots.
