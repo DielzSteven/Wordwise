@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.46 · 19 Dec 2026: Letter dice matches the official Dice Challenge rules
+- **Fixed** the win chance. Words With Friends' Dice Challenge announcement says each player has their own randomly made board, but the app was working out your opponent's future points from your bonus squares. Now it assumes their board has the same row lengths as yours and about as much bonus value, without guessing where their squares are.
+- **Changed** the message when your 2 free re-rolls are used up. Extra rolls can be free by watching a video, not only paid for with coins.
+- **Added** a note for the **Extra Die** power-up: type all 8 letters. Words, Smart pick and re-roll chances all work with 8 dice. *Not yet tested:* scanning a screenshot with 8 dice.
+- **Fixed** a typo in How scoring works.
+- Nothing else in the announcement changes the scoring: letters, bonus squares, the x1 to x5 round multiplier and the row bonus were already counted.
+
 ## 0.45 · 19 Dec 2026: Letter dice keeps going after the free re-rolls
 - **Changed** what Letter dice says when your free re-rolls are used up. It used to say "No re-rolls left this round. Ideas come back on your next move." But the game lets you keep rolling for coins, so the re-roll ideas now stay, worked out for one paid roll, with a warning that it costs coins (the Roll button shows the price, 5 coins in the games seen so far).
 - **Changed** the "roll first" Smart pick, for when no word fills a row, to work after the free re-rolls too, with the same coins warning.
