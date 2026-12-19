@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.45 · 19 Dec 2026: Letter dice keeps going after the free re-rolls
+- **Changed** what Letter dice says when your free re-rolls are used up. It used to say "No re-rolls left this round. Ideas come back on your next move." But the game lets you keep rolling for coins, so the re-roll ideas now stay, worked out for one paid roll, with a warning that it costs coins (the Roll button shows the price, 5 coins in the games seen so far).
+- **Changed** the "roll first" Smart pick, for when no word fills a row, to work after the free re-rolls too, with the same coins warning.
+- **Added** a "roll first" Smart pick on your last move when one roll could give a much bigger word. Before, the last move always took the highest score now. On your screenshot (dice D R A E L Y L, last row 7 squares with QW): DALLY scores 50, but re-rolling the A for an E makes ELDERLY for 340 (row filled, QW and the +100 bonus). That's a 24% chance over 2 free re-rolls, or 13% on one paid roll, so a roll is worth about 119 (or 87) points on average against 50.
+
 ## 0.44 · 19 Dec 2026: green letters and the solved screen
 - **Tested** Read a screenshot on a real Words With Friends screen with green letters: the "Guess word completed" screen from today's puzzle (VALUE, TRANS, ADMIT). Green letters there are white on green, and they're read right.
 - **Added** recognising a solved puzzle: when the last guess is all green, the page says it's solved and doesn't ask about the next row.
