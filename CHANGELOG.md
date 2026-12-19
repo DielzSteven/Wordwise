@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.44 · 19 Dec 2026: green letters and the solved screen
+- **Tested** Read a screenshot on a real Words With Friends screen with green letters: the "Guess word completed" screen from today's puzzle (VALUE, TRANS, ADMIT). Green letters there are white on green, and they're read right.
+- **Added** recognising a solved puzzle: when the last guess is all green, the page says it's solved and doesn't ask about the next row.
+- **Changed** the message when a misread letter is corrected, to say plainly what was changed. On the small tiles of the solved screen, TRANS was first read as TPANS and corrected.
+
 ## 0.43 · 19 Dec 2026: tested on today's puzzle, and the ★ only on row 3
 - **Tested** Read a screenshot on 3 more real Words With Friends screenshots from today's puzzle, one with a notification covering the top. All guesses, colours, TL and DL squares and the 57-point target were read right.
 - **Changed** Score check to give the ★ only on row 3. The 3-star target is what the answer scores on row 3, so a word that scores it on row 1 or 2 isn't a clue. Those rows now say to check again on row 3.
