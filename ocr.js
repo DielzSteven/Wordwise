@@ -391,7 +391,85 @@ async function readDice(file){
   if(rowC&&rowC.length===rows.length){themRows=rows.map(()=>0);for(const f of full){let bi=0,bd=1e9;rowC.forEach((c,i)=>{const d=Math.abs(c-f.c);if(d<bd){bd=d;bi=i}});themRows[bi]=1}}}}catch(e){}
  return{rack,rows,used,unrolled,scores,them,themRows};
 }
-return{read,readDice};
+// every letter's misfit, best first: lets the page swap a misread letter for the next-best one to make a real word
+function rankD(s){const a=s.v,out=[];for(const t of TPL){const b=t.v,r=Math.log(s.a/t.a);let d=30*r*r;for(let i=0;i<a.length;i++){const e=a[i]-b[i];d+=e*e}out.push([t.ch,d])}
+ const best={};for(const[c,d]of out)if(!(c in best)||d<best[c])best[c]=d;return Object.entries(best).sort((p,q)=>p[1]-q[1])}
+// Guess word: Words With Friends' Guess the Word, or Wordle. Finds the coloured tiles of each guess, reads their letters,
+// and for Words With Friends also the next row's bonus squares and the 3-star target.
+async function readGuess(file){
+ await templates();
+ const img=await createImageBitmap(file);
+ const sc=Math.min(1,1200/img.width),W=Math.round(img.width*sc),H=Math.round(img.height*sc);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,W,H);
+ const D=cx.getImageData(0,0,W,H).data,N=W*H,L=new Float32Array(N),K=new Uint8Array(N);
+ // each pixel's colour family: 1 grey, 2 orange, 3 yellow, 4 green, 5 blue, 6 pale blue (Words With Friends' empty squares)
+ for(let i=0;i<N;i++){const r=D[i*4],g=D[i*4+1],b=D[i*4+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);L[i]=.299*r+.587*g+.114*b;
+  if(mx-mn<22){if(mx>40&&mx<200)K[i]=1;continue}
+  const s=(mx-mn)/mx;let h=mx===r?60*(g-b)/(mx-mn):mx===g?120+60*(b-r)/(mx-mn):240+60*(r-g)/(mx-mn);if(h<0)h+=360;
+  if(s>.25&&mx>90)K[i]=h<38?2:h<68?3:h<170?4:h<265?5:0;else if(s>.13&&s<=.25&&mx>200&&h>190&&h<240)K[i]=6}
+ const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]};
+ // squares: blobs of one colour family about the size of a tile
+ const sq=[];
+ for(let k=1;k<=6;k++){const m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=K[i]===k?1:0;
+  for(const c of comps(m,W,H,0,0,W,H).out){const a=c.w/c.h;if(c.w<.05*W||c.w>.22*W||a<.75||a>1.33||c.n<.45*c.w*c.h)continue;sq.push({...c,k})}}
+ // what's on each square: one letter, a bonus label (two letters, like TL), or nothing
+ const read=q=>{const ix0=q.x+Math.round(.1*q.w),ix1=q.x+q.w-Math.round(.1*q.w),iy0=q.y+Math.round(.1*q.h),iy1=q.y+q.h-Math.round(.1*q.h);
+  const ls=[],cs=[[],[],[]];for(let y=iy0;y<iy1;y+=2)for(let x=ix0;x<ix1;x+=2){const p=y*W+x;if(K[p]===q.k){ls.push(L[p]);cs[0].push(D[p*4]);cs[1].push(D[p*4+1]);cs[2].push(D[p*4+2])}}
+  if(ls.length<20)return null;const Lt=med(ls),col=cs.map(med);
+  let dark=0,light=0;for(let y=iy0;y<iy1;y++)for(let x=ix0;x<ix1;x++){const d=L[y*W+x]-Lt;if(d>50)light++;else if(d<-50)dark++}
+  const pol=light>dark?1:-1,gm=new Uint8Array(N);
+  for(let y=iy0;y<iy1;y++)for(let x=ix0;x<ix1;x++){const p=y*W+x,d=L[p]-Lt;if(pol*d>50)gm[p]=1}
+  const {out,lab}=comps(gm,W,H,ix0,iy0,ix1,iy1);const big=out.filter(c=>c.h>.3*q.h&&c.n>10).sort((a,b)=>a.x-b.x);
+  const shape=c=>{const Wt=new Float32Array(c.w*c.h).fill(255);for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++)if(lab[(c.y+y)*W+c.x+x]===c.id)Wt[y*c.w+x]=0;return norm(Wt,c.w,{x:0,y:0,w:c.w,h:c.h},128)};
+  const o={col,pol,cx:q.x+q.w/2,cy:q.y+q.h/2,w:q.w,h:q.h,k:q.k};
+  if(big.length===1){o.alt=rankD(shape(big[0])).slice(0,4);o.ch=o.alt[0][0]}
+  else if(big.length===2&&pol>0)o.bonus=classify(shape(big[0]),'DTQ')+classify(shape(big[1]),'LW');
+  else if(!big.length)o.empty=1;else return null;
+  return o};
+ const cells=sq.map(read).filter(Boolean);
+ // the same square can be found twice (a tile's edge in another colour): keep the bigger one
+ cells.sort((a,b)=>b.w*b.h-a.w*a.h);const uniq=[];for(const c of cells)if(!uniq.some(u=>Math.abs(u.cx-c.cx)<.4*u.w&&Math.abs(u.cy-c.cy)<.4*u.h))uniq.push(c);
+ // rows of five letter tiles, evenly spaced
+ const letters=uniq.filter(c=>c.ch).sort((a,b)=>a.cy-b.cy),rows=[];
+ for(const c of letters){const r=rows.find(r=>Math.abs(r[0].cy-c.cy)<.35*r[0].h&&Math.abs(r[0].h-c.h)<.25*r[0].h);if(r)r.push(c);else rows.push([c])}
+ const good=rows.map(r=>r.sort((a,b)=>a.cx-b.cx)).filter(r=>{if(r.length!==5)return false;const g=r.slice(1).map((c,i)=>c.cx-r[i].cx);return Math.min(...g)>.9*r[0].w&&Math.max(...g)<1.3*Math.min(...g)});
+ // white letters on coloured tiles is Wordle; dark letters on light tiles is Words With Friends
+ const all=good.flat();
+ if(!all.length&&!uniq.some(c=>c.bonus))throw new Error('No guesses found');
+ const game=all.length?(all.filter(c=>c.pol>0).length>all.length/2?'wordle':'wwf'):'wwf';
+ const state=c=>{const k=c.k;if(game==='wwf')return k===3||k===2?1:k===4?2:0;return k===4||k===2?2:k===3||k===5?1:0};
+ const out={game,rows:good.map(r=>({w:r.map(c=>c.ch).join(''),c:r.map(state),alt:r.map(c=>c.alt)}))};
+ // a gap where a row should be: something covers it
+ const size=all.length?med(all.map(c=>c.h)):0,ys=good.map(r=>r[0].cy);
+ if(good.length>1){const p=med(ys.slice(1).map((y,i)=>y-ys[i]));out.gap=ys.slice(1).some((y,i)=>y-ys[i]>1.5*p);out.pitch=p}
+ if(game==='wwf'){
+  // the next row's bonus squares
+  const colsX=good.length?[0,1,2,3,4].map(i=>med(good.map(r=>r[i].cx))):null,pitch=out.pitch||(size?1.15*size:0);
+  let band=null;
+  if(good.length){const y=ys[ys.length-1]+pitch;band=uniq.filter(c=>!c.ch&&Math.abs(c.cy-y)<.35*c.h)}
+  else{const sqs=uniq.filter(c=>c.bonus||c.empty).sort((a,b)=>a.cy-b.cy);if(sqs.length){const y0=sqs.find(c=>c.bonus);if(y0){const top=sqs.filter(c=>Math.abs(c.cy-sqs[0].cy)<.35*c.h);band=top.length>=3?top:null}}}
+  if(band&&band.length){const xs=colsX||(band.length===5?band.map(c=>c.cx).sort((a,b)=>a-b):null);
+   if(xs){const b=[0,0,0,0,0];let ok=true;for(const c of band){let bi=0;xs.forEach((x,i)=>{if(Math.abs(x-c.cx)<Math.abs(xs[bi]-c.cx))bi=i});if(Math.abs(xs[bi]-c.cx)>.35*c.w){ok=false;continue}if(c.bonus)b[bi]=c.bonus==='TL'?3:c.bonus==='DL'?2:0}
+    if(ok)out.bonus=b}}
+  // the 3-star target: "Score 69 pts to earn", the number near the middle of the bar above the board
+  try{const top=good.length?good[0][0].cy-good[0][0].h/2:Math.min(...uniq.map(c=>c.cy-c.h/2));out.target=readTarget(L,W,H,Math.max(0,Math.round(top-.6*W)),Math.round(top-.05*W))}catch(e){}
+ }
+ return out}
+function readTarget(L,W,H,y0,y1){
+ digitTemplates();const m=new Uint8Array(W*H);for(let y=y0;y<y1;y++)for(let x=0;x<W;x++){const p=y*W+x;if(L[p]>200)m[p]=1}
+ const {out,lab}=comps(m,W,H,0,y0,W,y1);
+ const ch=out.filter(c=>c.h>.012*W&&c.h<.05*W&&c.w>.004*W&&c.w<1.1*c.h).map(c=>{
+  const Wt=new Float32Array(c.w*c.h).fill(255);for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++)if(lab[(c.y+y)*W+c.x+x]===c.id)Wt[y*c.w+x]=0;
+  const nv=norm(Wt,c.w,{x:0,y:0,w:c.w,h:c.h},128);let[d,dist]=digitOf(nv);
+  if(d==='3'||d==='5'){let ink=0,t=0;const x0=Math.round(10-10*Math.min(1,nv.a))+1;for(let y=5;y<=8;y++)for(let x=x0;x<x0+3;x++){ink+=nv.v[y*20+x];t++}d=ink/t>.45?'5':'3'}
+  return{...c,d,dist,cy:c.y+c.h/2}});
+ // words: shapes side by side; a number is a word whose every shape looks like a digit
+ ch.sort((a,b)=>a.x-b.x);const groups=[];
+ for(const c of ch){const g=groups.find(g=>{const l=g[g.length-1];return Math.abs(l.cy-c.cy)<.35*l.h&&c.x-(l.x+l.w)<.45*l.h&&c.x>l.x});if(g)g.push(c);else groups.push([c])}
+ const nums=groups.filter(g=>g.length>=1&&g.length<=3&&g.every(c=>c.dist<60&&Math.abs(c.h-g[0].h)<.15*g[0].h)).map(g=>({v:+g.map(c=>c.d).join(''),cx:(g[0].x+g[g.length-1].x+g[g.length-1].w)/2,h:g[0].h}))
+  .filter(n=>n.cx>.3*W&&n.cx<.68*W&&n.v>=10);
+ if(!nums.length)return null;nums.sort((a,b)=>Math.abs(a.cx-.48*W)-Math.abs(b.cx-.48*W));return nums[0].v}
+return{read,readDice,readGuess};
 })();
 if(!PAGE)onmessage=async e=>{try{postMessage({ok:await OCR.read(e.data)})}catch(err){postMessage({err:err.message})}};
 else{
