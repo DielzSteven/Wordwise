@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.49 · 19 Dec 2026: re-rolls read from the Roll button
+- **Added** reading how many free re-rolls you have left from the game's Roll button when you scan. It shows one blue square for each re-roll left. The count is used instead of the guess from comparing scans, and the scan message says it came from the Roll button.
+  - Tested on your 3 screenshots: two with 2 squares (7 and 8 dice) and one with 1 square (E S E E A T N O). All read right.
+  - *Not yet:* a screenshot with no free re-rolls left, so the button's look at 0 hasn't been seen. Until then, a scan with no squares falls back to the old guess.
+- Closes the item in Planned.
+
 ## 0.48 · 19 Dec 2026: re-roll two dice
 - **Added** **Re-roll two dice** in Letter dice, under Re-roll one die. It shows the 3 best pairs of dice to re-roll together, keeping the rest. For each pair it shows your chance of filling a row, how many letters work on either die, how many pairs of letters work, and example words.
   - Two dice give you two chances each roll. With 2 re-rolls left, the chance assumes that after a miss you keep a die that helps and re-roll only the other.
@@ -376,7 +382,6 @@ Live site: https://dielzsteven.github.io/Wordwise/
 ---
 
 ## Planned
-- Letter dice: read how many re-rolls are left from the game's Roll button when scanning.
 - Option to delete a screenshot after it has been scanned (app version only, because a website can't delete photos from a phone).
 - App Store / Play Store version.
 - Paid plans for the app launch (the draft is in version 0.36).

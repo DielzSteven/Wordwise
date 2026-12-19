@@ -567,7 +567,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <div id="cwrap"><div id="cstage"><img id="cimg" alt="Your screenshot" draggable="false"><div id="cbox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
 <div class="cbtns"><button class="btn o" id="ccancel">Cancel</button><button class="btn o" id="creset">Reset box</button><button class="btn" id="cgo">Scan this part</button></div></dialog>
 <button id="totop" aria-label="Back to the top" title="Back to the top">↑</button>
-<script src="ocr.js?v=24"></script>
+<script src="ocr.js?v=25"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1190,7 +1190,8 @@ async function dscan(f){
  try{await new Promise(r=>setTimeout(r,30));const o=await OCR.readDice(f);
   // same round (same board, same rows played) but new letters: a re-roll was used since last time. A new round starts with both
   const sameRound=JSON.stringify(o.rows)===JSON.stringify(DS.rows)&&o.used.every((u,i)=>!u===!DS.used[i]),sortL=x=>[...x].sort().join('');
-  DS.rl=o.unrolled||!sameRound||!DS.rack?ROLLS:sortL(o.rack)===sortL(DS.rack)?DS.rl:Math.max(0,DS.rl-1);
+  const fromBtn=o.rolls===1||o.rolls===2;
+  DS.rl=fromBtn?o.rolls:o.unrolled||!sameRound||!DS.rack?ROLLS:sortL(o.rack)===sortL(DS.rack)?DS.rl:Math.max(0,DS.rl-1);
   DS.rack=o.rack;DS.rows=o.rows;DS.used=o.used;DS.played=o.rows.map(()=>'');DS.hist=[];DS.om=null;
   // scores hidden (by a notification, say): keep them only if it's the same board, never another game's
   if(o.scores){DS.me=o.scores[0];DS.opp=o.scores[1]}else if(!sameRound){DS.me=null;DS.opp=null}
@@ -1199,7 +1200,7 @@ async function dscan(f){
   reset();$('rack').value=DS.rack;dsave();drawDice();dsolve();
   const full=o.used.filter(u=>u===1).length,part=o.used.filter(u=>u===2).length,bon=o.rows.flat().filter(Boolean).length;
   if(o.unrolled){$('dscan').innerHTML=`<b>Roll your dice first.</b> Your dice still show question marks. Tap <b>Roll</b> in the game so the letters appear, then scan a new screenshot. Your board is loaded (${full} row${full===1?'':'s'} filled, move ${mult()}).`;rkh();return}
-  $('dscan').textContent=`Read ${o.rack.length} dice (${o.rack}) and a ${o.rows.map(r=>r.length).join('-')} board with ${bon} bonus square${bon===1?'':'s'}. ${full} row${full===1?'':'s'} filled${part?`, ${part} partly`:''}. Move ${mult()}.${o.scores?` Scores: you ${o.scores[0]}, them ${o.scores[1]}${o.them!=null?` after ${o.them} move${o.them===1?'':'s'}`:''}.`:" Couldn't read the scores, so type them in under Board."} Re-rolls left: ${DS.rl}, tap to change it if that's not right. If anything else is wrong, fix the letters or tap Edit board.`;
+  $('dscan').textContent=`Read ${o.rack.length} dice (${o.rack}) and a ${o.rows.map(r=>r.length).join('-')} board with ${bon} bonus square${bon===1?'':'s'}. ${full} row${full===1?'':'s'} filled${part?`, ${part} partly`:''}. Move ${mult()}.${o.scores?` Scores: you ${o.scores[0]}, them ${o.scores[1]}${o.them!=null?` after ${o.them} move${o.them===1?'':'s'}`:''}.`:" Couldn't read the scores, so type them in under Board."} Re-rolls left: ${DS.rl}${fromBtn?' (read from the Roll button)':''}, tap to change it if that's not right. If anything else is wrong, fix the letters or tap Edit board.`;
   rkh();$('dout').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){$('dscan').textContent="Couldn't read a dice board in that picture. Try a full, uncropped screenshot of the game, or type your letters below."}
 }
