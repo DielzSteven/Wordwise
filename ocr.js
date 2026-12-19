@@ -381,6 +381,14 @@ async function readDice(file){
    if(cut>2&&cut<lim){const q2=bbox(Qb,S,0,qb.y+cut,S,qb.y+qb.h,128);if(q2&&q2.h>.6*qb.h)qb=q2}}
   rack+=classify(norm(Qb,S,qb,128))}
  const unrolled=rack.includes('?');rack=rack.replace(/\?/g,'');
+ // re-rolls left: the Roll button (the white pill under the dice) shows one blue square for each free re-roll left
+ let rolls=null;try{const y0=dice.length?Math.max(...dice.map(d=>d.y+d.h)):by,wm=new Uint8Array(N);
+  for(let y=y0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;wm[p]=R[p]>200&&G[p]>220&&B[p]>240?1:0}
+  const pill=comps(wm,W,H,0,y0,W,H).out.filter(c=>c.w>.3*W&&c.w<.8*W&&c.h>.04*W&&c.h<.12*W&&c.w>3*c.h).sort((a,b)=>b.w*b.h-a.w*a.h)[0];
+  if(pill){const sm=new Uint8Array(N);
+   for(let y=pill.y;y<pill.y+pill.h;y++)for(let x=pill.x;x<pill.x+pill.w;x++){const p=y*W+x;sm[p]=R[p]>75&&R[p]<145&&G[p]>130&&G[p]<190&&B[p]>200&&B[p]-R[p]>75?1:0}
+   const sq=comps(sm,W,H,pill.x,pill.y,pill.x+pill.w,pill.y+pill.h).out.filter(c=>c.w>.025*W&&c.w<.09*W&&c.h>.025*W&&c.h<.09*W&&c.w<1.4*c.h&&c.h<1.4*c.w&&c.n>.7*c.w*c.h);
+   if(sq.length<=2)rolls=sq.length}}catch(e){}
  let scores=null;try{scores=readScores(L,W,H,panel.y)}catch(e){}
  // opponent's moves: filled boxes in the "Them" column (right of the board) have a thick blue outline
  let them=null,themRows=null;try{const x0=panel.x+panel.w+Math.round(.01*W);if(W-x0>.06*W){const runs=[];let st=-1;
@@ -389,7 +397,7 @@ async function readDice(file){
   const full=runs.filter(r=>r.h>=.045*W&&r.h<=.12*W);them=full.length;
   // which of their rows are filled: match each filled box to the nearest board row
   if(rowC&&rowC.length===rows.length){themRows=rows.map(()=>0);for(const f of full){let bi=0,bd=1e9;rowC.forEach((c,i)=>{const d=Math.abs(c-f.c);if(d<bd){bd=d;bi=i}});themRows[bi]=1}}}}catch(e){}
- return{rack,rows,used,unrolled,scores,them,themRows};
+ return{rack,rows,used,unrolled,scores,them,themRows,rolls};
 }
 // every letter's misfit, best first: lets the page swap a misread letter for the next-best one to make a real word
 function rankD(s){const a=s.v,out=[];for(const t of TPL){const b=t.v,r=Math.log(s.a/t.a);let d=30*r*r;for(let i=0;i<a.length;i++){const e=a[i]-b[i];d+=e*e}out.push([t.ch,d])}
