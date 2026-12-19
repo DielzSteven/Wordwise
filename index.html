@@ -1274,15 +1274,16 @@ async function gwScan(f){if(!f)return;const st=$('gwscan');st.classList.remove('
  try{await new Promise(r=>setTimeout(r,30));const o=await OCR.readGuess(f),fixed=[],odd=[];
   // a letter read wrong makes a word that isn't in the list: try the next-best reading of each letter
   const rows=o.rows.slice(0,6).map(r=>{let w=r.w;if(GALL&&!GALL.has(w)){let best=null;r.alt.forEach((al,i)=>al.slice(1).forEach(([ch,d])=>{const v=w.slice(0,i)+ch+w.slice(i+1),cost=d-al[0][1];if(GALL.has(v)&&(!best||cost<best.cost))best={v,cost}}));
-   if(best&&best.cost<40){fixed.push(w+' as '+best.v);w=best.v}else odd.push(w)}return{w,c:r.c.slice()}});
-  GS.r=rows;const wwf=o.game==='wwf',n=rows.length;
-  if(wwf){GS.row=Math.min(5,n);GS.b=o.bonus&&n<6?o.bonus:[0,0,0,0,0];if(o.target)GS.t=o.target;GS.sc=true}else{GS.row=0;GS.b=[0,0,0,0,0];GS.t=0;GS.sc=false} // Wordle has no points
+   if(best&&best.cost<40){fixed.push(w+' to '+best.v);w=best.v}else odd.push(w)}return{w,c:r.c.slice()}});
+  GS.r=rows;const wwf=o.game==='wwf',n=rows.length,solved=n>0&&rows[n-1].c.every(x=>x===2);
+  if(wwf&&!solved){GS.row=Math.min(5,n);GS.b=o.bonus&&n<6?o.bonus:[0,0,0,0,0];if(o.target)GS.t=o.target;GS.sc=true}else{GS.row=0;GS.b=[0,0,0,0,0];GS.t=0;GS.sc=false} // Wordle has no points
   $('gwinmsg').textContent='';gwRows();
   const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0],sq=wwf&&o.bonus&&n<6?[3,2].map(v=>{const p=o.bonus.map((b,i)=>b===v?i+1:0).filter(Boolean);return p.length?`${v===3?'TL':'DL'} on letter${p.length>1?'s':''} ${lst(p.map(String))}`:''}).filter(Boolean):[];
   let m=n?`Read ${n} guess${n>1?'es':''} from ${wwf?"Words With Friends' Guess the Word":'Wordle'}: ${rows.map(r=>r.w).join(', ')}.`:"Read Words With Friends' Guess the Word. No guesses yet.";
-  if(wwf&&n<6)m+=` You're on row ${n+1}${o.bonus?`, ${sq.length?sq.join(' and '):'no TL or DL squares'}`:''}.`+(o.target?` 3-star target: ${o.target} points.`:` Couldn't read the 3-star target, so type it in Score check.`);
-  if(n)m+=(wwf?" Letters the game shows in blue are grey here: not in the word.":"")+" Check the colours below match your game. Tap any letter that doesn't.";
-  if(fixed.length)m+=` Fixed a misread letter: read ${fixed.join(', ')}.`;
+  if(solved)m+=` The last one is all green, so it's solved: ${rows[n-1].w} in ${n}.`;
+  else if(wwf&&n<6)m+=` You're on row ${n+1}${o.bonus?`, ${sq.length?sq.join(' and '):'no TL or DL squares'}`:''}.`+(o.target?` 3-star target: ${o.target} points.`:` Couldn't read the 3-star target, so type it in Score check.`);
+  if(n&&!solved)m+=(wwf?" Letters the game shows in blue are grey here: not in the word.":"")+" Check the colours below match your game. Tap any letter that doesn't.";
+  if(fixed.length)m+=` A letter was misread, so I corrected ${fixed.join(', ')}.`;
   if(odd.length){m+=` ${odd.join(' and ')} ${odd.length>1?"aren't":"isn't"} in the word list, so a letter may be misread. Tap ✕ and type ${odd.length>1?'them':'it'} again.`;st.classList.add('warn')}
   if(o.gap){m+=' A row seems hidden, maybe by a notification. Check every guess is there.';st.classList.add('warn')}
   st.textContent=m;$('gwgrid').scrollIntoView({behavior:'smooth',block:'center'})
