@@ -6,10 +6,20 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.47 · 19 Dec 2026: re-roll one die, and 8 dice from the Extra Die
+- **Added** **Re-roll one die** in Letter dice. For each die it shows how many different letters would let you fill a row if you re-roll only that die, which letters they are, and your chance of rolling one.
+  - *Your idea:* if changing an I gives 2 letters that work and changing an R gives 4, re-roll the R.
+  - *From your game* (F S E B A T N, last move, 7-square row): re-roll F gives 8 letters (61% over 2 re-rolls), B gives 6 (53%), T gives 1, and A, E and S give none.
+  - Checked letter by letter against the word list on 6 different racks.
+- **Fixed** the Smart pick missing the best re-roll. It only ever suggested re-rolling every die a word leaves unused. It now also tries re-rolling just 1 or 2 dice and keeping the rest.
+  - *From your game with the Extra Die* (F S E B A T N O): it used to say re-roll A + F (42%). Now it says re-roll just the F: 22 letters fill the row, over 99% with 2 re-rolls.
+- **Tested** scanning with the Extra Die on your 2 screenshots. 8 dice read as F S E B A T N O, and with 7 dice the empty Extra Die slot isn't taken for a die. The board, scores and opponent's rows were also read right.
+- **Changed** the last coins-only messages to say a video gives a free roll too.
+
 ## 0.46 · 19 Dec 2026: Letter dice matches the official Dice Challenge rules
 - **Fixed** the win chance. Words With Friends' Dice Challenge announcement says each player has their own randomly made board, but the app was working out your opponent's future points from your bonus squares. Now it assumes their board has the same row lengths as yours and about as much bonus value, without guessing where their squares are.
 - **Changed** the message when your 2 free re-rolls are used up. Extra rolls can be free by watching a video, not only paid for with coins.
-- **Added** a note for the **Extra Die** power-up: type all 8 letters. Words, Smart pick and re-roll chances all work with 8 dice. *Not yet tested:* scanning a screenshot with 8 dice.
+- **Added** a note for the **Extra Die** power-up: type all 8 letters. Words, Smart pick and re-roll chances all work with 8 dice. Scanning a screenshot with 8 dice was tested in 0.47.
 - **Fixed** a typo in How scoring works.
 - Nothing else in the announcement changes the scoring: letters, bonus squares, the x1 to x5 round multiplier and the row bonus were already counted.
 
