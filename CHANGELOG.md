@@ -6,6 +6,14 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.42 · 19 Dec 2026: Guess word reads screenshots
+- **Added** **Read a screenshot** to Guess word. It works with Words With Friends' Guess the Word and Wordle, including Wordle's dark mode and colour-blind mode. It reads each guess and its colours, and puts them in Your guesses, where you can tap a letter if a colour is wrong.
+- **Added** Score check filling itself in from a Words With Friends screenshot: the row you're on, its TL and DL squares, and the 3-star target. The word that scores the target then gets its ★ without you typing anything. That works before your first guess too.
+- **Added** a check that every word read is a real word. If one isn't, the next-best reading of each letter is tried, and if that doesn't help, the page says which word to check.
+- **Added** Guess word to the list of games when you share a screenshot to WordWise.
+- Other guessing games may follow later. Typing your guesses still works for any game.
+- **Tested** on 2 real Words With Friends screenshots, 2 made from them with more rows and a green letter, and 6 made-up Wordle screenshots in its light, dark and colour-blind colours. Green letters in Words With Friends haven't been seen in a real screenshot yet.
+
 ## 0.41 · 19 Dec 2026: Guess word is easier to use, for any guessing game
 - **Changed** how you enter guesses. Type the word you guessed and tap **Add**. It appears as 5 tiles, and you tap each tile until it matches the game's colour: grey, then yellow, then green. Before, you had to copy each letter into the right green, yellow or grey box yourself, which took time. Repeated letters work too: if one E turns green and the other stays grey, that's understood as "just one E".
 - **Changed** the heading to say it works for Wordle, Words With Friends' Guess the Word and other 5-letter guessing games, with 3 short steps on how to use it.
