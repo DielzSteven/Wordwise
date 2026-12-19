@@ -6,6 +6,16 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.41 · 19 Dec 2026: Guess word is easier to use, for any guessing game
+- **Changed** how you enter guesses. Type the word you guessed and tap **Add**. It appears as 5 tiles, and you tap each tile until it matches the game's colour: grey, then yellow, then green. Before, you had to copy each letter into the right green, yellow or grey box yourself, which took time. Repeated letters work too: if one E turns green and the other stays grey, that's understood as "just one E".
+- **Changed** the heading to say it works for Wordle, Words With Friends' Guess the Word and other 5-letter guessing games, with 3 short steps on how to use it.
+- **Moved** the green, yellow and grey boxes into **Fine-tune the letters**. They now fill in from your guesses, and you can still type letters there directly.
+- **Added** a **Try next** box above the list. It names one word to guess next and says why: it rules out the most of the words that still fit. Before your first guess, it suggests a good first word.
+- **Changed** **Load example** to show two guesses already coloured, so you can see how it works.
+- **Changed** Score check: it's labelled "Words With Friends only" and explained in plain steps, with an example (after DEAIR and LOUSE, JOULE scores the 114-point target on row 3, so it's the answer).
+- **Added** a note under "Include rare words": Wordle's answers are everyday words, so you can untick it for Wordle.
+- **Why:** a friend who tried it said it wasn't clear how to start, and that working out a word without green letters took too long.
+
 ## 0.40 · 18 Dec 2026: about 14,700 more Words With Friends words
 - **Added** about 14,700 words that Words With Friends accepts beyond the ENABLE list, the same ones Board Solver now uses. They come from two free word lists kept by other players ([wwfred](https://github.com/gonsie/wwfred) and [WWF-Cracker](https://github.com/Emmennater/wwf-cracker)), plus words seen on real boards. There are 183,129 words now.
 - **Added** them as rare words, so the everyday words puzzles usually use still come first. Letter dice, Slide words and Crossword find more words, and Guess word includes them when you choose rare words. Word search is unchanged, because it looks for the words listed in the puzzle.
