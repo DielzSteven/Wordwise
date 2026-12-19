@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.43 · 19 Dec 2026: tested on today's puzzle, and the ★ only on row 3
+- **Tested** Read a screenshot on 3 more real Words With Friends screenshots from today's puzzle, one with a notification covering the top. All guesses, colours, TL and DL squares and the 57-point target were read right.
+- **Changed** Score check to give the ★ only on row 3. The 3-star target is what the answer scores on row 3, so a word that scores it on row 1 or 2 isn't a clue. Those rows now say to check again on row 3.
+- **Changed** Try next on row 3: when exactly one everyday word scores the target, it names that word as the likely answer. On today's puzzle, after VALUE and TRANS, that's ADMIT.
+
 ## 0.42 · 19 Dec 2026: Guess word reads screenshots
 - **Added** **Read a screenshot** to Guess word. It works with Words With Friends' Guess the Word and Wordle, including Wordle's dark mode and colour-blind mode. It reads each guess and its colours, and puts them in Your guesses, where you can tap a letter if a colour is wrong.
 - **Added** Score check filling itself in from a Words With Friends screenshot: the row you're on, its TL and DL squares, and the 3-star target. The word that scores the target then gets its ★ without you typing anything. That works before your first guess too.
