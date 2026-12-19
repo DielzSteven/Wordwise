@@ -6,6 +6,14 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.48 · 19 Dec 2026: re-roll two dice
+- **Added** **Re-roll two dice** in Letter dice, under Re-roll one die. It shows the 3 best pairs of dice to re-roll together, keeping the rest. For each pair it shows your chance of filling a row, how many letters work on either die, how many pairs of letters work, and example words.
+  - Two dice give you two chances each roll. With 2 re-rolls left, the chance assumes that after a miss you keep a die that helps and re-roll only the other.
+  - *Your example* (I G H T C Z, 5-square row): re-roll C + Z for 97% (12 letters, like B → BIGHT, M → MIGHT), against 88% for the C alone. Re-rolling G + Z is a little better still at 99%, because keeping the C also allows THICK, PITCH and BITCH.
+  - *From your game* (F S E B A T N, last move): re-roll B + F for 82%, against 61% for the F alone.
+- **Changed** the Smart pick to weigh two-dice re-rolls on your last move too. Its chances for two dice also now count keeping a helpful die after a miss.
+- **Checked** every percentage against 40,000 simulated rolls on 5 racks with 1 and 2 re-rolls left. All were within about 1 point.
+
 ## 0.47 · 19 Dec 2026: re-roll one die, and 8 dice from the Extra Die
 - **Added** **Re-roll one die** in Letter dice. For each die it shows how many different letters would let you fill a row if you re-roll only that die, which letters they are, and your chance of rolling one.
   - *Your idea:* if changing an I gives 2 letters that work and changing an R gives 4, re-roll the R.
