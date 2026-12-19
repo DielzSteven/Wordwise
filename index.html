@@ -455,7 +455,7 @@ details.sect .sbody{padding:0 12px 12px}
 <div class="gwbs" id="gwbs"></div>
 <label class="fl" for="gwtarget" style="margin-top:14px"><b>3.</b>&nbsp;Points to earn 3 stars</label>
 <input type="number" id="gwtarget" min="0" max="999" inputmode="numeric" placeholder="like 114">
-<p class="gwhint" style="margin-top:8px">Each word in the list then shows its points on that row. The one that scores exactly the target gets a ★ and moves to the top.</p>
+<p class="gwhint" style="margin-top:8px">Each word in the list then shows its points on that row. On row 3, the one that scores exactly the target gets a ★ and moves to the top. On rows 1 and 2 there's no ★ yet, because row 3's squares only show once you get there.</p>
 </details>
 <div class="row"><button class="btn o" id="gwclear">Clear all</button><button class="btn o" id="gwex">Load example</button></div>
 <h3 class="th3" id="gwhead">Loading words…</h3>
@@ -1224,16 +1224,16 @@ function gwSolve(){
  const cand=c.length?c:r,f=new Float64Array(26);for(const w of cand)for(const l of new Set(w))f[l.charCodeAt(0)-65]++;
  const sc=w=>{let s=0;for(const l of new Set(w))s+=f[l.charCodeAt(0)-65];return s};
  let all=c.map(w=>[w,0]).concat(r.map(w=>[w,1]));
- const on=gwOn(),T=GS.t;
+ const on=gwOn(),T=GS.t,r3=on&&T>0&&GS.row===2; // the 3-star target is what the answer scores on row 3, so the ★ only means something there
  if(GS.sort==='az')all.sort((a,b)=>a[0]<b[0]?-1:1);else if(GS.sort==='pts')all.sort((a,b)=>a[1]-b[1]||gwPts(b[0])-gwPts(a[0])||(a[0]<b[0]?-1:1));else all=all.map(x=>[x[0],x[1],sc(x[0])]).sort((a,b)=>a[1]-b[1]||b[2]-a[2]||(a[0]<b[0]?-1:1));
  const n=all.length,blank=gwEmpty();
- if(on&&T>0)all.sort((a,b)=>(gwPts(b[0])===T)-(gwPts(a[0])===T));
- const nc=all.filter(x=>!x[1]).length,hits=on&&T>0?all.filter(x=>gwPts(x[0])===T):[];
+ if(r3)all.sort((a,b)=>(gwPts(b[0])===T)-(gwPts(a[0])===T));
+ const nc=all.filter(x=>!x[1]).length,hits=r3?all.filter(x=>gwPts(x[0])===T):[],ch=hits.filter(x=>!x[1]);
  $('gwhead').textContent=blank?`${n.toLocaleString()} five-letter words`:n===0?'No words fit':n===1?'Found 1 word':`Found ${n.toLocaleString()} words`;
- $('gwsum').textContent=blank?'Add your guesses above to narrow them down.':n===0?(GS.rare?'Check the letters. One may be in the wrong box.':'Check the letters, or tick Include rare words.'):n===1?'That should be your answer.':hits.length===1?`${hits[0][0]} scores exactly ${T} on row ${GS.row+1}, so it's most likely the answer.`:hits.length>1?`${hits.length} words score exactly ${T} on row ${GS.row+1}: ${hits.slice(0,5).map(x=>x[0]).join(', ')}.`:on&&T>0&&n?`No word scores exactly ${T} on row ${GS.row+1}. Check the row and its bonus squares.`:GS.rare&&nc<n?`${nc.toLocaleString()} are common words and likely answers, shown in bold first.`:'';
+ $('gwsum').textContent=blank?'Add your guesses above to narrow them down.':n===0?(GS.rare?'Check the letters. One may be in the wrong box.':'Check the letters, or tick Include rare words.'):n===1?'That should be your answer.':hits.length===1?`${hits[0][0]} scores exactly ${T} on row ${GS.row+1}, so it's most likely the answer.`:hits.length>1?`${hits.length} words score exactly ${T} on row ${GS.row+1}: ${hits.slice(0,5).map(x=>x[0]).join(', ')}.`:r3&&n?`No word scores exactly ${T} on row 3. Check the row and its bonus squares.`:on&&T>0&&n&&GS.row<2?`The ${T}-point target is what the answer scores on row 3. Row 3's squares show once you get there, so check again then.`:on&&T>0&&n?`The ${T}-point target is what the answer scores on row 3, so the ★ only works on row 3.`:GS.rare&&nc<n?`${nc.toLocaleString()} are common words and likely answers, shown in bold first.`:'';
  const lim=gwAll?n:60;
  const ys=new Set(GS.y.join('')+GS.a);
- $('gwlist').innerHTML=all.slice(0,lim).map(([w,q])=>{const p=on?gwPts(w):0,h=on&&T>0&&p===T;return`<span class="gww${q?' rare':''}${h?' hit':''}"><span>${[...w].map((l,i)=>GS.g[i]===l?`<em>${l}</em>`:ys.has(l)?`<u>${l}</u>`:l).join('')}</span>${on?`<small>${p} pts${h?' ★':''}</small>`:''}</span>`}).join('');
+ $('gwlist').innerHTML=all.slice(0,lim).map(([w,q])=>{const p=on?gwPts(w):0,h=r3&&p===T;return`<span class="gww${q?' rare':''}${h?' hit':''}"><span>${[...w].map((l,i)=>GS.g[i]===l?`<em>${l}</em>`:ys.has(l)?`<u>${l}</u>`:l).join('')}</span>${on?`<small>${p} pts${h?' ★':''}</small>`:''}</span>`}).join('');
  // letter chart for the words that fit
  $('gwfwrap').hidden=blank||cand.length<3;
  if(!$('gwfwrap').hidden){const known=new Set(GS.g.join('')+GS.y.join('')+GS.a),fr=[...f].map((v,i)=>[String.fromCharCode(65+i),v]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -1241,6 +1241,8 @@ function gwSolve(){
  $('gwmore').hidden=n<=lim;$('gwmore').textContent=`Show all ${n.toLocaleString()}`;
  $('gwpick').hidden=true;
  if(cand.length<=2)return;
+ // on row 3, one everyday word that scores the target is the answer: that's the one to play
+ if(ch.length===1){$('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(ch[0][0])}</b><br>It scores exactly the ${T}-point target on row 3, and it's the only everyday word that does, so it's most likely the answer.`;return}
  setTimeout(()=>{if(my!==gwJob)return;
   const sample=cand.length>300?cand.filter((_,i)=>i%Math.ceil(cand.length/300)===0):cand;
   const pool=cand.length<=250?[...GALL]:GC5.map(w=>[w,sc(w)]).sort((a,b)=>b[1]-a[1]).slice(0,400).map(x=>x[0]);
