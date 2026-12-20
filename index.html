@@ -1220,6 +1220,7 @@ const GMULT=[3,3,3,2,2,1],GROWN=['TW','TW','TW','DW','DW','×1'];
 {const s=store('gw-finder2');if(s&&Array.isArray(s.g)&&Array.isArray(s.y))GS=Object.assign(GS,s);if(!Array.isArray(GS.r))GS.r=[];GS.r=GS.r.filter(x=>x&&/^[A-Z]{5}$/.test(x.w)&&Array.isArray(x.c)&&x.c.length===5).slice(0,6)}
 let gwAll=false,gwJob=0,GC5=null,GR5=null,GALL=null;
 const gwCnt=new Int8Array(26);
+const GWSTARTS=['TALES','CARES','ROLES','RATES','RACES','LORES','REALS','SLATE','LANES','TRIES','TIRES','TEARS','ALOES','EARLS','LASER','STARE','RITES','NEARS','DEAIR'];
 const gwPat=(g,a)=>{gwCnt.fill(0);const r=[0,0,0,0,0];for(let i=0;i<5;i++){if(g.charCodeAt(i)===a.charCodeAt(i))r[i]=2;else gwCnt[a.charCodeAt(i)-65]++}
  for(let i=0;i<5;i++)if(r[i]!==2){const k=g.charCodeAt(i)-65;if(gwCnt[k]>0){r[i]=1;gwCnt[k]--}}
  return r[0]+3*r[1]+9*r[2]+27*r[3]+81*r[4]};
@@ -1289,6 +1290,12 @@ function gwSolve(){
   ws.sort((x,y)=>ex(x)-ex(y));const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0],rest=ws.slice(1);
   $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(ws[0])}</b><br>On row 3 only the answer earns 3 stars, so play a word that could be it. ${ws.length} everyday words score exactly the ${T}-point target here: ${esc(lst(ws))}. ${esc(ws[0])} is the best one to try first, because if it's wrong, its colours tell the others apart best. If it's wrong, ${rest.length===1?`try ${esc(rest[0])} next`:`play the one of ${esc(lst(rest))} that still fits`}.`;return}
  if(ch.length===1){$('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(ch[0][0])}</b><br>It scores exactly the ${T}-point target on row 3, and it's the only everyday word that does, so it's most likely the answer.`;return}
+ // first guess: one of the starting words that do about equally well, a different one each day on each phone, so not everyone opens with the same word.
+ // Each gets the answer by row 3 in 78 to 81 of 100 puzzles (all 4,481 everyday words played out, with Score check on row 3)
+ if(blank){let id='';try{id=localStorage.getItem('gw-seed')||'';if(!id){id=String(Math.random()).slice(2,10);localStorage.setItem('gw-seed',id)}}catch(e){id='1'}
+  const day=new Date().toISOString().slice(0,10);let h=0;for(const ch of id+day)h=(h*31+ch.charCodeAt(0))>>>0;
+  const k=h%GWSTARTS.length,others=[1,2,3,4].map(j=>GWSTARTS[(k+j*5)%GWSTARTS.length]);
+  $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>A good first guess: ${GWSTARTS[k]}</b><br>It's one of ${GWSTARTS.length} first words that do about equally well: with Score check, they get the answer by row 3 in about 4 of 5 puzzles. WordWise suggests a different one each day, so you don't always open with the same word. Others that do as well:<div class="gwsug">${others.map(w=>`<span>${w}</span>`).join('')}</div>`;return}
  setTimeout(()=>{if(my!==gwJob)return;
   const sample=cand.length>300?cand.filter((_,i)=>i%Math.ceil(cand.length/300)===0):cand;
   const pool=cand.length<=250?[...GALL]:GC5.map(w=>[w,sc(w)]).sort((a,b)=>b[1]-a[1]).slice(0,400).map(x=>x[0]);

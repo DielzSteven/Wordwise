@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.52 · 20 Dec 2026: a different first word each day
+- **Changed** Guess word's first-word suggestion. It always said RATES, so everyone using WordWise would open with the same word. Now it picks one of 19 first words that do about equally well, a different one each day on each phone, and lists four others: TALES, CARES, ROLES, RATES, RACES, LORES, REALS, SLATE, LANES, TRIES, TIRES, TEARS, ALOES, EARLS, LASER, STARE, RITES, NEARS and DEAIR.
+- **How they were chosen:** the 48 best first words were played out against all 4,481 everyday words, with a random TL and DL on row 3 and Score check. Each of the 19 gets the answer by row 3 in 78 to 81 puzzles out of 100 (RATES 80, DEAIR 78). Only everyday words are on the list, plus DEAIR, so the opening looks natural. Obscure words that score as well, like LARES and TARES, were left off.
+- The same phone keeps the same word for the whole day, so it doesn't change while you're playing.
+
 ## 0.51 · 20 Dec 2026: on row 3, play a word that could be the answer
 - **Fixed** Try next on row 3 when several everyday words score the 3-star target. It used to suggest a word that only narrows things down, which can never earn 3 stars because only the answer does on row 3. Now it suggests one of the words that score the target, the one whose colours best tell the others apart if it's wrong, and names the others.
 - **Why:** on today's puzzle (RATES, COLIN, then row 3), DEBUG, JUDGE and FEMME all score exactly 69 on row 3. Try next said BEEFY, so the answer, DEBUG, came on row 4 for 2 stars. Now it says DEBUG.
