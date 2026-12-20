@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.55 · 20 Dec 2026: help after row 3, and plainer endings
+- **Added** the 3-star target to rows 4 to 6. Row 3's squares are under your tiles by then, but the answer still scores the target on row 3 with one TL and one DL somewhere in it. Words that can't reach that sum with any TL and DL are now left out, and the page says how many. On the BOLLS puzzle, read on row 4 after ALOES, CULTI and POLLS, that rules out DOLLS and ROLLS, leaving BOLLS.
+- **Added** a plain answer when one or two words are left: "Play DEBUG: it's the only word that fits", or "If it isn't X, it's Y". Before, the Try next box could be left showing an old suggestion.
+- **Changed** Try next when 3 to 6 words are left: if one of them could be the answer and its colours would tell the others apart when it's wrong, it suggests that word. That can win straight away and never costs an extra guess.
+- **Why:** a friend took her first screenshot after 3 guesses and found it still didn't give her the word.
+
 ## 0.54 · 20 Dec 2026: row 2 aims for 3 stars
 - **Changed** Try next on row 2 when Score check knows the 3-star target. The answer's letters must add up to a third of the target on row 3, counting the TL and DL squares that row will show (one of each, in places not known yet). So it now suggests the word after which, most often, only one word fits that sum on row 3, and the answer can be played there. Before, it suggested the word that rules out the most words in general.
 - **Why:** on today's puzzle (ALOES, then CULTI), five everyday words scored exactly 60 on row 3: FOLDS, MOLDS, POLLS, BOLLS and YOLKS. Only one could be played for 3 stars, and the answer was BOLLS. With BILLY on row 2, which it now suggests, BOLLS would have been the only word left that scores 60 on row 3.
