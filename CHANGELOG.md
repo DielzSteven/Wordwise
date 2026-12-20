@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.51 · 20 Dec 2026: on row 3, play a word that could be the answer
+- **Fixed** Try next on row 3 when several everyday words score the 3-star target. It used to suggest a word that only narrows things down, which can never earn 3 stars because only the answer does on row 3. Now it suggests one of the words that score the target, the one whose colours best tell the others apart if it's wrong, and names the others.
+- **Why:** on today's puzzle (RATES, COLIN, then row 3), DEBUG, JUDGE and FEMME all score exactly 69 on row 3. Try next said BEEFY, so the answer, DEBUG, came on row 4 for 2 stars. Now it says DEBUG.
+- **Checked** across all 4,481 everyday words, with a random TL and DL on row 3: starting with RATES and using the row-3 score clue, the answer comes by row 3 about 80% of the time. Starting with ADIEU, about 73%.
+
 ## 0.50 · 20 Dec 2026: easier to start, from a friend's feedback
 - **Changed** Guess word so you can start straight away. The **Try next** box now sits right under your guesses, so the suggested first word (RATES) shows without scrolling, and the 3 steps at the top say so: play the word under Try next, take a screenshot after each guess and tap Read a screenshot, then play the next word it suggests. Before, it looked as if you had to make two guesses and type them all in before it helped.
 - **Added** plain steps and a **Try an example** button to Crossword: tap how many letters, type the ones you know, and the words that fit appear. The example fills in C _ O S S W _ R D.

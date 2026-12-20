@@ -1283,6 +1283,11 @@ function gwSolve(){
  $('gwpick').hidden=true;
  if(cand.length<=2)return;
  // on row 3, one everyday word that scores the target is the answer: that's the one to play
+ // several everyday words score the target: only the answer earns 3 stars on row 3, so play one of them, not a word that just narrows things down.
+ // The one to play first is the one whose colours, if it's wrong, best tell the others apart
+ if(ch.length>1){const ws=ch.map(x=>x[0]),b2=new Int32Array(243),ex=g=>{b2.fill(0);for(const a of cand)b2[gwPat(g,a)]++;let q=0;for(let i=0;i<243;i++)q+=b2[i]*b2[i];return q};
+  ws.sort((x,y)=>ex(x)-ex(y));const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0],rest=ws.slice(1);
+  $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(ws[0])}</b><br>On row 3 only the answer earns 3 stars, so play a word that could be it. ${ws.length} everyday words score exactly the ${T}-point target here: ${esc(lst(ws))}. ${esc(ws[0])} is the best one to try first, because if it's wrong, its colours tell the others apart best. If it's wrong, ${rest.length===1?`try ${esc(rest[0])} next`:`play the one of ${esc(lst(rest))} that still fits`}.`;return}
  if(ch.length===1){$('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(ch[0][0])}</b><br>It scores exactly the ${T}-point target on row 3, and it's the only everyday word that does, so it's most likely the answer.`;return}
  setTimeout(()=>{if(my!==gwJob)return;
   const sample=cand.length>300?cand.filter((_,i)=>i%Math.ceil(cand.length/300)===0):cand;
