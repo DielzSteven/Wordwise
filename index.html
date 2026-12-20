@@ -687,7 +687,7 @@ async function scan(f,cropped){
   // few words found usually means the wrong part of the picture was read
   $('wcrop').hidden=n>=.5*res.length&&res.length>0;
   $('grid').scrollIntoView({behavior:'smooth',block:'center'});
- }catch(err){if(my!==job)return;$('wst').textContent="Couldn't find a letter grid in that picture. If it's a photo of the screen taken with a camera, use a screenshot instead (on most phones, press the power and volume-down buttons together). Select the puzzle yourself, or tap \"Type it in\".";$('wcrop').hidden=false}
+ }catch(err){if(my!==job)return;$('wst').textContent="Couldn't find a letter grid in that picture. If it's a photo of the screen taken with a camera, use a screenshot instead (Android: press power and volume-down together. iPhone: side button and volume-up, or side button and Home on older models). Select the puzzle yourself, or tap \"Type it in\".";$('wcrop').hidden=false}
  finally{if(my===job){$('wst').classList.remove('busy');run=null}}
 }
 // ---- select the puzzle yourself: drag a box over the part of the picture to read ----
@@ -820,7 +820,7 @@ async function slideScan(f){
   LS.cols=cols;LS.len=cols.length;drawCols();lsave();lsolve();
   $('lscan').textContent=`Read ${cols.length} columns: ${cols.join(', ')}.${had?same?' Same puzzle, so your found words are kept.':' New puzzle, so the found words were cleared.':''} If a letter is wrong, fix it under Column letters.`;
   $('lscan').scrollIntoView({behavior:'smooth',block:'start'});
- }catch(err){$('lscan').textContent="Couldn't find the letter columns in that picture. If it's a photo of the screen taken with a camera, use a screenshot instead (on most phones, press the power and volume-down buttons together). Try a full, uncropped screenshot of the game, or tap \"Type it in\"."}
+ }catch(err){$('lscan').textContent="Couldn't find the letter columns in that picture. If it's a photo of the screen taken with a camera, use a screenshot instead (Android: press power and volume-down together. iPhone: side button and volume-up, or side button and Home on older models). Try a full, uncropped screenshot of the game, or tap \"Type it in\"."}
 }
 function setLMode(m){try{localStorage.setItem('slide-mode',m)}catch(e){}
  $('lm1').setAttribute('aria-selected',m==='scan');$('lm2').setAttribute('aria-selected',m==='type');$('ldrop').hidden=$('lscan').hidden=m==='type';$('lguide').hidden=m==='scan';
@@ -1204,7 +1204,7 @@ async function dscan(f){
   if(o.unrolled){$('dscan').innerHTML=`<b>Roll your dice first.</b> Your dice still show question marks. Tap <b>Roll</b> in the game so the letters appear, then scan a new screenshot. Your board is loaded (${full} row${full===1?'':'s'} filled, move ${mult()}).`;rkh();return}
   $('dscan').textContent=`Read ${o.rack.length} dice (${o.rack}) and a ${o.rows.map(r=>r.length).join('-')} board with ${bon} bonus square${bon===1?'':'s'}. ${full} row${full===1?'':'s'} filled${part?`, ${part} partly`:''}. Move ${mult()}.${o.scores?` Scores: you ${o.scores[0]}, them ${o.scores[1]}${o.them!=null?` after ${o.them} move${o.them===1?'':'s'}`:''}.`:" Couldn't read the scores, so type them in under Board."} Re-rolls left: ${DS.rl}${fromBtn?' (read from the Roll button)':''}, tap to change it if that's not right. If anything else is wrong, fix the letters or tap Edit board.`;
   rkh();$('dout').scrollIntoView({behavior:'smooth',block:'start'});
- }catch(err){$('dscan').textContent="Couldn't read a dice board in that picture. If it's a photo of the screen taken with a camera, use a screenshot instead (on most phones, press the power and volume-down buttons together). Try a full, uncropped screenshot of the game, or type your letters below."}
+ }catch(err){$('dscan').textContent="Couldn't read a dice board in that picture. If it's a photo of the screen taken with a camera, use a screenshot instead (Android: press power and volume-down together. iPhone: side button and volume-up, or side button and Home on older models). Try a full, uncropped screenshot of the game, or type your letters below."}
 }
 $('dfile').onchange=e=>{dscan(e.target.files[0]);e.target.value=''};
 {const z=$('ddrop');z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');dscan(e.dataTransfer.files[0])}}
@@ -1340,7 +1340,7 @@ async function gwScan(f){if(!f)return;const st=$('gwscan');st.classList.remove('
   if(odd.length){m+=` ${odd.join(' and ')} ${odd.length>1?"aren't":"isn't"} in the word list, so a letter may be misread. Tap ✕ and type ${odd.length>1?'them':'it'} again.`;st.classList.add('warn')}
   if(o.gap){m+=' A row seems hidden, maybe by a notification. Check every guess is there.';st.classList.add('warn')}
   st.textContent=m;$('gwgrid').scrollIntoView({behavior:'smooth',block:'center'})
- }catch(err){st.classList.add('warn');st.textContent="Couldn't find any guesses in that picture. If it's a photo of the screen taken with a camera, use a screenshot instead (on most phones, press the power and volume-down buttons together). Use a full, uncropped screenshot of Words With Friends' Guess the Word or Wordle, or type your guesses below."}}
+ }catch(err){st.classList.add('warn');st.textContent="Couldn't find any guesses in that picture. If it's a photo of the screen taken with a camera, use a screenshot instead (Android: press power and volume-down together. iPhone: side button and volume-up, or side button and Home on older models). Use a full, uncropped screenshot of Words With Friends' Guess the Word or Wordle, or type your guesses below."}}
 $('gwfile').onchange=e=>{gwScan(e.target.files[0]);e.target.value=''};
 {const z=$('gwdrop');z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');gwScan(e.dataTransfer.files[0])}}$('gwin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gwAdd()}};
 $('gwgrid').onclick=e=>{const d=e.target.closest('[data-del]');if(d){GS.r.splice(+d.dataset.del,1);gwRows();return}const t=e.target.closest('[data-k]');if(!t)return;const r=GS.r[+t.dataset.k],i=+t.dataset.i;r.c[i]=(r.c[i]+1)%3;gwRows();

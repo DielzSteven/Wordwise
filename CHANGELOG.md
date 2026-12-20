@@ -6,6 +6,9 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.53 · 20 Dec 2026: how to take a screenshot on an iPhone
+- **Fixed** the screenshot tip shown when a picture can't be read. It said to press power and volume-down, which only works on Android. It now gives the iPhone buttons too: side button and volume-up, or side button and Home on older iPhones.
+
 ## 0.52 · 20 Dec 2026: a different first word each day
 - **Changed** Guess word's first-word suggestion. It always said RATES, so everyone using WordWise would open with the same word. Now it picks one of 19 first words that do about equally well, a different one each day on each phone, and lists four others: TALES, CARES, ROLES, RATES, RACES, LORES, REALS, SLATE, LANES, TRIES, TIRES, TEARS, ALOES, EARLS, LASER, STARE, RITES, NEARS and DEAIR.
 - **How they were chosen:** the 48 best first words were played out against all 4,481 everyday words, with a random TL and DL on row 3 and Score check. Each of the 19 gets the answer by row 3 in 78 to 81 puzzles out of 100 (RATES 80, DEAIR 78). Only everyday words are on the list, plus DEAIR, so the opening looks natural. Obscure words that score as well, like LARES and TARES, were left off.
