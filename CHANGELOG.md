@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.50 · 20 Dec 2026: easier to start, from a friend's feedback
+- **Changed** Guess word so you can start straight away. The **Try next** box now sits right under your guesses, so the suggested first word (RATES) shows without scrolling, and the 3 steps at the top say so: play the word under Try next, take a screenshot after each guess and tap Read a screenshot, then play the next word it suggests. Before, it looked as if you had to make two guesses and type them all in before it helped.
+- **Added** plain steps and a **Try an example** button to Crossword: tap how many letters, type the ones you know, and the words that fit appear. The example fills in C _ O S S W _ R D.
+- **Added** "A screenshot, not a camera photo" to every screenshot box, and to the message when a picture can't be read: a photo of the screen taken with a camera won't work, so take a screenshot (power and volume-down together on most phones).
+- **Why:** a friend tried WordWise. Letter dice, Slide words and Word search worked well for her. Photos of the screen didn't work, Crossword wasn't clear to her, and Guess word seemed to need a lot of typing before it helped.
+
 ## 0.49 · 19 Dec 2026: re-rolls read from the Roll button
 - **Added** reading how many free re-rolls you have left from the game's Roll button when you scan. It shows one blue square for each re-roll left. The count is used instead of the guess from comparing scans, and the scan message says it came from the Roll button.
   - Tested on your 3 screenshots: two with 2 squares (7 and 8 dice) and one with 1 square (E S E E A T N O). All read right.
