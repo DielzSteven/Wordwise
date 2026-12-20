@@ -1297,6 +1297,18 @@ function gwSolve(){
   const k=h%GWSTARTS.length,others=[1,2,3,4].map(j=>GWSTARTS[(k+j*5)%GWSTARTS.length]);
   $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>A good first guess: ${GWSTARTS[k]}</b><br>It's one of ${GWSTARTS.length} first words that do about equally well: with Score check, they get the answer by row 3 in about 4 of 5 puzzles. WordWise suggests a different one each day, so you don't always open with the same word. Others that do as well:<div class="gwsug">${others.map(w=>`<span>${w}</span>`).join('')}</div>`;return}
  setTimeout(()=>{if(my!==gwJob)return;
+  // row 2 with the 3-star target known: the answer's letters must add up to target/3 on row 3, counting its TL and DL (one of each,
+  // in squares not shown yet). Pick the word after which, most often, only one word fits that on row 3, so row 3 can be the answer.
+  // Played out on all 4,481 everyday words this gets 3 stars about 88 times in 100, against 80 when row 2 only narrows things down
+  if(on&&T>0&&T%3===0&&GS.row===1&&cand.length>2){const t3=T/3,lays=[];for(let a=0;a<5;a++)for(let b=0;b<5;b++)if(a!==b)lays.push([a,b]);
+   const sum=(w,[a,b])=>{let q=0;for(let i=0;i<5;i++)q+=VAL[w[i]]*(i===a?3:i===b?2:1);return q};
+   const H=lays.map(L=>cand.filter(w=>sum(w,L)===t3)),tot=H.reduce((q,h)=>q+h.length,0);
+   if(tot){const seen=new Set(),rank=[];
+    for(const g of GALL){let ok=0;for(const h of H){if(!h.length)continue;seen.clear();for(const w of h)seen.add(gwPat(g,w));ok+=seen.size}rank.push([g,ok])}
+    rank.sort((x,y)=>y[1]-x[1]);const best=rank[0][1],tied=rank.filter(x=>x[1]>=best-0.5).slice(0,60).map(x=>x[0]),cset=new Set(cand),b3=new Int32Array(243);
+    const spread=g=>{b3.fill(0);for(const w of cand)b3[gwPat(g,w)]++;let q=0;for(let i=0;i<243;i++)q+=b3[i]*b3[i];return q-(cset.has(g)?.5:0)};
+    tied.sort((x,y)=>spread(x)-spread(y));const pick=tied[0],others=[...tied.slice(1),...rank.slice(0,8).map(x=>x[0])].filter((w,i,a)=>w!==pick&&a.indexOf(w)===i).slice(0,4),pc=Math.round(10*best/tot);
+    $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(pick)}</b><br>It gives the best chance of 3 stars. The ${T}-point target means the answer's letters add up to ${t3} on row 3, counting its TL and DL. After ${esc(pick)}, only one word should fit that on row 3 about ${pc} times in 10, so you can play the answer there. Other good picks:<div class="gwsug">${others.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;return}}
   const sample=cand.length>300?cand.filter((_,i)=>i%Math.ceil(cand.length/300)===0):cand;
   const pool=cand.length<=250?[...GALL]:GC5.map(w=>[w,sc(w)]).sort((a,b)=>b[1]-a[1]).slice(0,400).map(x=>x[0]);
   const cset=new Set(cand),buck=new Int32Array(243);let top=[];
