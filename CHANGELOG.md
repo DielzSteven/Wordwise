@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.60 · 21 Dec 2026: a big box asks for the target when it can't be read
+- **Added** a large yellow box right under the screenshot box when a Words With Friends screenshot's 3-star target couldn't be read. It says what to type and where to find it ("Score 72 pts to earn ★★★"), has a big number box, and the cursor goes straight into it. Typing the target updates Try next at once.
+- **Added** a check on what's typed: if it doesn't divide by 3, it asks you to check the number.
+- **Changed** the box doesn't come back on the next screenshot of the same puzzle, since the target is kept. It shows again for a new puzzle, never for Wordle, and Clear hides it.
+- **Why:** the target is what lets WordWise pick the 3-star word on row 3. Before, an unread target only got one line of text asking you to type it into Score check further down, which was easy to miss.
+
 ## 0.59 · 21 Dec 2026: the 3-star target on an iPad
 - **Fixed** reading the 3-star target from iPad screenshots. On an iPad the "Score 111 pts" text is much smaller compared with the screen width, so the reader skipped the digits: it read 111 as 11, or found nothing.
 - **Fixed** the search for the target on a board with no guesses yet: it now starts from the top of the squares.
