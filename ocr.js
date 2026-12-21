@@ -460,13 +460,13 @@ async function readGuess(file){
    if(xs){const b=[0,0,0,0,0];let ok=true;for(const c of band){let bi=0;xs.forEach((x,i)=>{if(Math.abs(x-c.cx)<Math.abs(xs[bi]-c.cx))bi=i});if(Math.abs(xs[bi]-c.cx)>.35*c.w){ok=false;continue}if(c.bonus)b[bi]=c.bonus==='TL'?3:c.bonus==='DL'?2:0}
     if(ok)out.bonus=b}}
   // the 3-star target: "Score 69 pts to earn", the number near the middle of the bar above the board
-  try{const top=good.length?good[0][0].cy-good[0][0].h/2:Math.min(...uniq.map(c=>c.cy-c.h/2));out.target=readTarget(L,W,H,Math.max(0,Math.round(top-.6*W)),Math.round(top-.05*W))}catch(e){}
+  try{const sq=uniq.filter(c=>c.bonus||c.empty),top=good.length?good[0][0].cy-good[0][0].h/2:Math.min(...(sq.length?sq:uniq).map(c=>c.cy-c.h/2)); /* blank board: the top of the squares, not of some other shape above them */out.target=readTarget(L,W,H,Math.max(0,Math.round(top-.6*W)),Math.round(top-.05*W))}catch(e){}
  }
  return out}
 function readTarget(L,W,H,y0,y1){
  digitTemplates();const m=new Uint8Array(W*H);for(let y=y0;y<y1;y++)for(let x=0;x<W;x++){const p=y*W+x;if(L[p]>200)m[p]=1}
  const {out,lab}=comps(m,W,H,0,y0,W,y1);
- const ch=out.filter(c=>c.h>.012*W&&c.h<.05*W&&c.w>.004*W&&c.w<1.1*c.h).map(c=>{
+ const ch=out.filter(c=>c.h>.007*W&&c.h<.05*W&&c.w>.003*W&&c.w<1.1*c.h).map(c=>{
   const Wt=new Float32Array(c.w*c.h).fill(255);for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++)if(lab[(c.y+y)*W+c.x+x]===c.id)Wt[y*c.w+x]=0;
   const nv=norm(Wt,c.w,{x:0,y:0,w:c.w,h:c.h},128);let[d,dist]=digitOf(nv);
   if(d==='3'||d==='5'){let ink=0,t=0;const x0=Math.round(10-10*Math.min(1,nv.a))+1;for(let y=5;y<=8;y++)for(let x=x0;x<x0+3;x++){ink+=nv.v[y*20+x];t++}d=ink/t>.45?'5':'3'}
