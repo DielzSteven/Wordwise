@@ -1265,8 +1265,13 @@ function gwSolve(){
  // row 4 or later: row 3's squares are under your tiles now, but the answer still scores the target on row 3 with one TL and one DL
  // somewhere in it, so a word that can't reach that sum with any TL and DL is very unlikely to be the answer
  let gwOut=0;
- if(gwOn()&&GS.t>0&&GS.t%3===0&&GS.row>=3&&GS.row<6){const t3=GS.t/3,fits=w=>{for(let a=0;a<5;a++)for(let b=0;b<5;b++)if(a!==b){let q=0;for(let i=0;i<5;i++)q+=VAL[w[i]]*(i===a?3:i===b?2:1);if(q===t3)return true}return false};
-  const c2=c.filter(fits);if(c2.length){gwOut=c.length-c2.length;c=c2;r=r.filter(fits)}}
+ // remember row 3's squares while they're visible: on later rows they're under your tiles
+ const key3=GS.r.length>=2?GS.r[0].w+GS.r[1].w:'';
+ if(GS.row===2&&key3&&GS.b.some(x=>x))GS.b3={k:key3,b:GS.b.slice()};
+ const b3=GS.b3&&GS.b3.k===key3?GS.b3.b:null;
+ if(gwOn()&&GS.t>0&&GS.t%3===0&&GS.row>=3&&GS.row<6){const t3=GS.t/3,sum3=w=>{let q=0;for(let i=0;i<5;i++)q+=VAL[w[i]]*(b3[i]||1);return q},
+  fits=b3?w=>sum3(w)===t3:w=>{for(let a=0;a<5;a++)for(let b=0;b<5;b++)if(a!==b){let q=0;for(let i=0;i<5;i++)q+=VAL[w[i]]*(i===a?3:i===b?2:1);if(q===t3)return true}return false};
+  const c2=c.filter(fits),r2=GR5.filter(ok).filter(fits);if(c2.length||r2.length){gwOut=c.length+r.length-c2.length-(GS.rare?r2.length:0);c=c2;r=c2.length?r.filter(fits):r2}} // if only a rare word scores it, that's the one
  // letter-frequency score: words using common letters of the remaining answers tell you the most
  const cand=c.length?c:r,f=new Float64Array(26);for(const w of cand)for(const l of new Set(w))f[l.charCodeAt(0)-65]++;
  const sc=w=>{let s=0;for(const l of new Set(w))s+=f[l.charCodeAt(0)-65];return s};
@@ -1278,7 +1283,7 @@ function gwSolve(){
  const nc=all.filter(x=>!x[1]).length,hits=r3?all.filter(x=>gwPts(x[0])===T):[],ch=hits.filter(x=>!x[1]);
  $('gwhead').textContent=blank?`${n.toLocaleString()} five-letter words`:n===0?'No words fit':n===1?'Found 1 word':`Found ${n.toLocaleString()} words`;
  $('gwsum').textContent=blank?'Add your guesses above to narrow them down.':n===0?(GS.rare?'Check the letters. One may be in the wrong box.':'Check the letters, or tick Include rare words.'):n===1?'That should be your answer.':hits.length===1?`${hits[0][0]} scores exactly ${T} on row ${GS.row+1}, so it's most likely the answer.`:hits.length>1?`${hits.length} words score exactly ${T} on row ${GS.row+1}: ${hits.slice(0,5).map(x=>x[0]).join(', ')}.`:r3&&n?`No word scores exactly ${T} on row 3. Check the row and its bonus squares.`:on&&T>0&&n&&GS.row<2?`The ${T}-point target is what the answer scores on row 3. Row 3's squares show once you get there, so check again then.`:on&&T>0&&n?`The ${T}-point target is what the answer scores on row 3, so the ★ only works on row 3.`:GS.rare&&nc<n?`${nc.toLocaleString()} are common words and likely answers, shown in bold first.`:'';
- if(gwOut&&!blank)$('gwsum').textContent+=` The ${GS.t}-point target rules out ${gwOut} more: they can't score it on row 3 with any TL and DL.`;
+ if(gwOut&&!blank)$('gwsum').textContent+=b3?` The ${GS.t}-point target rules out ${gwOut} more: they don't score it on row 3 with the squares row 3 had.`:` The ${GS.t}-point target rules out ${gwOut} more: they can't score it on row 3 with any TL and DL.`;
  const lim=gwAll?n:60;
  const ys=new Set(GS.y.join('')+GS.a);
  $('gwlist').innerHTML=all.slice(0,lim).map(([w,q])=>{const p=on?gwPts(w):0,h=r3&&p===T;return`<span class="gww${q?' rare':''}${h?' hit':''}"><span>${[...w].map((l,i)=>GS.g[i]===l?`<em>${l}</em>`:ys.has(l)?`<u>${l}</u>`:l).join('')}</span>${on?`<small>${p} pts${h?' ★':''}</small>`:''}</span>`}).join('');

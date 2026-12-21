@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.56 · 21 Dec 2026: row 3's squares are remembered
+- **Added** remembering row 3's TL and DL squares once they've been read. On rows 4 to 6 those squares are under your tiles, so before it could only check whether a word scores the target with any TL and DL. Now, if row 3 was read, it checks the answer against the squares row 3 really had.
+- **Changed** the same check to let a less common word through when it's the only one that scores the target, instead of ignoring the target.
+- **Why:** Nancy's puzzle (FOCUS, DREAM, BRAWN, on an iPhone). Row 3 had DL on letter 4 and TL on letter 5, and the target is 66. Of the words still possible on row 4 (GRANT, PRANK, PRANG, TRANK and others), only TRANK scores 66 there: (1 + 1 + 1 + 2×2 + 5×3) × 3. Before, it said GRANT or PRANK. Now it says TRANK.
+- **Checked** Read a screenshot on Nancy's iPhone screenshots (1284 by 2778): guesses, colours, squares and target all read right.
+
 ## 0.55 · 20 Dec 2026: help after row 3, and plainer endings
 - **Added** the 3-star target to rows 4 to 6. Row 3's squares are under your tiles by then, but the answer still scores the target on row 3 with one TL and one DL somewhere in it. Words that can't reach that sum with any TL and DL are now left out, and the page says how many. On the BOLLS puzzle, read on row 4 after ALOES, CULTI and POLLS, that rules out DOLLS and ROLLS, leaving BOLLS.
 - **Added** a plain answer when one or two words are left: "Play DEBUG: it's the only word that fits", or "If it isn't X, it's Y". Before, the Try next box could be left showing an old suggestion.
