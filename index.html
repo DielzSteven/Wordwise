@@ -1294,7 +1294,9 @@ function gwSolve(){
  $('gwmore').hidden=n<=lim;$('gwmore').textContent=`Show all ${n.toLocaleString()}`;
  $('gwpick').hidden=true;
  // one or two words left: just say which to play
- if(cand.length&&cand.length<=2&&!blank){const [x,y]=cand.slice().sort((p,q)=>(GS.row===2&&T>0?(gwPts(q)===T)-(gwPts(p)===T):0));$('gwpick').hidden=false;$('gwpick').innerHTML=y?`<b>Try next: ${esc(x)}</b><br>Only 2 words are left. If it isn't ${esc(x)}, it's ${esc(y)}.`:`<b>Play ${esc(x)}</b><br>It's the only ${r.length&&c.length?'everyday ':''}word that fits.`}
+ if(cand.length&&cand.length<=2&&!blank){const [x,y]=cand.slice().sort((p,q)=>(GS.row===2&&T>0?(gwPts(q)===T)-(gwPts(p)===T):0));$('gwpick').hidden=false;$('gwpick').innerHTML=y?`<b>Try next: ${esc(x)}</b><br>Only 2 words are left. If it isn't ${esc(x)}, it's ${esc(y)}.`:`<b>Play ${esc(x)}</b><br>It's the only ${r.length&&c.length?'everyday ':''}word that fits.`;
+  // after row 3 without row 3's squares, a less common word may be the answer: say so
+  if(c.length&&r.length&&!b3&&gwOn()&&GS.t>0&&GS.row>=3){const o=r.filter(w=>!cand.includes(w)).slice(0,3);if(o.length)$('gwpick').innerHTML+=`<br>If it isn't, it could be a less common word: ${o.map(esc).join(', ')}. Next time, also read a screenshot taken <i>before</i> your 3rd guess, while row 3 still shows its TL and DL squares: WordWise then knows which one scores the target.`}}
  // a few left: play one of them if, when it's wrong, its colours tell the others apart. That can win now and never costs a guess
  if(cand.length>2&&cand.length<=6&&!(on&&T>0&&GS.row===1)){for(const x of cand){const ps=new Set(cand.filter(w=>w!==x).map(w=>gwPat(x,w)));if(ps.size===cand.length-1){$('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(x)}</b><br>${cand.length} words are left, and ${esc(x)} could be the answer. If it isn't, its colours will tell you which of the others it is.`;return}}}
  if(cand.length<=2)return;
