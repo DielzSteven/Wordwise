@@ -569,7 +569,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <div id="cwrap"><div id="cstage"><img id="cimg" alt="Your screenshot" draggable="false"><div id="cbox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
 <div class="cbtns"><button class="btn o" id="ccancel">Cancel</button><button class="btn o" id="creset">Reset box</button><button class="btn" id="cgo">Scan this part</button></div></dialog>
 <button id="totop" aria-label="Back to the top" title="Back to the top">↑</button>
-<script src="ocr.js?v=25"></script>
+<script src="ocr.js?v=26"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1359,6 +1359,9 @@ async function gwScan(f){if(!f)return;const st=$('gwscan');st.classList.remove('
   // a letter read wrong makes a word that isn't in the list: try the next-best reading of each letter
   const rows=o.rows.slice(0,6).map(r=>{let w=r.w;if(GALL&&!GALL.has(w)){let best=null;r.alt.forEach((al,i)=>al.slice(1).forEach(([ch,d])=>{const v=w.slice(0,i)+ch+w.slice(i+1),cost=d-al[0][1];if(GALL.has(v)&&(!best||cost<best.cost))best={v,cost}}));
    if(best&&best.cost<40){fixed.push(w+' to '+best.v);w=best.v}else odd.push(w)}return{w,c:r.c.slice()}});
+  // the target is always row 3's score times 3. Anything else was misread. Keep the last target only for the same puzzle (earlier guesses match)
+  if(o.target&&o.target%3)o.target=null;
+  const same=GS.r.length&&GS.r.every((x,i)=>rows[i]&&rows[i].w===x.w);if(!o.target&&!same)GS.t=0;
   GS.r=rows;const wwf=o.game==='wwf',n=rows.length,solved=n>0&&rows[n-1].c.every(x=>x===2);
   if(wwf&&!solved){GS.row=Math.min(5,n);GS.b=o.bonus&&n<6?o.bonus:[0,0,0,0,0];if(o.target)GS.t=o.target;GS.sc=true}else{GS.row=0;GS.b=[0,0,0,0,0];GS.t=0;GS.sc=false} // Wordle has no points
   $('gwinmsg').textContent='';gwRows();

@@ -6,6 +6,14 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.59 · 21 Dec 2026: the 3-star target on an iPad
+- **Fixed** reading the 3-star target from iPad screenshots. On an iPad the "Score 111 pts" text is much smaller compared with the screen width, so the reader skipped the digits: it read 111 as 11, or found nothing.
+- **Fixed** the search for the target on a board with no guesses yet: it now starts from the top of the squares.
+- **Added** a check that the target is a multiple of 3, since it's always row 3's score times 3 (row 3 is a TW). A number that isn't is treated as misread.
+- **Changed** a target left over from an earlier screenshot is now kept only when the guesses show it's the same puzzle.
+- **Why:** Nancy's QUOTE puzzle (FOCUS, JUROR, GUMBO, on an iPad). With the target read as 11, it couldn't use the score at all. Now it reads 111 on all four screenshots and on row 3 says QUOTA or QUOTE, the only two words that score 111 there.
+- **Checked** all 35 saved Guess word and Wordle screenshots: only Nancy's iPad ones read differently, and all four now read 111.
+
 ## 0.58 · 21 Dec 2026: clear your letters in one tap
 - **Added** a ✕ button inside the "Your letters" box in Letter dice. It empties the box in one tap, so you don't have to delete letters one by one. It shows only when there are letters in the box.
 - **Why:** Nancy asked for a way to wipe out the letters instead of deleting them one by one.
