@@ -6,6 +6,10 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.57 · 21 Dec 2026: a less common answer is named after row 3
+- **Added** a line under "Play …" on rows 4 to 6 when row 3's squares weren't read: it names the less common words that could also score the target, and suggests reading a screenshot taken before the 3rd guess next time.
+- **Why:** Nancy takes her screenshots after 3 guesses. By then her tiles cover row 3's TL and DL squares, so WordWise can't tell which word scores the target. On her puzzle it said "Play PRANK" and gave no other word, but the answer looks to be TRANK.
+
 ## 0.56 · 21 Dec 2026: row 3's squares are remembered
 - **Added** remembering row 3's TL and DL squares once they've been read. On rows 4 to 6 those squares are under your tiles, so before it could only check whether a word scores the target with any TL and DL. Now, if row 3 was read, it checks the answer against the squares row 3 really had.
 - **Changed** the same check to let a less common word through when it's the only one that scores the target, instead of ignoring the target.
