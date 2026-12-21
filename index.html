@@ -240,6 +240,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .moretd{text-align:center}.more{min-height:40px;border:1.5px solid var(--line);border-radius:20px;background:var(--card);padding:0 14px;font-weight:800;color:var(--acc);cursor:pointer;margin:2px 4px}
 .rackbar{position:sticky;top:62px;z-index:4;background:var(--card);margin:0 -20px;padding:8px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}.rackbar .fl{margin:0;flex:none}.rackbar input{flex:1;height:48px;padding:0 12px !important}
 .rackbar{flex-wrap:wrap;row-gap:6px}
+.rackin{flex:1;position:relative;display:flex;min-width:0}.rackin input{flex:1;min-width:0;padding-right:44px !important}.rackclr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:var(--line);color:inherit;font-size:16px;font-weight:800;cursor:pointer}.rackclr[hidden]{display:none}
 .mini{flex-basis:100%;display:flex;gap:10px;align-items:flex-start}
 .mini .mg{display:grid;gap:3px;flex:1;min-width:0}
 .mini .mr{display:flex;gap:3px;align-items:center}
@@ -343,7 +344,7 @@ details.sect .sbody{padding:0 12px 12px}
 <p class="status" id="dscan" style="margin-bottom:12px"></p>
 <p class="status played" id="dplay" hidden></p>
 <div class="rackbar" id="rackbar"><label class="fl" for="rack">Your letters</label>
-<input type="text" id="rack" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Roll, then type" style="font-weight:800;letter-spacing:6px;font-size:22px"><button class="chip minitog" id="minitog" aria-expanded="true">Board ▴</button>
+<span class="rackin"><input type="text" id="rack" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Roll, then type" style="font-weight:800;letter-spacing:6px;font-size:22px"><button type="button" class="rackclr" id="rackclr" aria-label="Clear your letters" title="Clear your letters" hidden>✕</button></span><button class="chip minitog" id="minitog" aria-expanded="true">Board ▴</button>
 <div class="mini" id="mini" aria-label="Your board"></div></div>
 <div class="rack" id="tiles"></div>
 <div class="rolls" id="rolls" role="group" aria-label="Re-rolls left this round"><span>Re-rolls left</span><button data-rl="2">2</button><button data-rl="1">1</button><button data-rl="0">0</button><small id="rlnote"></small></div>
@@ -914,7 +915,7 @@ const dsave=()=>store('dice-solver',DS);
 const mult=()=>Math.min(DS.used.filter(Boolean).length+1,DS.rows.length);
 $('rack').value=DS.rack;
 const reset=()=>{for(const k in SHOW)delete SHOW[k]};
-function drawDice(){drawMini(null);
+function drawDice(){$('rackclr').hidden=!$('rack').value;drawMini(null);
  fixDS();
  $('tiles').innerHTML=[...DS.rack].map(ch=>`<span class="tile">${esc(ch)}<sup>${VAL[ch]?VAL[ch]*mult():''}</sup></span>`).join('');
  const F=DS.used.filter(u=>u===1).length,P=DS.used.filter(u=>u===2).length,bon=DS.rows.flat().filter(Boolean).length;
@@ -1163,7 +1164,8 @@ $('rolls').onclick=e=>{const b=e.target.closest('[data-rl]');if(!b)return;DS.rl=
 $('sme').oninput=e=>{const v=e.target.value;DS.me=v===''?null:Math.max(0,+v);dsave();dsolve()};
 $('sop').oninput=e=>{const v=e.target.value;DS.opp=v===''?null:Math.max(0,+v);dsave();dsolve()};
 $('som').onchange=e=>{DS.om=e.target.value===''?null:+e.target.value;dsave();dsolve()};
-$('rack').oninput=()=>{reset();const v=$('rack').value.replace(/[^a-z]/gi,'').toUpperCase();$('rack').value=v;DS.rack=v;if(v)$('dplay').hidden=true;dsave();drawDice();dsolve()};
+$('rackclr').onclick=()=>{$('rack').value='';$('rack').dispatchEvent(new Event('input'));$('rack').focus()};
+$('rack').oninput=()=>{reset();const v=$('rack').value.replace(/[^a-z]/gi,'').toUpperCase();$('rack').value=v;$('rackclr').hidden=!v;DS.rack=v;if(v)$('dplay').hidden=true;dsave();drawDice();dsolve()};
 $('bedit').onclick=()=>{EDIT=!EDIT;closePop();drawDice()};
 // bonus menu: pick one bonus in a single tap
 let POP=null;
