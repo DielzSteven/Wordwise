@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.61 · 22 Dec 2026: old Fine-tune letters can't override your guesses
+- **Fixed** a letter left in Fine-tune's "somewhere in the word" box from an earlier puzzle kept counting, even when your guesses showed that letter grey. On today's puzzle (BARES, ABUSE) a leftover B made it say "Play BLASE", although B is grey in both guesses. The answer was TEASE.
+- **Changed** reading a screenshot now empties that box, since the screenshot shows every guess. When you type guesses instead, any letter they show grey is taken out of the box.
+- **Changed** when a screenshot's target can't be read but an earlier screenshot of the same puzzle had it, the message now says which target it's using, instead of pointing to a yellow box that isn't shown.
+- **Checked** the BARES, ABUSE screenshots with B, L and BL left in the box: all now say TEASE, the only everyday word that scores 24 on row 3. The earlier puzzle checks give the same answers as before.
+
 ## 0.60 · 21 Dec 2026: a big box asks for the target when it can't be read
 - **Added** a large yellow box right under the screenshot box when a Words With Friends screenshot's 3-star target couldn't be read. It says what to type and where to find it ("Score 72 pts to earn ★★★"), has a big number box, and the cursor goes straight into it. Typing the target updates Try next at once.
 - **Added** a check on what's typed: if it doesn't divide by 3, it asks you to check the number.
