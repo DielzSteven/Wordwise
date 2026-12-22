@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.66 · 22 Dec 2026: Guess word gets Scan a screenshot / Type it in tabs
+- **Added** the same two tabs as Letter dice and Word search: "Scan a screenshot" shows the screenshot box, "Type it in" shows the box for typing your guesses. Your guesses, Try next, the "I played" button and Score check show under both. WordWise remembers which tab you used last.
+- **Changed** reading a shared screenshot switches to Scan a screenshot by itself. The guide's steps and the screenshot box now point to the Type it in tab.
+- **Checked** all the typed and screenshot Guess word tests again through the new tabs: same answers as before.
+
 ## 0.65 · 22 Dec 2026: less empty space on phones
 - **Changed** on phones, the example picture in the Guess word and Crossword guides is now small and sits at the top left, like the pictures in the screenshot boxes. Before, it was large and centred, which left a wide empty strip beside it and squeezed the steps into a narrow column.
 - **Fixed** an empty gap under the screenshot box in Letter dice (and anywhere else a message line had nothing to say yet): an empty message now takes no space.
