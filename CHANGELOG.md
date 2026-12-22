@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.62 · 22 Dec 2026: typing your guesses works like a screenshot
+- **Added** guidance for people who type their guesses instead of reading screenshots. After the first typed guess, the yellow box asks for the 3-star target, just under your guesses where you're looking. It has a "Playing Wordle or another game? Skip this" link so Wordle players aren't asked again.
+- **Added** a second yellow box on row 3: "Now copy row 3's bonus squares", with five squares to tap (once for DL, twice for TL). This is what lets WordWise pick the word that scores the target. Before, typing users had to find all of this in Score check themselves.
+- **Changed** typed guesses now move the row on by themselves (2 guesses typed means you're on row 3), and row 3's squares are remembered for rows 4 to 6, as with screenshots.
+- **Changed** the target box only takes a number once it could be a real target (24 or more), so typing "36" doesn't stop at "3".
+- **Checked** typing Nancy's two puzzles: BARES, ABUSE with target 24 and TL 1, DL 4 gives TEASE; FOCUS, JUROR with 111 and TL 1, DL 2 gives QUOTA or QUOTE, and after GUMBO still QUOTA or QUOTE. Wordle typing shows the box once, Skip hides it for good, and screenshots work as before.
+
 ## 0.61 · 22 Dec 2026: old Fine-tune letters can't override your guesses
 - **Fixed** a letter left in Fine-tune's "somewhere in the word" box from an earlier puzzle kept counting, even when your guesses showed that letter grey. On today's puzzle (BARES, ABUSE) a leftover B made it say "Play BLASE", although B is grey in both guesses. The answer was TEASE.
 - **Changed** reading a screenshot now empties that box, since the screenshot shows every guess. When you type guesses instead, any letter they show grey is taken out of the box.
