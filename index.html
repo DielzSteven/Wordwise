@@ -1251,7 +1251,9 @@ function gwFromRows(){const g=['','','','',''],y=['','','','',''],x=new Set(),kn
  for(const r of GS.r)[...r.w].forEach((l,i)=>{if(r.c[i]===2){g[i]=l;known.add(l)}else if(r.c[i]===1){if(!y[i].includes(l))y[i]+=l;known.add(l)}});
  // grey: not in the word. If the same letter is green or yellow somewhere, grey just means "no more copies, and not here"
  for(const r of GS.r)[...r.w].forEach((l,i)=>{if(r.c[i]===0){x.add(l);if(known.has(l)&&g[i]!==l&&!y[i].includes(l))y[i]+=l}});
- GS.g=g;GS.y=y;GS.x=[...x].join('')}
+ GS.g=g;GS.y=y;GS.x=[...x].join('');
+ // the guesses win: a letter they show is not in the word can't stay in "somewhere in the word" (left over from typing it in Fine-tune)
+ if(GS.a)GS.a=[...GS.a].filter(l=>!x.has(l)||known.has(l)).join('')}
 function gwRows(){gwFromRows();gwDraw();gwFill();gwRender()}
 function gwFill(){
  $('gwg').querySelectorAll('input').forEach((e,i)=>{if(e!==document.activeElement||e.value!==GS.g[i])e.value=GS.g[i]});
@@ -1365,13 +1367,14 @@ async function gwScan(f){if(!f)return;const st=$('gwscan');st.classList.remove('
   // the target is always row 3's score times 3. Anything else was misread. Keep the last target only for the same puzzle (earlier guesses match)
   if(o.target&&o.target%3)o.target=null;
   const same=GS.r.length&&GS.r.every((x,i)=>rows[i]&&rows[i].w===x.w);if(!o.target&&!same)GS.t=0;
+  GS.a=''; // a screenshot shows every guess, so nothing typed into Fine-tune earlier should still count
   GS.r=rows;const wwf=o.game==='wwf',n=rows.length,solved=n>0&&rows[n-1].c.every(x=>x===2);
   if(wwf&&!solved){GS.row=Math.min(5,n);GS.b=o.bonus&&n<6?o.bonus:[0,0,0,0,0];if(o.target)GS.t=o.target;GS.sc=true}else{GS.row=0;GS.b=[0,0,0,0,0];GS.t=0;GS.sc=false} // Wordle has no points
   $('gwinmsg').textContent='';gwRows();
   const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0],sq=wwf&&o.bonus&&n<6?[3,2].map(v=>{const p=o.bonus.map((b,i)=>b===v?i+1:0).filter(Boolean);return p.length?`${v===3?'TL':'DL'} on letter${p.length>1?'s':''} ${lst(p.map(String))}`:''}).filter(Boolean):[];
   let m=n?`Read ${n} guess${n>1?'es':''} from ${wwf?"Words With Friends' Guess the Word":'Wordle'}: ${rows.map(r=>r.w).join(', ')}.`:"Read Words With Friends' Guess the Word. No guesses yet.";
   if(solved)m+=` The last one is all green, so it's solved: ${rows[n-1].w} in ${n}.`;
-  else if(wwf&&n<6)m+=` You're on row ${n+1}${o.bonus?`, ${sq.length?sq.join(' and '):'no TL or DL squares'}`:''}.`+(o.target?` 3-star target: ${o.target} points.`:` Couldn't read the 3-star target: type it in the yellow box below.`);
+  else if(wwf&&n<6)m+=` You're on row ${n+1}${o.bonus?`, ${sq.length?sq.join(' and '):'no TL or DL squares'}`:''}.`+(o.target?` 3-star target: ${o.target} points.`:GS.t?` Couldn't read the 3-star target on this one, so I'm using ${GS.t} from your last screenshot of this puzzle.`:` Couldn't read the 3-star target: type it in the yellow box below.`);
   if(n&&!solved)m+=(wwf?" Letters the game shows in blue are grey here: not in the word.":"")+" Check the colours below match your game. Tap any letter that doesn't.";
   if(fixed.length)m+=` A letter was misread, so I corrected ${fixed.join(', ')}.`;
   if(odd.length){m+=` ${odd.join(' and ')} ${odd.length>1?"aren't":"isn't"} in the word list, so a letter may be misread. Tap ✕ and type ${odd.length>1?'them':'it'} again.`;st.classList.add('warn')}
