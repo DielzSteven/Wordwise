@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.65 · 22 Dec 2026: less empty space on phones
+- **Changed** on phones, the example picture in the Guess word and Crossword guides is now small and sits at the top left, like the pictures in the screenshot boxes. Before, it was large and centred, which left a wide empty strip beside it and squeezed the steps into a narrow column.
+- **Fixed** an empty gap under the screenshot box in Letter dice (and anywhere else a message line had nothing to say yet): an empty message now takes no space.
+- **Checked** all five games at phone size in dark mode, before and after.
+
 ## 0.64 · 22 Dec 2026: Word search reads much faster, and keeps highlighted rows
 - **Fixed** a row covered by a solid found-word highlight (a blue bar across the whole row) was dropped from the grid. In the FOREMOTHERS puzzle the top row, ELIZABETHS, went missing, so the grid had 10 rows instead of 11.
 - **Faster** that missing row made MARGARET not fit the grid, which started a slow second reading of the whole word list. On a phone that can take half a minute, which looks like it's stuck. With the row kept, this screenshot reads in about 0.6 seconds on a computer instead of 4.6.
