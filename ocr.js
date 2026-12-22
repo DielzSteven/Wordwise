@@ -75,7 +75,9 @@ function lightPanel(D,W,H){
  // mask everything outside the grid panel
  const G=new Float32Array(W*H).fill(255);
  for(let y=grid.y;y<grid.y+grid.h;y++){let a=-1,b=-1;for(let x=grid.x;x<grid.x+grid.w;x++)if(lab[y*W+x]===grid.id){if(a<0)a=x;b=x}
-  if(a>=0)for(let x=a;x<=b;x++)G[y*W+x]=L[y*W+x]}
+  if(a>=0)for(let x=a;x<=b;x++){const i=y*W+x,r=D[i*4],gg=D[i*4+1],bb=D[i*4+2];
+   // a strongly coloured, not dark pixel is a found-word highlight (a blue bar over a whole row), not ink: letters are dark
+   G[i]=L[i]>80&&Math.max(r,gg,bb)-Math.min(r,gg,bb)>110?255:L[i]}}
  for(let x=grid.x;x<grid.x+grid.w;x++){let a=-1,b=-1;for(let y=grid.y;y<grid.y+grid.h;y++)if(lab[y*W+x]===grid.id){if(a<0)a=y;b=y}
   for(let y=grid.y;y<grid.y+grid.h;y++)if(y<a||y>b)G[y*W+x]=255}
  const T=130,px=new Array(W).fill(0),py=new Array(H).fill(0);
@@ -242,7 +244,9 @@ async function read(file){
   else if(a&&(!g||a.ds.filter(d=>d<GOOD).length-2*a.ds.filter(d=>d>=GOOD).length>g.clear-2*(g.n-g.clear)))g={...a,words:g?g.words:[]}}
  if(!g)throw new Error('No letter grid found');
  const fit=fitter(g.rows);let list=g.words.map(o=>trimEnds(o,fit));
- if(list.length<3||!list.every(o=>fit(o.w)===1)){const a=anyWords(view,W,H,g,fit);if(a&&listScore(a.map(o=>o.w),fit)>listScore(list.map(o=>o.w),fit))list=a}
+ // re-reading the whole list another way is slow (half a minute on some phones). Skip it when just one word is off by a letter: the page fixes that spelling to the grid and asks you to check it
+ const off=list.filter(o=>fit(o.w)!==1),near=list.length>=5&&off.length===1&&fit(off[0].w)>0;
+ if(!near&&(list.length<3||off.length)){const a=anyWords(view,W,H,g,fit);if(a&&listScore(a.map(o=>o.w),fit)>listScore(list.map(o=>o.w),fit))list=a}
  // a small cut-out of word i from the screenshot, so a doubtful word can be checked by eye
  const cut=i=>{const b=list[i].b,m=Math.round(.35*b.h),x=Math.max(0,b.x-m),y=Math.max(0,b.y-m),w=Math.min(W-x,b.w+2*m),h=Math.min(H-y,b.h+2*m),c=canvas(w,h);c.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);return c};
  const out={grid:g.rows.join('\n'),words:list.map(o=>o.w)};

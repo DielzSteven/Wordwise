@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.64 · 22 Dec 2026: Word search reads much faster, and keeps highlighted rows
+- **Fixed** a row covered by a solid found-word highlight (a blue bar across the whole row) was dropped from the grid. In the FOREMOTHERS puzzle the top row, ELIZABETHS, went missing, so the grid had 10 rows instead of 11.
+- **Faster** that missing row made MARGARET not fit the grid, which started a slow second reading of the whole word list. On a phone that can take half a minute, which looks like it's stuck. With the row kept, this screenshot reads in about 0.6 seconds on a computer instead of 4.6.
+- **Faster** when just one word is off by one letter (DOGGFREL), it no longer re-reads the whole list. The page already fixes that spelling to match the grid (DOGGEREL) and asks you to check it.
+- **Checked** old and new readers on all 533 saved Word search screenshots: only 5 changed, all for the better (above, plus one junk word, TAT, no longer added). The total reading time fell from 647 to 559 seconds. The slowest screenshot went from 10.4 seconds to 0.6, and the number over 3 seconds fell from 70 to 51.
+
 ## 0.63 · 22 Dec 2026: less typing, fewer taps
 - **Added** an "I played …" button under Try next. One tap adds the suggested word as your next guess, so there's nothing to type.
 - **Added** colours that fill themselves in: a new guess starts green where that letter is already known to be green, yellow where a letter is known to be somewhere else, and grey otherwise. You only tap what's new.
