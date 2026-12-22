@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.67 · 22 Dec 2026: play the suggested word, type your own only if you must
+- **Changed** under Type it in, the suggested word and its "I played" button now come first. The typing box moves underneath, as "Played a word that isn't suggested above? Type it and tap Add". Playing WordWise's words is what gets 3 stars, and typing your own was looking like the main way.
+- **Changed** every suggested word is now tappable: tap the first word, or any of the other good picks, to add it as the word you played. The guide's step 2 says the same.
+- **Changed** the first-guess message no longer says how many first words there are, how often they get 3 stars, or that it picks a different one each day. It now just says: play it, then tap the button, or start with one of the other strong first words shown.
+- **Checked** the typed, screenshot and button-only tests again: same answers as before.
+
 ## 0.66 · 22 Dec 2026: Guess word gets Scan a screenshot / Type it in tabs
 - **Added** the same two tabs as Letter dice and Word search: "Scan a screenshot" shows the screenshot box, "Type it in" shows the box for typing your guesses. Your guesses, Try next, the "I played" button and Score check show under both. WordWise remembers which tab you used last.
 - **Changed** reading a shared screenshot switches to Scan a screenshot by itself. The guide's steps and the screenshot box now point to the Type it in tab.
