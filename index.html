@@ -408,7 +408,7 @@ details.sect .sbody{padding:0 12px 12px}
 .gwrow button.x{min-width:44px;min-height:44px;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}
 .gwft{border:1.5px solid var(--line);border-radius:16px;padding:4px 14px 12px;margin-top:14px}.gwft summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
 .gwft summary::-webkit-details-marker{display:none}.gwft summary::after{content:"+";margin-left:auto;color:var(--acc);font-size:20px}.gwft[open] summary::after{content:"−"}
-.gwpick{background:var(--soft);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-weight:600}
+.gwpick{background:var(--soft);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-weight:600}.gwplayed{display:flex;width:100%;margin-top:10px;min-height:44px;font-size:16px}
 .gwpick b{color:var(--acc)}
 .gwlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .gww{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:800;letter-spacing:2px;font-size:17px}
@@ -1306,6 +1306,10 @@ function gwSolve(){
  if(cand.length&&cand.length<=2&&!blank){const [x,y]=cand.slice().sort((p,q)=>(GS.row===2&&T>0?(gwPts(q)===T)-(gwPts(p)===T):0));$('gwpick').hidden=false;$('gwpick').innerHTML=y?`<b>Try next: ${esc(x)}</b><br>Only 2 words are left. If it isn't ${esc(x)}, it's ${esc(y)}.`:`<b>Play ${esc(x)}</b><br>It's the only ${r.length&&c.length?'everyday ':''}word that fits.`;
   // after row 3 without row 3's squares, a less common word may be the answer: say so
   if(c.length&&r.length&&!b3&&gwOn()&&GS.t>0&&GS.row>=3){const o=r.filter(w=>!cand.includes(w)).slice(0,3);if(o.length)$('gwpick').innerHTML+=`<br>If it isn't, it could be a less common word: ${o.map(esc).join(', ')}. Next time, also read a screenshot taken <i>before</i> your 3rd guess, while row 3 still shows its TL and DL squares: WordWise then knows which one scores the target.`}}
+ // less common words that also score the target on row 3: name them, as the answer is sometimes one (TRANK)
+ function rareHits(ch){const o=hits.filter(x=>x[1]&&!ch.some(y=>y[0]===x[0])).slice(0,3).map(x=>esc(x[0]));return o.length?`<br>If it isn't${ch.length>1?' any of those':''}, a less common word also scores it: ${o.join(', ')}.`:''}
+ // last guess: only a word that could be the answer is worth playing
+ if(GS.r.length===5&&cand.length>2&&!blank){const x=(c.length?c:cand)[0];$('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(x)}</b><br>It's your last guess, so play a word that could be the answer. ${cand.length} still fit: ${cand.slice(0,6).map(esc).join(', ')}.`;return}
  // a few left: play one of them if, when it's wrong, its colours tell the others apart. That can win now and never costs a guess
  if(cand.length>2&&cand.length<=6&&!(on&&T>0&&GS.row===1)){for(const x of cand){const ps=new Set(cand.filter(w=>w!==x).map(w=>gwPat(x,w)));if(ps.size===cand.length-1){$('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(x)}</b><br>${cand.length} words are left, and ${esc(x)} could be the answer. If it isn't, its colours will tell you which of the others it is.`;return}}}
  if(cand.length<=2)return;
@@ -1314,8 +1318,10 @@ function gwSolve(){
  // The one to play first is the one whose colours, if it's wrong, best tell the others apart
  if(ch.length>1){const ws=ch.map(x=>x[0]),b2=new Int32Array(243),ex=g=>{b2.fill(0);for(const a of cand)b2[gwPat(g,a)]++;let q=0;for(let i=0;i<243;i++)q+=b2[i]*b2[i];return q};
   ws.sort((x,y)=>ex(x)-ex(y));const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0],rest=ws.slice(1);
-  $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(ws[0])}</b><br>On row 3 only the answer earns 3 stars, so play a word that could be it. ${ws.length} everyday words score exactly the ${T}-point target here: ${esc(lst(ws))}. ${esc(ws[0])} is the best one to try first, because if it's wrong, its colours tell the others apart best. If it's wrong, ${rest.length===1?`try ${esc(rest[0])} next`:`play the one of ${esc(lst(rest))} that still fits`}.`;return}
- if(ch.length===1){$('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(ch[0][0])}</b><br>It scores exactly the ${T}-point target on row 3, and it's the only everyday word that does, so it's most likely the answer.`;return}
+  $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(ws[0])}</b><br>On row 3 only the answer earns 3 stars, so play a word that could be it. ${ws.length} everyday words score exactly the ${T}-point target here: ${esc(lst(ws))}. ${esc(ws[0])} is the best one to try first, because if it's wrong, its colours tell the others apart best. If it's wrong, ${rest.length===1?`try ${esc(rest[0])} next`:`play the one of ${esc(lst(rest))} that still fits`}.`+rareHits(ch);return}
+ // no everyday word scores the target, but a less common one does: that's almost certainly the answer
+ if(r3&&!ch.length&&hits.length){const ws=hits.map(x=>x[0]);$('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(ws[0])}</b><br>No everyday word scores the ${T}-point target on row 3, but ${ws.length>1?`these less common ones do: ${ws.slice(0,4).map(esc).join(', ')}. ${esc(ws[0])} is the first to try.`:`this less common one does, so it's most likely the answer.`}`;return}
+ if(ch.length===1){$('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(ch[0][0])}</b><br>It scores exactly the ${T}-point target on row 3, and it's the only everyday word that does, so it's most likely the answer.`+rareHits(ch);return}
  // first guess: one of the starting words that do about equally well, a different one each day on each phone, so not everyone opens with the same word.
  // Each gets the answer by row 3 in 78 to 81 of 100 puzzles (all 4,481 everyday words played out, with Score check on row 3)
  if(blank){let id='';try{id=localStorage.getItem('gw-seed')||'';if(!id){id=String(Math.random()).slice(2,10);localStorage.setItem('gw-seed',id)}}catch(e){id='1'}
@@ -1372,9 +1378,21 @@ $('gwy').querySelectorAll('input').forEach((e,i)=>{e.oninput=()=>{const v=[...ne
 $('gwa').oninput=e=>{const v=[...new Set(gwClean(e.target.value))].join('');e.target.value=v;GS.a=v;gwRender()};
 $('gwx').oninput=e=>{const v=[...new Set(gwClean(e.target.value))].join('');e.target.value=v;GS.x=v;gwRender()};
 $('gwclear').onclick=()=>{$('gwscan').textContent='';$('gwask').hidden=true;$('gwb3').hidden=true;GS.src='';GS.wl=false;gwAskScan=false;$('gwscan').classList.remove('warn');GS.r=[];GS.g=['','','','',''];GS.y=['','','','',''];GS.x='';GS.a='';GS.row=0;GS.b=[0,0,0,0,0];GS.t=0;gwDraw();gwFill();gwRender();$('gwinmsg').textContent='';$('gwin').focus()};
+// a new guess starts with the colours earlier guesses already prove: green where that letter is green, grey for letters not in the word.
+// Letters known to be somewhere else start yellow. You only tap what's new
+function gwGuessColours(w){gwFromRows();const c=[0,0,0,0,0],most={};
+ // how many copies each letter is known to have: the most it showed green or yellow in one guess
+ for(const r of GS.r){const k={};[...r.w].forEach((l,i)=>{if(r.c[i])k[l]=(k[l]||0)+1});for(const l in k)most[l]=Math.max(most[l]||0,k[l])}
+ for(let i=0;i<5;i++)if(GS.g[i]===w[i]){c[i]=2;most[w[i]]--}
+ for(let i=0;i<5;i++)if(!c[i]&&most[w[i]]>0&&!GS.y[i].includes(w[i])){c[i]=1;most[w[i]]--}
+ return c}
 const gwAdd=()=>{const w=gwClean($('gwin').value);if(w.length!==5){$('gwinmsg').textContent='Type a 5-letter word.';return}if(GS.r.length>=6){$('gwinmsg').textContent='That\'s 6 guesses already. Remove one to add another.';return}
- GS.r.push({w,c:[0,0,0,0,0]});GS.src='type';gwRowSync();$('gwin').value='';$('gwinmsg').textContent=GS.r.length===1?'Now tap each letter to match its colour in your game.':'';gwRows()};
+ GS.r.push({w,c:gwGuessColours(w)});GS.src='type';gwRowSync();$('gwin').value='';$('gwinmsg').textContent=GS.r.length===1?'Now tap each letter to match its colour in your game.':'Colours from your earlier guesses are filled in. Tap any letter that\'s different in your game.';gwRows()};
 $('gwadd').onclick=gwAdd;
+// under Try next: one tap adds the suggested word as your next guess, so there's nothing to type
+new MutationObserver(()=>{const p=$('gwpick');if(p.hidden||p.querySelector('.gwplayed'))return;const m=(p.querySelector('b')||{}).textContent||'',w=(m.match(/^(?:Try next: |Play |A good first guess: )([A-Z]{5})$/)||[])[1];
+ if(!w||GS.r.length>=6||GS.r.some(x=>x.w===w))return;const b=document.createElement('button');b.type='button';b.className='btn gwplayed';b.dataset.w=w;b.textContent=`I played ${w}`;p.append(b)}).observe($('gwpick'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+$('gwpick').addEventListener('click',e=>{const b=e.target.closest('.gwplayed');if(!b)return;$('gwin').value=b.dataset.w;gwAdd();const r=$('gwgrid').lastElementChild;if(r)r.scrollIntoView({behavior:'smooth',block:'center'})});
 // read a screenshot of Words With Friends' Guess the Word or Wordle
 async function gwScan(f){if(!f)return;const st=$('gwscan');st.classList.remove('warn');st.textContent='Reading your screenshot…';
  try{await new Promise(r=>setTimeout(r,30));const o=await OCR.readGuess(f),fixed=[],odd=[];

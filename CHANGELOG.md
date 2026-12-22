@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.63 · 22 Dec 2026: less typing, fewer taps
+- **Added** an "I played …" button under Try next. One tap adds the suggested word as your next guess, so there's nothing to type.
+- **Added** colours that fill themselves in: a new guess starts green where that letter is already known to be green, yellow where a letter is known to be somewhere else, and grey otherwise. You only tap what's new.
+- **Added** on row 3, when no everyday word scores the 3-star target but a less common word does, it now suggests that word (the TRANK puzzle). When an everyday word does score it, any less common words that also score it are named underneath, in case the answer is one of them.
+- **Added** on your last guess, it now always suggests a word that could be the answer, never one that only narrows things down.
+- **Checked** typed in all 7 Words With Friends puzzles we have answers for (ADMIT, DEBUG, BOLLS, EVERY, TRANK, QUOTE, TEASE) and 2 Wordle games: every one gives the same suggestions as its screenshots. Played all 7 using only the new button and colour taps, from 3 different first words: 18 of 21 solved by row 3 and the rest on row 4, in about 17 taps each, all with no typing.
+
 ## 0.62 · 22 Dec 2026: typing your guesses works like a screenshot
 - **Added** guidance for people who type their guesses instead of reading screenshots. After the first typed guess, the yellow box asks for the 3-star target, just under your guesses where you're looking. It has a "Playing Wordle or another game? Skip this" link so Wordle players aren't asked again.
 - **Added** a second yellow box on row 3: "Now copy row 3's bonus squares", with five squares to tap (once for DL, twice for TL). This is what lets WordWise pick the word that scores the target. Before, typing users had to find all of this in Score check themselves.
