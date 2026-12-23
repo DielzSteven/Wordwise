@@ -58,6 +58,10 @@ nav .btn{min-height:40px;padding:0 18px;font-size:15px}
 .grid b{cursor:pointer;border-radius:8px}.grid b.on{outline:3px solid #5b4bff;outline-offset:-3px;background:#fff}.grid b.un{background:#ffe1a8;color:#6b4500}
 .wtip{text-align:center;margin:8px 0 0}
 .wcell{background:var(--soft);border-radius:18px;padding:12px 14px;margin-top:10px}.wcell[hidden]{display:none}
+.wrc{margin-top:10px}.wrc summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--acc);padding:6px 0}.wrcb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.wrcb .chip{min-height:40px;font-size:14px}
+.wline{margin-top:10px}.wline label{flex-basis:100%}.app .wcell .wline input[type=text]{flex:1;width:auto;min-width:0;letter-spacing:4px;font-size:20px}
+.wprog{margin:12px 0 0;font-size:15px}.wprog:empty{display:none}
+.wref{margin-top:14px;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px}.wref[hidden]{display:none}.wref summary{cursor:pointer;font-weight:800}.wref .note{margin:6px 0}.wref img{display:block;width:60%;max-width:360px;margin:6px auto 0;border-radius:12px;cursor:zoom-in}.wref img.big{width:100%;max-width:none;cursor:zoom-out}
 .wcell p{margin:0 0 8px;font-size:15px}.wcell form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wcell label{font-weight:700;font-size:15px}
 .app .wcell input[type=text]{width:56px;height:48px;padding:0;text-align:center;font-weight:800;font-size:22px;text-transform:uppercase}
 .wcell .btn{min-height:48px;padding:0 16px;font-size:15px}.wcell .chips{margin:0 0 10px}
@@ -122,7 +126,9 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <button class="btn o" id="wcrop" hidden>Select the puzzle in the picture</button>
 <div class="wchk" id="wchk" hidden></div>
 <div class="wdone" id="wdone" role="status"></div>
+<p class="wprog" id="wprog"></p>
 <div class="chips" id="chips"></div>
+<details class="wref" id="wref" open hidden><summary>Your screenshot</summary><p class="note">Compare it with the grid above. Tap the picture to see it bigger.</p><img id="wrefimg" alt="Your screenshot, to compare with the grid"></details>
 <div class="edit" id="edit" hidden>
 <div><label for="g">Letter grid (one row per line)</label><textarea id="g" spellcheck="false" autocapitalize="characters"></textarea></div>
 <div><label for="w">Words to find (comma or new line)</label><textarea id="w" spellcheck="false" autocapitalize="characters"></textarea></div>
@@ -612,7 +618,7 @@ let res=[],sel=-1,cell=null;
 // words the scan wasn't sure of: w = the word now, was = what the scan read, pic = cut-out from the screenshot
 let chk=Array.isArray(WS.c)?WS.c:[];
 // 1 while this puzzle came from a scan and its "safe to delete" note hasn't been closed
-let shot=WS.s?1:0;
+let shot=WS.s?1:0;let wRefURL=null; // the screenshot being read, shown under the grid to compare
 function wsolve(){
  const G=$('g').value.toUpperCase().split('\n').map(r=>r.replace(/[^A-Z?]/g,'')).filter(Boolean); // ? = a letter the scan couldn't read
  const R=G.length,C=Math.max(0,...G.map(r=>r.length)),at=(r,c)=>r>=0&&r<R&&c>=0&&c<G[r].length?G[r][c]:'';
@@ -630,6 +636,7 @@ function wsolve(){
 }
 function wdraw(){
  $('svg').innerHTML=res.map((x,i)=>x.miss||(sel>=0&&sel!==i)?'':`<line x1="${x.c+.5}" y1="${x.r+.5}" x2="${x.c2+.5}" y2="${x.r2+.5}" stroke="${COLS[i%COLS.length]}" stroke-opacity=".45" stroke-width=".78" stroke-linecap="round"/>`).join('');
+ {const f=res.filter(x=>!x.miss).length,m=res.filter(x=>x.miss).map(x=>x.w);$('wprog').innerHTML=res.length?`<b>${f} of ${res.length} found</b>${m.length?` · Not in the grid: ${m.map(esc).join(', ')}`:''}`:'';$('wref').hidden=!(shot&&wRefURL)}
  $('chips').innerHTML=res.map((x,i)=>{const q=chk.some(k=>k.w===x.w);return`<button class="chip${x.miss?' no':q?' q':''}" data-i="${i}" aria-pressed="${sel===i}"${q?` aria-label="${esc(x.w)}, check this word"`:''}>${x.miss?'':`<i style="background:${COLS[i%COLS.length]}"></i>`}<span class="wt">${esc(x.w)}</span>${q?'<span class="qm" aria-hidden="true">?</span>':''}</button>`}).join('');
 }
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;
@@ -640,25 +647,46 @@ const wRows=()=>$('g').value.toUpperCase().split('\n').map(r=>r.replace(/[^A-Z?]
 const through=(r,c)=>res.map((x,i)=>i).filter(i=>{const x=res[i];if(x.miss)return false;const n=Math.max(Math.abs(x.r2-x.r),Math.abs(x.c2-x.c)),a=Math.sign(x.r2-x.r),b=Math.sign(x.c2-x.c);for(let k=0;k<=n;k++)if(x.r+k*a===r&&x.c+k*b===c)return true;return false});
 function cellDraw(){const el=$('wcell');$('grid').querySelectorAll('.on').forEach(b=>b.classList.remove('on'));el.hidden=!cell;if(!cell)return;
  const[r,c]=cell,ch=(wRows()[r]||'')[c]||'',C=+$('grid').style.getPropertyValue('--c'),ws=through(r,c);$('grid').children[r*C+c].classList.add('on');
- el.innerHTML=`<p>${ch==='?'?"The scan couldn't read this letter.":ws.length?`<b>${ch}</b> is in ${ws.length===1?'this word':'these words'}:`:`<b>${ch}</b> isn't in any word found so far.`}</p>${ws.length?`<div class="chips">${ws.map(i=>`<button class="chip" data-i="${i}" aria-pressed="${sel===i}"><i style="background:${COLS[i%COLS.length]}"></i>${esc(res[i].w)}</button>`).join('')}</div>`:''}<form><label for="wfix">Wrong letter?</label><input type="text" id="wfix" maxlength="1" value="${ch==='?'?'':ch}" aria-label="Correct letter for row ${r+1}, column ${c+1}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn o">Change</button></form>`}
-$('grid').onclick=e=>{const b=e.target.closest('b');if(!b||b.textContent===' ')return;const i=[...$('grid').children].indexOf(b),C=+$('grid').style.getPropertyValue('--c'),r=Math.floor(i/C),c=i%C;
+ el.innerHTML=wfill?wLineTools(r,c):`<p>${ch==='?'?"The scan couldn't read this letter.":ws.length?`<b>${ch}</b> is in ${ws.length===1?'this word':'these words'}:`:`<b>${ch}</b> isn't in any word found so far.`}</p>${ws.length?`<div class="chips">${ws.map(i=>`<button class="chip" data-i="${i}" aria-pressed="${sel===i}"><i style="background:${COLS[i%COLS.length]}"></i>${esc(res[i].w)}</button>`).join('')}</div>`:''}${wfill?'':`<form><label for="wfix">Wrong letter?</label><input type="text" id="wfix" maxlength="1" value="${ch==='?'?'':ch}" aria-label="Correct letter for row ${r+1}, column ${c+1}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn o">Change</button></form>`}`+wLineTools(r,c)}
+// rows and columns: add one the scan missed (then type its letters in one go), or delete an extra one
+let wfill=null,wundo=null;
+function wLineTools(r,c){const G=wRows(),C=Math.max(...G.map(x=>x.length)),R=G.length;
+ if(wfill){const n=wfill.k==='r'?C:R,cur=wfill.k==='r'?G[wfill.i]:G.map(x=>x[wfill.i]||'').join('');
+  return`<form class="wline" data-line="1"><label for="wlin">Type the ${n} letters of the new ${wfill.k==='r'?`row, left to right`:`column, top to bottom`}</label><input type="text" id="wlin" maxlength="${n}" value="${esc(cur.replace(/\?/g,''))}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${'?'.repeat(Math.min(n,12))}"><button class="btn">Save</button></form>`}
+ return`<details class="wrc"><summary>A row or column missing, or one too many?</summary><div class="wrcb">
+<button type="button" class="chip" data-op="ra">+ Row above</button><button type="button" class="chip" data-op="rb">+ Row below</button><button type="button" class="chip" data-op="rd">Delete this row</button>
+<button type="button" class="chip" data-op="ca">+ Column left</button><button type="button" class="chip" data-op="cb">+ Column right</button><button type="button" class="chip" data-op="cd">Delete this column</button></div></details>`}
+function wLineOp(op){const[r,c]=cell,G=wRows(),C=Math.max(...G.map(x=>x.length)),R=G.length;wundo=$('g').value;let msg='';
+ if(op==='ra'||op==='rb'){const i=op==='ra'?r:r+1;G.splice(i,0,'?'.repeat(C));cell=[i,0];wfill={k:'r',i};msg=`Added a row (row ${i+1}).`}
+ else if(op==='ca'||op==='cb'){const i=op==='ca'?c:c+1;for(let y=0;y<R;y++){const x=G[y].padEnd(C,'?');G[y]=x.slice(0,i)+'?'+x.slice(i)}cell=[0,i];wfill={k:'c',i};msg=`Added a column (column ${i+1}).`}
+ else if(op==='rd'){if(R<2)return;G.splice(r,1);cell=null;wfill=null;msg=`Deleted row ${r+1}.`}
+ else if(op==='cd'){if(C<2)return;for(let y=0;y<R;y++)G[y]=G[y].slice(0,c)+G[y].slice(c+1);cell=null;wfill=null;msg=`Deleted column ${c+1}.`}
+ const keep=cell;$('g').value=G.join('\n');wsolve();cell=keep;wdraw();cellDraw();
+ $('wst').innerHTML=`${esc(msg)} ${wcount()}. <button type="button" class="chip" id="wundo">Undo</button>`;
+ const l=$('wlin');if(l)l.focus()}
+$('grid').onclick=e=>{const b=e.target.closest('b');if(!b||b.textContent===' ')return;wfill=null;const i=[...$('grid').children].indexOf(b),C=+$('grid').style.getPropertyValue('--c'),r=Math.floor(i/C),c=i%C;
  if(cell&&cell[0]===r&&cell[1]===c){cell=null;sel=-1}else{cell=[r,c];const t=through(r,c);sel=t.length?t[0]:-1}
  wdraw();cellDraw()};
-$('wcell').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;sel=+b.dataset.i;wdraw();cellDraw()};
+$('wcell').onclick=e=>{const o=e.target.closest('[data-op]');if(o){wLineOp(o.dataset.op);return}const b=e.target.closest('[data-i]');if(!b)return;sel=+b.dataset.i;wdraw();cellDraw()};
 $('wcell').addEventListener('focusin',e=>{if(e.target.id==='wfix')e.target.select()});
-$('wcell').onsubmit=e=>{e.preventDefault();const v=$('wfix').value.toUpperCase().replace(/[^A-Z]/g,''),[r,c]=cell,G=wRows(),was=G[r][c];if(!v||v===was){cell=null;sel=-1;wdraw();cellDraw();return}
+$('wcell').onsubmit=e=>{e.preventDefault();if(e.target.dataset.line){const v=$('wlin').value.toUpperCase().replace(/[^A-Z?]/g,''),G=wRows(),C=Math.max(...G.map(x=>x.length)),f=wfill;
+  if(f.k==='r')G[f.i]=v.padEnd(C,'?').slice(0,C);else G.forEach((x,y)=>{G[y]=x.slice(0,f.i)+(v[y]||'?')+x.slice(f.i+1)});
+  wfill=null;$('g').value=G.join('\n');wsolve();$('wst').textContent=`Saved the new ${f.k==='r'?'row':'column'}. ${wcount()}.`;return}
+ const v=$('wfix').value.toUpperCase().replace(/[^A-Z]/g,''),[r,c]=cell,G=wRows(),was=G[r][c];if(!v||v===was){cell=null;sel=-1;wdraw();cellDraw();return}
  const before=new Set(res.filter(x=>!x.miss).map(x=>x.w));G[r]=G[r].slice(0,c)+v+G[r].slice(c+1);$('g').value=G.join('\n');wsolve();
  // a word that only went missing because of this letter doesn't need checking any more
  chk=chk.filter(k=>{const x=res.find(x=>x.w===k.w);return x.miss||k.was!==k.w});wsolve();
  const now=res.filter(x=>!x.miss&&!before.has(x.w)).map(x=>x.w);
  $('wst').textContent=`Changed ${was} to ${v}. ${wcount()}.${now.length?` New: ${now.join(', ')}.`:''}`};
 const wcount=()=>`Found ${res.filter(x=>!x.miss).length} of ${res.length} words`;
+$('wst').addEventListener('click',e=>{if(e.target.id!=='wundo'||wundo===null)return;$('g').value=wundo;wundo=null;wfill=null;wsolve();$('wst').textContent=`Undone. ${wcount()}.`});
 // "Check these words" list: compare with the cut-out, then confirm, fix or remove
 const CMAX=6,cbtn=(k,v)=>!v.trim()?'Remove':v.trim().toUpperCase()===k.w?"It's right":'Save';
 // only say the screenshot can go when nothing is left to check against it
 function shotNote(){const ok=shot&&!chk.length&&res.length&&res.every(x=>!x.miss);
  $('wdone').innerHTML=ok?`<span><b>${res.length>1?`All ${res.length} words found.`:'Word found.'}</b> The puzzle stays here, so you can delete the screenshot.</span><button class="btn o" id="wgot">Got it</button>`:''}
 $('wdone').onclick=e=>{if(e.target.id!=='wgot')return;shot=0;wsolve()};
+$('wrefimg').onclick=()=>$('wrefimg').classList.toggle('big');
 function cdraw(){const n=chk.length;shotNote();$('wchk').hidden=!n;
  $('wchk').innerHTML=n?`<h3>Check ${n} word${n>1?'s':''}</h3><p>${chk.some(k=>k.pic)?'Compare with the picture from your screenshot.':'The scan may have misread these.'} Empty the box to remove a word.</p>`+chk.slice(0,CMAX).map((k,i)=>{const miss=res.find(x=>x.w===k.w).miss,v=k.v??k.w;
   return`<div class="wck" data-k="${i}">${k.pic?`<img src="${esc(k.pic)}" alt="This word in your screenshot">`:''}<p>${miss?`<b>${esc(k.w)}</b> ${k.tried?"isn't in the grid either.":"isn't in the grid."}`:`The scan read <b>${esc(k.was)}</b>. Changed to <b>${esc(k.w)}</b> to match the grid.`}</p><form><input type="text" value="${esc(v)}" aria-label="Correct spelling of ${esc(k.w)}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn${cbtn(k,v)==='Save'?'':' o'}">${cbtn(k,v)}</button></form></div>`}).join('')+(n>CMAX?`<p>${n-CMAX} more after these.</p>`:''):''}
@@ -685,7 +713,7 @@ function snap(words,grid){
 }
 let job=0,run=null,last=null;
 async function scan(f,cropped){
- if(!f)return;const my=++job;if(run&&run.stop)run.stop(); // a newer picture replaces the one being read
+ if(!f)return;if(!cropped){if(wRefURL)URL.revokeObjectURL(wRefURL);wRefURL=URL.createObjectURL(f);$('wrefimg').src=wRefURL;$('wrefimg').classList.remove('big')}const my=++job;if(run&&run.stop)run.stop(); // a newer picture replaces the one being read
  if(!cropped)last=f;$('wcrop').hidden=true;
  $('wst').textContent='Reading your screenshot…';$('wst').classList.add('busy');shot=0;wsolve();
  try{await new Promise(r=>setTimeout(r,30));if(my!==job)return;const o=await(run=OCR.read(f));if(my!==job)return;

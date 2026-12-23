@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.68 · 23 Dec 2026: Word search shows your screenshot, and rows and columns can be fixed
+- **Added** "Your screenshot" under the word list after a scan, so you can compare a letter with the game without switching apps. Tap the picture to see it bigger.
+- **Added** row and column tools: tap any letter, then "A row or column missing, or one too many?" to add a row above or below, add a column left or right, or delete that row or column. A new row or column gets one box where you type all its letters at once. An Undo button appears after each change.
+- **Added** a line above the word list: how many words are found, and which ones aren't in the grid.
+- **Why:** ideas from Puzzle Solver (puzzlesolver.io). Its reader added three words that weren't in the FOREMOTHERS puzzle, but these three features were worth having.
+- **Checked** on the FOREMOTHERS screenshot: deleting the top row loses MARGARET, and adding it back by typing ELIZABETHS finds all 10 again. Adding a column and tapping Undo restores the grid. The basic Word search test still reads its grid exactly.
+
 ## 0.67 · 22 Dec 2026: play the suggested word, type your own only if you must
 - **Changed** under Type it in, the suggested word and its "I played" button now come first. The typing box moves underneath, as "Played a word that isn't suggested above? Type it and tap Add". Playing WordWise's words is what gets 3 stars, and typing your own was looking like the main way.
 - **Changed** every suggested word is now tappable: tap the first word, or any of the other good picks, to add it as the word you played. The guide's step 2 says the same.
