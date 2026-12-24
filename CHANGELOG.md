@@ -6,6 +6,14 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.69 · 24 Dec 2026: Letter dice re-roll ideas by word length
+- **Added** **Word length** at the top of the re-roll ideas in Letter dice: All, or one length per open row (for example 4, 5 or 7 letters). Pick 7 letters and every list shows only 7-letter words:
+  - **Re-roll one die**: which letters work for each die. *Example:* with R E T A I N X, re-roll the X and 17 letters make a 7-letter word (E → TRAINEE, D → TRAINED, S → NASTIER…), 93% over 2 re-rolls.
+  - **Re-roll two dice**: the best pairs, for that length only.
+  - **Re-roll ideas**: only that row, opened.
+- Your pick is remembered for next time. The Smart pick still looks at every row.
+- Checked that every word listed at each length really is that long.
+
 ## 0.68 · 23 Dec 2026: Word search shows your screenshot, and rows and columns can be fixed
 - **Added** "Your screenshot" under the word list after a scan, so you can compare a letter with the game without switching apps. Tap the picture to see it bigger.
 - **Added** row and column tools: tap any letter, then "A row or column missing, or one too many?" to add a row above or below, add a column left or right, or delete that row or column. A new row or column gets one box where you type all its letters at once. An Undo button appears after each change.

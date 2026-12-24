@@ -377,6 +377,7 @@ details.sect .sbody{padding:0 12px 12px}
 <li><b>Tile values</b> are standard tile points multiplied by the move number: ×1 on move 1, up to ×5 on move 5.</li>
 <li><b>Bonus squares:</b> DL, TL and QL multiply one letter by 2, 3 or 4. DW, TW and QW multiply the whole word.</li>
 <li><b>Filling a row:</b> a word can be shorter than its row, but only a word that fills every square counts toward the bonus bar: +25 at 2 full rows, +50 at 4, +100 at 5. Points shown as "incl. +50" already include it.</li>
+<li><b>Word length</b> (at the top of the re-roll ideas) shows only re-rolls that make words of one length, such as 7 letters for the long row. Your pick is remembered.</li>
 <li><b>Re-roll two dice</b> shows the best pairs to re-roll together, keeping the rest. Two dice give you two chances each roll, so this often beats re-rolling one.</li>
 <li><b>Re-roll one die</b> compares each die you could re-roll on its own: how many different letters would let you fill a row, and the chance of getting one. A die with 4 letters that work beats a die with 1.</li>
 <li><b>Re-roll chances</b> cover all the re-rolls you have left (2, 1 or 0, set under your letters). They are estimates: each die in the game has its own letters, so common letters like E, A, R and S are treated as more likely than Z, J or Q. If the first re-roll misses, scan again for a fresh plan. At 0, the game still lets you roll by watching a video or paying coins, so the ideas are for one more roll.</li>
@@ -972,7 +973,7 @@ function drawDice(){$('rackclr').hidden=!$('rack').value;drawMini(null);
 }
 function score(w,row){let s=0,m=1;const k=mult();[...w].forEach((ch,i)=>{const b=row[i]||'';s+=(VAL[ch]||0)*k*(LM[b]||1);m*=WM[b]||1});return s*m}
 const MS={2:25,4:50,5:100};
-const SHOW={},DEF={w:8,r:10};let DN=0,BEAT=true,SORT='best';
+const SHOW={},DEF={w:8,r:10};let DN=0,BEAT=true,SORT='best',LEN=0;try{LEN=+localStorage.getItem('ww-dlen')||0}catch(e){} // LEN: word length the re-roll lists show, 0 = all
 const SORTS={best:(a,b)=>b.e-a.e,chance:(a,b)=>b.p-a.p||b.t-a.t,points:(a,b)=>b.t-a.t||b.p-a.p};
 const FQ={E:13,A:9,I:8,O:8,T:7,R:6,S:5,N:5,D:5,L:4,U:4,H:4,G:3,Y:2,B:2,C:2,F:2,M:2,P:2,W:2,V:2,K:1,X:1,J:1,Q:1,Z:1},FS=Object.values(FQ).reduce((a,b)=>a+b,0);
 // chance to roll every letter in `miss` with d dice over k re-rolls, keeping each needed letter as it turns up
@@ -1102,7 +1103,7 @@ function dsolve(){
    if(evSmart&&key(evSmart)!==key(smart)&&pc(smart)>pc(evSmart)){smartWhy=(smart.var<evSmart.var?`You're on course to win by about ${lead} points, so this plays it safe. It locks in points and the row bonus instead of ${evSmart.w} in row ${evSmart.i+1}, which scores a bit more on average but is riskier.`:`You're on course to lose by about ${-lead} points, so this takes a chance on a bigger finish. ${evSmart.w} in row ${evSmart.i+1} scores a bit more on average but rarely catches up.`)+` Chance to win: about ${pc(smart)}%, against ${pc(evSmart)}% with ${evSmart.w}.`+(smartWhy.includes(' Then:')?smartWhy.slice(smartWhy.indexOf(' Then:')):'')}
    else smartWhy+=` Chance to win with this: about ${pc(smart)}%.`}}
  // re-roll ideas: every way to change 1, 2 or 3 dice to fill a row
- let rhtml='',totalR=0;const seven7={},rollAll=[],four=new Map();
+ let rhtml='',totalR=0;const seven7={},rollAll=[],four=new Map(),lens=[...new Set(openRows.map(i=>DS.rows[i].length))].sort((a,b)=>a-b),LN=lens.includes(LEN)?LEN:0;
  DS.rows.forEach((row,i)=>{if(DS.used[i]||DS.rack.length<3)return;const L=row.length,g={};
   for(const w of allW){if(w.length!==L)continue;const c={...cnt},miss=[];
    for(const ch of w){if(c[ch])c[ch]--;else{miss.push(ch);if(miss.length>4)break}}
@@ -1114,27 +1115,30 @@ function dsolve(){
   for(const x of Object.values(g))rollAll.push({...x,i,L});
   const arr=Object.values(g).filter(x=>(!DN||x.n===DN)&&(!BEAT||x.t>bestFull[i])).sort(SORTS[SORT]);
   if(L>=HARD&&arr.length){const g1=arr.slice().sort((a,b)=>b.e-a.e)[0];g1.ws.sort((a,b)=>a.rare-b.rare||b.t-a.t);seven7[i]=g1}
+  if(LN&&L!==LN)return;
   totalR+=arr.length;if(!arr.length)return;
   rhtml+=`<tbody class="gb${GOPEN.has('r'+i)?'':' shut'}" data-g="r${i}"><tr class="grp"><th colspan="6">${gtog('r'+i)}Row ${i+1} · ${L} squares<span class="cnt">${arr.length} ideas</span></th></tr>`+arr.slice(0,shown('r'+i)).map(x=>{x.ws.sort((a,b)=>a.rare-b.rare||b.t-a.t);const c=chance(x),ws=x.ws.slice(0,12).map(y=>`<b>${esc(y.w)}</b>${y.rare?' <small class="rare">rare</small>':''}`).join(', ')+(x.ws.length>12?` <small class="rare">+${x.ws.length-12} more</small>`:'');
    return`<tr><td class="m"><span class="swp">${esc(rr(x))} → ${x.miss.map(esc).join(' + ')}</span><small class="ch ${c[1]}">${c[0]}</small></td><td class="d">${esc(rr(x))}</td><td class="d"><b>${x.miss.map(esc).join(' + ')}</b></td><td>${ws}</td><td class="num">${x.t}</td><td class="d"><small class="ch ${c[1]}">${c[0]}</small></td></tr>`}).join('')+more('r'+i,arr.length,6)+'</tbody>'});
  // your idea: re-roll ONE die. For each die, the letters that would let you fill an open row, and the chance of rolling one of them
+ const rollLen=LN?rollAll.filter(x=>x.L===LN):rollAll,fillTxt=LN?`fill a ${LN}-letter row`:'fill a row';
  const oneDie=(()=>{const dice=[...new Set(DS.rack)].sort(),m=Object.fromEntries(dice.map(d=>[d,new Map()]));
-  for(const x of rollAll){if(x.n!==1)continue;const b=x.ws.slice().sort((p,q)=>p.rare-q.rare||q.t-p.t)[0];
+  for(const x of rollLen){if(x.n!==1)continue;const b=x.ws.slice().sort((p,q)=>p.rare-q.rare||q.t-p.t)[0];
    const tx=Math.max(...x.ws.map(y=>y.t));for(const d of new Set(x.outs)){const c=m[d].get(x.miss[0]);if(!c||(c.rare&&!b.rare)||(c.rare===b.rare&&b.t>c.t))m[d].set(x.miss[0],{...b,i:x.i,tx:Math.max(tx,c?c.tx:0)});else c.tx=Math.max(c.tx,tx)}}
   return dice.map(d=>{const ls=[...m[d].entries()].sort((a,b)=>(a[1].rare-b[1].rare)||(FQ[b[0]]-FQ[a[0]])),q=ls.reduce((t,[c])=>t+FQ[c]/FS,0);
    return{d,ls,q,p:1-Math.pow(1-q,RLn()),both:DS.rack.split(d).length>2}}).sort((a,b)=>b.p-a.p||b.ls.length-a.ls.length||a.d.localeCompare(b.d))})();
- const oneHtml=oneDie.some(x=>x.ls.length)?`<h3 class="th3">Re-roll one die</h3><p class="note" style="margin:0 0 8px">Re-roll just one die. Each line shows how many different letters would then let you fill a row, and your chance of rolling one of them ${overN()}. More letters means a better chance.</p><div class="one1">${oneDie.map(x=>{const c=chance(x,.5,.25),sh=x.ls.slice(0,8);
+ const oneHtml=oneDie.some(x=>x.ls.length)?`<h3 class="th3">Re-roll one die</h3><p class="note" style="margin:0 0 8px">Re-roll just one die. Each line shows how many different letters would then let you ${fillTxt}, and your chance of rolling one of them ${overN()}. More letters means a better chance.</p><div class="one1">${oneDie.map(x=>{const c=chance(x,.5,.25),sh=x.ls.slice(0,8);
    return x.ls.length?`<div><div class="oh">Re-roll <span class="die">${esc(x.d)}</span>${x.both?'<small style="display:inline;margin:0">(either one)</small>':''}<span class="n">${x.ls.length} letter${x.ls.length===1?' works':'s work'}</span><span class="ch ${c[1]}">${c[0]}</span></div><small>${sh.map(([l,b])=>`<b>${esc(l)}</b> → ${esc(b.w)}${b.rare?' (rare)':''}, row ${b.i+1}, ${b.t} pts`).join(' · ')}${x.ls.length>8?` · +${x.ls.length-8} more`:''}</small></div>`
-   :`<div class="z"><div class="oh">Re-roll <span class="die">${esc(x.d)}</span><span class="n">no letter fills a row</span></div></div>`}).join('')}</div>`
-  :`<h3 class="th3">Re-roll one die</h3><p class="note">Changing just one die can't fill a row with these letters. You'd need to re-roll two or more, so see the ideas below.</p>`;
+   :`<div class="z"><div class="oh">Re-roll <span class="die">${esc(x.d)}</span><span class="n">no letter works</span></div></div>`}).join('')}</div>`
+  :`<h3 class="th3">Re-roll one die</h3><p class="note">Changing just one die can't ${fillTxt} with these letters. You'd need to re-roll two or more, so see the ideas below.</p>`;
  // two dice re-rolled together: two chances at the letters you need on every roll
- const twoDice=DS.rack.length>=3&&openRows.length?rollPlans(rollAll,[],RLn(),2).filter(x=>x.p>0).slice(0,3):[];
+ const twoDice=DS.rack.length>=3&&openRows.length?rollPlans(rollLen,[],RLn(),2).filter(x=>x.p>0).slice(0,3):[];
  const bestOne=Math.max(0,...oneDie.map(x=>x.p));
  const hopes=x=>{const seen=new Set();return x.gs.map(g=>({g,b:g.ws.slice().sort((a,c)=>a.rare-c.rare||c.t-a.t)[0]})).sort((a,c)=>a.g.n-c.g.n||a.b.rare-c.b.rare||c.b.t-a.b.t).filter(({g})=>{const k=g.miss.join('');if(seen.has(k))return false;seen.add(k);return true}).slice(0,4)};
  const twoHtml=twoDice.length?`<h3 class="th3">Re-roll two dice</h3><p class="note" style="margin:0 0 8px">Re-roll two dice together and keep the rest. Each roll gives you two chances at a letter you need, and some words need both.${DS.rl>1?' After a miss, keep a die that helps and re-roll the other.':''}</p><div class="one1">${twoDice.map(x=>{const c=chance(x,.5,.25),h=hopes(x);
    return`<div><div class="oh">Re-roll ${x.outs.map(d=>`<span class="die">${esc(d)}</span>`).join(' + ')}<span class="n"></span><span class="ch ${c[1]}">${c[0]}</span></div><small>${x.p>bestOne+.005?'<b>Better than re-rolling one die.</b> ':''}${x.s1n?`${x.s1n===1?'1 letter works':x.s1n+' letters work'} on either die`:''}${x.s1n&&x.s2n?', plus ':''}${x.s2n?`${x.s2n} pair${x.s2n===1?'':'s'} of letters`:''}${h.length?': '+h.map(({g,b})=>`<b>${g.miss.map(esc).join(' + ')}</b> → ${esc(b.w)}${b.rare?' (rare)':''}`).join(' · '):''}</small></div>`}).join('')}</div>`:'';
  const ctl=`<div class="rbar"><div class="rctl"><span>Sort:</span>${[['best','Best bet'],['chance','Chance'],['points','Points']].map(([k,v])=>`<button class="chip" data-sort="${k}" aria-pressed="${SORT===k}">${v}</button>`).join('')}</div><div class="rctl"><span>Need:</span>${['All',1,2,3].map((v,j)=>`<button class="chip" data-dn="${j}" aria-pressed="${DN===j}">${v}</button>`).join('')}<label><input type="checkbox" id="beat" ${BEAT?'checked':''}> Beats my best now</label></div></div>`;
- const swHtml=`${oneHtml}${twoHtml}<h3 class="th3">Re-roll ideas <span class="cnt">${totalR} in total</span></h3>${DS.rl?'':`<p class="note warn" style="margin:0 0 8px"><b>Your 2 free re-rolls are used up.</b> You can still roll again by watching a video (free) or paying coins (the Roll button shows the price, 5 coins in the games we've seen). The chances below are for one more roll.</p>`}<p class="note" style="margin:0 0 8px">Re-roll all the dice on the left of the arrow, hoping for the letters on the right. Every idea fills a row. The % is your chance of getting those exact letters ${overN()}${DS.rl>1?', keeping any you need as they turn up':''}.</p>${ctl}`+(rhtml?`<table class="dt"><thead><tr><th class="m">Swap dice</th><th class="d">Re-roll</th><th class="d">You need</th><th>Words you could make</th><th class="num"><button class="hs" data-sort="points" aria-pressed="${SORT==='points'}">Points${SORT==='points'?' ↓':''}</button></th><th class="d"><button class="hs" data-sort="chance" aria-pressed="${SORT==='chance'}">Chance${SORT==='chance'?' ↓':''}</button></th></tr></thead>${rhtml}</table>`:'<p class="note">No re-roll ideas match these settings.</p>');
+ const lenCtl=lens.length>1?`<div class="rctl lenctl" role="group" aria-label="Word length"><span>Word length:</span>${[0,...lens].map(v=>`<button class="chip" data-len="${v}" aria-pressed="${LN===v}">${v?v+' letters':'All'}</button>`).join('')}</div><p class="note" style="margin:0 0 6px">Pick a length to see only re-rolls that make words of that length.</p>`:'';
+ const swHtml=`${lenCtl}${oneHtml}${twoHtml}<h3 class="th3">Re-roll ideas <span class="cnt">${totalR} in total</span></h3>${DS.rl?'':`<p class="note warn" style="margin:0 0 8px"><b>Your 2 free re-rolls are used up.</b> You can still roll again by watching a video (free) or paying coins (the Roll button shows the price, 5 coins in the games we've seen). The chances below are for one more roll.</p>`}<p class="note" style="margin:0 0 8px">Re-roll all the dice on the left of the arrow, hoping for the letters on the right. Every idea ${LN?`makes a ${LN}-letter word that fills its row`:'fills a row'}. The % is your chance of getting those exact letters ${overN()}${DS.rl>1?', keeping any you need as they turn up':''}.</p>${ctl}`+(rhtml?`<table class="dt"><thead><tr><th class="m">Swap dice</th><th class="d">Re-roll</th><th class="d">You need</th><th>Words you could make</th><th class="num"><button class="hs" data-sort="points" aria-pressed="${SORT==='points'}">Points${SORT==='points'?' ↓':''}</button></th><th class="d"><button class="hs" data-sort="chance" aria-pressed="${SORT==='chance'}">Chance${SORT==='chance'?' ↓':''}</button></th></tr></thead>${rhtml}</table>`:'<p class="note">No re-roll ideas match these settings.</p>');
  if(!open){$('dst').textContent='';$('dout').innerHTML=prog+'<div class="best">Every row is played. Tap <b>Edit board</b> and <b>Start a new game</b> for the next one.</div>';return}
  $('dst').textContent=DS.rack.length<3?'Roll your dice, then scan a screenshot or type at least 3 letters.':'';
  if(DS.rack.length<3){$('dout').innerHTML=prog;return}
@@ -1190,10 +1194,11 @@ function undo(){const h=DS.hist.pop();if(!h)return;
  if(h.all){Object.assign(DS,JSON.parse(h.all));fixDS();$('rack').value=DS.rack;$('dplay').hidden=true;reset();dsave();drawDice();dsolve();return} // brings back the game before "Start a new game"
  if('me' in h)DS.me=h.me;DS.rl=h.rl??ROLLS;DS.used[h.i]=h.used;DS.played[h.i]=h.played;DS.rack=h.rack;$('rack').value=h.rack;$('dplay').hidden=true;reset();dsave();drawDice();dsolve()}
 $('dout').addEventListener('click',e=>{const pb=e.target.closest('.play');if(pb){play(+pb.dataset.pi,pb.dataset.pw);return}
- const m=e.target.closest('.more'),d=e.target.closest('[data-dn]'),so=e.target.closest('[data-sort]');
+ const m=e.target.closest('.more'),d=e.target.closest('[data-dn]'),so=e.target.closest('[data-sort]'),ln=e.target.closest('[data-len]');
  if(so){SORT=so.dataset.sort;for(const k in SHOW)if(k[0]==='r')delete SHOW[k];dsolve();return}
  if(m){const k=m.dataset.k;SHOW[k]=m.dataset.all?1e9:shown(k)+25;dsolve()}
- else if(d){DN=+d.dataset.dn;dsolve()}});
+ else if(d){DN=+d.dataset.dn;dsolve()}
+ else if(ln){LEN=+ln.dataset.len;try{localStorage.setItem('ww-dlen',LEN)}catch(e){}if(LEN)DS.rows.forEach((r,i)=>{if(r.length===LEN&&!DS.used[i])GOPEN.add('r'+i)});dsolve()}});
 $('dout').addEventListener('change',e=>{if(e.target.id==='beat'){BEAT=e.target.checked;dsolve()}});
 $('dplay').addEventListener('click',e=>{if(e.target.closest('[data-undo]'))undo()});
 $('undo').onclick=undo;
