@@ -340,7 +340,12 @@ details.sect .sbody{padding:0 12px 12px}
 .sc{display:inline-grid;place-items:center;min-width:28px;height:24px;border-radius:12px;background:var(--acc);color:#fff;font-size:13px;padding:0 7px}
 </style>
 <div class="pane" id="dc" hidden>
-<div class="seg sm" role="tablist" style="margin-bottom:12px"><button role="tab" id="dm1" aria-selected="true">Scan a screenshot</button><button role="tab" id="dm2" aria-selected="false">Type it in</button></div>
+<div class="seg sm" role="tablist" style="margin-bottom:12px"><button role="tab" id="dm1" aria-selected="true">Scan a screenshot</button><button role="tab" id="dm2" aria-selected="false">Type it in</button><button role="tab" id="dm3" aria-selected="false">Just letters</button></div>
+<div class="jl" id="jl" hidden><label class="fl" for="jlin">Type your letters</label>
+<span class="rackin"><input type="text" id="jlin" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="like BVESLIP" style="font-weight:800;letter-spacing:6px;font-size:24px"><button type="button" class="rackclr" id="jlclr" aria-label="Clear your letters" title="Clear your letters" hidden>✕</button></span>
+<div class="rctl" id="jllen" role="group" aria-label="Word length" hidden></div>
+<p class="note" id="jlmsg" role="status" style="margin:6px 0">Words show as you type, nothing else to fill in. Use ? for a blank.</p>
+<div id="jlout"></div></div>
 <div class="dman" id="dman" hidden>
 <p class="dmh">Set up your game by hand</p>
 <ol class="dms">
@@ -374,6 +379,7 @@ details.sect .sbody{padding:0 12px 12px}
 <div id="dout"></div>
 <details class="how"><summary><span class="i">i</span> How scoring works</summary>
 <ul>
+<li><b>Just letters</b> is the quickest: type your letters, tap a word length and see every word. It doesn't know your board or its bonus squares, so for the best move use Scan a screenshot or Type it in.</li>
 <li><b>Tile values</b> are standard tile points multiplied by the move number: ×1 on move 1, up to ×5 on move 5.</li>
 <li><b>Bonus squares:</b> DL, TL and QL multiply one letter by 2, 3 or 4. DW, TW and QW multiply the whole word.</li>
 <li><b>Filling a row:</b> a word can be shorter than its row, but only a word that fills every square counts toward the bonus bar: +25 at 2 full rows, +50 at 4, +100 at 5. Points shown as "incl. +50" already include it.</li>
@@ -442,6 +448,8 @@ details.sect .sbody{padding:0 12px 12px}
 .gww em{font-style:normal;color:var(--grn)}.gww u{text-decoration:none;color:light-dark(#b8860b,var(--yel))}
 .gwsug{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gwsug span,.gwsug button{background:var(--card);border:1.5px solid var(--acc);border-radius:20px;padding:6px 14px;font-weight:800;letter-spacing:1px;color:var(--acc)}
 .gwfreq{display:grid;gap:5px;margin-top:8px;max-width:520px}
+#dc.jlon>*:not(.seg):not(.jl){display:none!important}.jl[hidden]{display:none}.jl .rackin{margin-top:6px}.jl .rctl{margin:12px 0 4px}.jl h3{margin:16px 0 6px;font-size:16px}
+.jlw{display:flex;flex-wrap:wrap;gap:8px}.jlw span{background:var(--soft);border-radius:12px;padding:8px 12px;font-weight:800;letter-spacing:.5px}.jlw small{font-weight:700;color:var(--mute);margin-left:6px;letter-spacing:0}.jlw .rare{font-size:inherit;color:inherit;font-weight:600;opacity:.8}.jlw button{border:0}
 .gwfr{display:grid;grid-template-columns:22px minmax(0,1fr) 44px;align-items:center;gap:8px;font-weight:800;font-size:14px}
 .gwfr i{display:block;height:14px;border-radius:0 7px 7px 0;background:var(--acc)}.gwfr.k i{background:var(--grn)}
 .gwfr small{color:var(--mute);font-weight:700;text-align:right}
@@ -798,7 +806,7 @@ const json=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()});
 const solved=new Set(),ready=()=>{const m=TAB;if(!CW||solved.has(m))return;solved.add(m);setTimeout(()=>({2:lsolve,3:csolve,4:dsolve})[m](),30)};
 function loadDict(){
  if(CW||loading)return;loading=true;
- json('dict.json').then(([c,r])=>{CL=unpack(c);RL=unpack(r);CW=new Set(CL);RW=new Set(RL);if(TAB>1&&TAB<5)ready()}).catch(()=>{loading=false;$('cst').textContent=$('dst').textContent=$('lst').textContent='The dictionary did not load. Tap the tab again to retry.'});
+ json('dict.json').then(([c,r])=>{CL=unpack(c);RL=unpack(r);CW=new Set(CL);RW=new Set(RL);if(TAB>1&&TAB<5)ready();if(DMODE==='letters')jlDraw()}).catch(()=>{loading=false;$('cst').textContent=$('dst').textContent=$('lst').textContent='The dictionary did not load. Tap the tab again to retry.'});
 }
 let loading5=false;
 function load5(){
@@ -954,7 +962,7 @@ const PRESETS=[[3,4,5,6,7],[3,3,4,5,5]];
 const DS=store('dice-solver')||{rack:'BVESLIP',rows:[['','',''],['','','','QW'],['TL','','','',''],['','','','','DL',''],['QL','','','','','','']],used:[0,0,0,0,0]};
 const ROLLS=2; // free re-rolls each round
 const fixDS=()=>{if(![0,1,2].includes(DS.rl))DS.rl=ROLLS;if(DS.oppRows===undefined)DS.oppRows=null;if(DS.me===undefined)DS.me=null;if(DS.opp===undefined)DS.opp=null;if(DS.om===undefined)DS.om=null;DS.used=DS.rows.map((r,i)=>DS.used[i]||0);DS.played=DS.rows.map((r,i)=>(DS.played||[])[i]||'');DS.hist=DS.hist||[]};fixDS();
-let EDIT=false,DMODE='scan';try{if(localStorage.getItem('dice-mode')==='type')DMODE='type'}catch(e){}
+let EDIT=false,DMODE='scan';try{const m=localStorage.getItem('dice-mode');if(m==='type'||m==='letters')DMODE=m}catch(e){}
 const dsave=()=>store('dice-solver',DS);
 const mult=()=>Math.min(DS.used.filter(Boolean).length+1,DS.rows.length);
 $('rack').value=DS.rack;
@@ -1230,15 +1238,33 @@ $('brd').onclick=e=>{const c=e.target.closest('button.cell'),u=e.target.closest(
  if(c){openPop(c);return}
  if(u){const r=+u.dataset.u;DS.used[r]=((DS.used[r]||0)+1)%3;if(!DS.used[r])DS.played[r]='';reset();dsave();drawDice();dsolve()}};
 if($('presets'))$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p.split('-').map(Number);DS.rows=p.map((n,i)=>Array.from({length:n},(_,j)=>(DS.rows[i]||[])[j]||''));reset();dsave();drawDice();dsolve()};
-function setDMode(m){DMODE=m;try{localStorage.setItem('dice-mode',m)}catch(e){}
+function setDMode(m){const was=DMODE;DMODE=m;$('dc').classList.toggle('jlon',m==='letters');$('jl').hidden=m!=='letters';$('dm3').setAttribute('aria-selected',m==='letters');
+ // letters typed in one tab carry over to the others, so nothing is typed twice
+ if(m==='letters'&&was!=='letters'){if(DS.rack&&DS.rack!==JL0)$('jlin').value=DS.rack;setTimeout(jlDraw)}else if(was==='letters'&&m!=='letters'){const v=$('jlin').value.replace(/\?/g,'').slice(0,8);if(v&&v!==DS.rack){$('rack').value=v;setTimeout(()=>$('rack').dispatchEvent(new Event('input')))}}
+ try{localStorage.setItem('dice-mode',m)}catch(e){}
  $('dm1').setAttribute('aria-selected',m==='scan');$('dm2').setAttribute('aria-selected',m==='type');
  $('ddrop').hidden=m==='type';$('dman').hidden=m!=='type';if(m==='scan')EDIT=false;closePop();drawDice()}
-$('dm1').onclick=()=>setDMode('scan');$('dm2').onclick=()=>setDMode('type');
+$('dm1').onclick=()=>setDMode('scan');$('dm2').onclick=()=>setDMode('type');$('dm3').onclick=()=>{setDMode('letters');$('jlin').focus()};
+// Just letters: type the letters, see every word, pick a word length. No board or bonus squares, so it's the quickest
+let JLEN=0,jlAll=new Set();const JL0=DS.rack;try{JLEN=+localStorage.getItem('dice-jlen')||0}catch(e){}
+function jlDraw(){const v=$('jlin').value,msg=$('jlmsg'),out=$('jlout'),lc=$('jllen');$('jlclr').hidden=!v;
+ if(v.length<2||!CW){out.innerHTML='';lc.hidden=true;msg.textContent=v.length>1?'Loading words…':'Words show as you type, nothing else to fill in. Use ? for a blank.';return}
+ const have={};let bl=0;for(const c of v)c==='?'?bl++:have[c]=(have[c]||0)+1;
+ const by=new Map(),left=new Uint8Array(26);
+ const run=(L,rare)=>{for(const w of L){if(w.length<2||w.length>v.length)continue;left.fill(0);let miss=0,p=0;for(const c of w){const k=c.charCodeAt(0)-65;if(++left[k]>(have[c]||0)){if(++miss>bl)break}else p+=VAL[c]}if(miss>bl)continue;if(!by.has(w.length))by.set(w.length,[]);by.get(w.length).push([w,p,rare])}};
+ run(CL,0);run(RL,1);const lens=[...by.keys()].sort((a,b)=>b-a),n=[...by.values()].reduce((s,x)=>s+x.length,0),on=lens.includes(JLEN)?JLEN:0;
+ lc.hidden=lens.length<2;lc.innerHTML='<span>Word length:</span>'+[0,...lens].map(k=>`<button type="button" class="chip" data-jl="${k}" aria-pressed="${on===k}">${k||'All'}</button>`).join('');
+ msg.textContent=!n?'No words with these letters.':(JLEN&&!on?`No ${JLEN}-letter words with these letters, so here are all of them. `:'')+'Best points first, before any bonus squares. Lighter words are less common.';
+ out.innerHTML=(on?[on]:lens).map(k=>{const L=by.get(k).sort((a,b)=>b[1]-a[1]||a[2]-b[2]||(a[0]<b[0]?-1:1)),lim=jlAll.has(k)?L.length:on?60:12;
+  return`<h3>${k} letters <span style="color:var(--mute);font-weight:700">(${L.length})</span></h3><div class="jlw">${L.slice(0,lim).map(([w,p,q])=>`<span${q?' class="rare"':''}>${w}<small>${p}</small></span>`).join('')}${L.length>lim?`<button type="button" class="chip" data-jlall="${k}">Show all ${L.length}</button>`:''}</div>`}).join('')}
+$('jlin').oninput=()=>{const e=$('jlin'),v=e.value.toUpperCase().replace(/[^A-Z?]/g,''),b=v.split('?').length-1;e.value=b>2?v.replace(/\?/g,(m,i)=>v.slice(0,i).split('?').length<3?m:''):v;jlAll.clear();jlDraw()};
+$('jlclr').onclick=()=>{$('jlin').value='';jlAll.clear();jlDraw();$('jlin').focus()};
+$('jl').addEventListener('click',e=>{const l=e.target.closest('[data-jl]'),a=e.target.closest('[data-jlall]');if(l){JLEN=+l.dataset.jl;try{localStorage.setItem('dice-jlen',JLEN)}catch(x){}jlAll.clear();jlDraw()}else if(a){jlAll.add(+a.dataset.jlall);jlDraw()}});
 $('sz2').onclick=e=>{const a=e.target.closest('[data-row]');if(a){const d=+a.dataset.row;if(d>0&&DS.rows.length<7){DS.rows.push(Array(Math.min(7,(DS.rows[DS.rows.length-1]||[]).length+1)||3).fill(''));DS.used.push(0);DS.played.push('')}else if(d<0&&DS.rows.length>2){DS.rows.pop();DS.used.pop();DS.played.pop()}reset();dsave();drawDice();dsolve();return}$('sz').onclick(e)};
 $('sz').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const r=DS.rows[+b.dataset.sz];if(+b.dataset.d>0){if(r.length<7)r.push('')}else if(r.length>2)r.pop();reset();dsave();drawDice();dsolve()};
 $('newgame').onclick=()=>{const was=DS.hist.length||DS.rack||DS.used.some(Boolean)?JSON.stringify(DS):'';DS.rl=ROLLS;DS.me=null;DS.opp=null;DS.om=null;DS.oppRows=null;DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=was?[{all:was}]:[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
 async function dscan(f){
- if(!f)return;$('dscan').textContent='Reading your screenshot…';$('dplay').hidden=true;
+ if(!f)return;if(DMODE==='letters'){$('jlin').value='';setDMode('scan')}$('dscan').textContent='Reading your screenshot…';$('dplay').hidden=true;
  try{await new Promise(r=>setTimeout(r,30));const o=await OCR.readDice(f);
   // same round (same board, same rows played) but new letters: a re-roll was used since last time. A new round starts with both
   const sameRound=JSON.stringify(o.rows)===JSON.stringify(DS.rows)&&o.used.every((u,i)=>!u===!DS.used[i]),sortL=x=>[...x].sort().join('');
