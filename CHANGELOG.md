@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.71 · 25 Dec 2026: Letter dice, just letters
+- **Added** a Just letters tab in Letter dice. Type your letters and every word shows as you type, longest first, with the best points at the top. Tap a word length (such as 5) to see only words that long, and WordWise remembers it. ? works as a blank. There's no board to set up.
+- Letters carry over between the tabs, so you can start with Just letters and switch to the full board without typing them again. Just letters doesn't know your board, so the best move with bonus squares still comes from the other two tabs, which haven't changed.
+- **Why:** Nancy uses an unscrambling site because she only has to enter her letters, but it gives her no control over word length. Under Type it in, WordWise showed a whole board set-up form before the letters box.
+- **Checked** five sets of letters, including a blank and one with no words: the list is exactly every word in the dictionary those letters can make. Scanning, typing and clearing in the other tabs work as before.
+
 ## 0.70 · 25 Dec 2026: Guess word in one screenshot
 - **Added** a Quick way to use Guess word: play your own first two words, take one screenshot just before your 3rd guess, and read it. You get the word to play in big letters with a short reason. That one screenshot shows both guesses, the 3-star target and row 3's TL and DL squares, so it's one trip to WordWise per puzzle.
 - **Kept** the full version as it was, under Step by step. The two tabs share your guesses, so you can read one screenshot and switch between them to compare. Quick opens first; after that, WordWise remembers the one you used last.
