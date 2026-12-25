@@ -11,7 +11,7 @@ Live site: https://dielzsteven.github.io/Wordwise/
 - **Kept** the full version as it was, under Step by step. The two tabs share your guesses, so you can read one screenshot and switch between them to compare. Quick opens first; after that, WordWise remembers the one you used last.
 - **Why:** Nancy found the results good but said switching back and forth after every guess took longer than guessing herself.
 - **How they compare**, played out on random puzzles with everyday words: two words of your own and then one screenshot gets the answer by row 3 about 60 times in 100, and by row 4 about 94. The same two words without the target and squares get it by row 3 about 20 times in 100. Step by step from the first word gets about 88. First two words with ten different, common letters do better than other pairs, so Quick suggests that.
-- **Checked** Quick on seven saved Words With Friends screenshots and one Wordle one, including an unread target, a 4th guess and a screenshot taken too early. Step by step gives the same results as the last version on all ten earlier tests.
+- **Checked** Quick on seven saved Words With Friends screenshots and one Wordle one, including an unread target, a 4th guess and a screenshot taken too early. Step by step gives the same results as the last version on all nine earlier tests.
 
 ## 0.69 · 24 Dec 2026: Letter dice re-roll ideas by word length
 - **Added** **Word length** at the top of the re-roll ideas in Letter dice: All, or one length per open row (for example 4, 5 or 7 letters). Pick 7 letters and every list shows only 7-letter words:
