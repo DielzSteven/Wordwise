@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.73 · 26 Dec 2026: says so when it's a toss-up
+- **Changed** what Guess word says on row 3 when two everyday words fit the colours and both score the 3-star target. In one puzzle PLANK and FLANK both scored 84, because P and F are both worth 4 points, and WordWise called PLANK "the best one to try first". Nothing could tell them apart, so it now says it's a toss-up, names both, and suggests playing the one that feels more likely.
+- **Fixed** the 2nd-word note saying "about 10 times in 10". The real figure there was 96 in 100. It now says "more than 9 times in 10".
+- The suggested words haven't changed.
+- **Checked** on that puzzle's two screenshots and on the other saved Guess the Word screenshots, in Quick and Step by step.
+
 ## 0.72 · 26 Dec 2026: Quick says what it can't do
 - **Added** a yellow "Good to know first" note in Guess word's Quick tab. It says Quick is faster but won't get 3 stars as often as Step by step, because you choose the first two words yourself, and that it sometimes takes a 4th guess or more. It also says what helps: ten different letters in the first two words, with common ones like E, A, R, S and T. A link in the note opens Step by step.
 - The note is open until you tap Got it. After that it stays as one line, so it doesn't slow Quick down, and a tap opens it again.
