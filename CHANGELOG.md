@@ -6,6 +6,18 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.76 · 26 Dec 2026: Quick gives you two words to open with
+- **Added** two opening words to Guess word's Quick tab for Words With Friends. Play them, take one screenshot before your 3rd guess, and play the word you get: still one trip. Each phone gets one of 14 pairs and keeps it, so you can learn them and not everyone opens the same way.
+- **Why:** a player wanted it quick and still wanted 3 stars. Quick lost most of its stars because of the first two words, not because of using one screenshot.
+- **Measured** in the app itself, from start to finish. Answer by the 3rd guess, on made-up puzzles with common words:
+  - Quick with any two words of your own (300 games, random everyday words): 43 in 100
+  - Quick with the two words (500 games): 75 in 100
+  - Step by step (400 games): 85 in 100
+  - Less common answers, like TRANK: 55 in 100 with the two words, 58 step by step
+- This replaces the "about 60 in 100" given for your own two words in 0.70, which came from the separate practice program.
+- **Changed** the "Good to know first" note to match. You can still play your own words.
+- Wordle's Quick is unchanged.
+
 ## 0.75 · 26 Dec 2026: row 3 always goes for the 3 stars
 - **Fixed** a mistake on row 3 of Words With Friends' Guess the Word. When only a few words were left (6 or fewer), WordWise could skip the 3-star target and suggest a word that couldn't be the answer, even when it had one that scored the target exactly. For example, after RITES and ACING it said LUPIN when UNZIP scored the target. Now, on row 3, a word that scores the target always comes first.
 - **Why it was missed:** the earlier percentages (about 88 in 100) came from a separate practice program that didn't have this mistake, not from the app itself. A player said it usually took 4 or 5 guesses, so this time the app itself was played from start to finish.
