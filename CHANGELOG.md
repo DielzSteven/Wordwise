@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.72 · 26 Dec 2026: Quick says what it can't do
+- **Added** a yellow "Good to know first" note in Guess word's Quick tab. It says Quick is faster but won't get 3 stars as often as Step by step, because you choose the first two words yourself, and that it sometimes takes a 4th guess or more. It also says what helps: ten different letters in the first two words, with common ones like E, A, R, S and T. A link in the note opens Step by step.
+- The note is open until you tap Got it. After that it stays as one line, so it doesn't slow Quick down, and a tap opens it again.
+- **Checked** in light and dark mode, after a reload, and that Quick gives the same words as before.
+
 ## 0.71 · 25 Dec 2026: Letter dice, just letters
 - **Added** a Just letters tab in Letter dice. Type your letters and every word shows as you type, longest first, with the best points at the top. Tap a word length (such as 5) to see only words that long, and WordWise remembers it. ? works as a blank. There's no board to set up.
 - Letters carry over between the tabs, so you can start with Just letters and switch to the full board without typing them again. Just letters doesn't know your board, so the best move with bonus squares still comes from the other two tabs, which haven't changed.
