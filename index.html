@@ -1384,7 +1384,9 @@ function gwSolve(){
  $('gwmore').hidden=n<=lim;$('gwmore').textContent=`Show all ${n.toLocaleString()}`;
  $('gwpick').hidden=true;
  // one or two words left: just say which to play
- if(cand.length&&cand.length<=2&&!blank){const [x,y]=cand.slice().sort((p,q)=>(GS.row===2&&T>0?(gwPts(q)===T)-(gwPts(p)===T):0));$('gwpick').hidden=false;$('gwpick').innerHTML=y?`<b>Try next: ${esc(x)}</b><br>${GS.wl&&c.length&&r.length?'2 likely words are left':'Only 2 words are left'}. If it isn't ${esc(x)}, it's ${esc(y)}.`:`<b>Play ${esc(x)}</b><br>It's the only ${r.length&&c.length?'everyday ':''}word that fits.`;
+ // on row 3 the word that scores the target comes before every other rule: it's the only way to 3 stars, however few words are left
+ const star=r3&&hits.length>0&&n>1;
+ if(cand.length&&cand.length<=2&&!blank&&!star){const [x,y]=cand.slice().sort((p,q)=>(GS.row===2&&T>0?(gwPts(q)===T)-(gwPts(p)===T):0));$('gwpick').hidden=false;$('gwpick').innerHTML=y?`<b>Try next: ${esc(x)}</b><br>${GS.wl&&c.length&&r.length?'2 likely words are left':'Only 2 words are left'}. If it isn't ${esc(x)}, it's ${esc(y)}.`:`<b>Play ${esc(x)}</b><br>It's the only ${r.length&&c.length?'everyday ':''}word that fits.`;
   if(GS.wl&&c.length&&r.length){const o=r.filter(w=>!cand.includes(w)).slice(0,3);if(o.length)$('gwpick').innerHTML+=`<br>${o.length>1?'Less likely, but they also fit':'Less likely, but it also fits'}: ${o.map(esc).join(', ')}.`}
   // after row 3 without row 3's squares, a less common word may be the answer: say so
   if(c.length&&r.length&&!b3&&gwOn()&&GS.t>0&&GS.row>=3){const o=r.filter(w=>!cand.includes(w)).slice(0,3);if(o.length)$('gwpick').innerHTML+=`<br>If it isn't, it could be a less common word: ${o.map(esc).join(', ')}. Next time, also read a screenshot taken <i>before</i> your 3rd guess, while row 3 still shows its TL and DL squares: WordWise then knows which one scores the target.`}}
@@ -1393,8 +1395,8 @@ function gwSolve(){
  // last guess: only a word that could be the answer is worth playing
  if(GS.r.length===5&&cand.length>2&&!blank){const x=(c.length?c:cand)[0];$('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(x)}</b><br>It's your last guess, so play a word that could be the answer. ${cand.length} still fit: ${cand.slice(0,6).map(esc).join(', ')}.`;return}
  // a few left: play one of them if, when it's wrong, its colours tell the others apart. That can win now and never costs a guess
- if(cand.length>2&&cand.length<=6&&!(on&&T>0&&GS.row===1)){for(const x of cand){const ps=new Set(cand.filter(w=>w!==x).map(w=>gwPat(x,w)));if(ps.size===cand.length-1){$('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(x)}</b><br>${cand.length} words are left, and ${esc(x)} could be the answer. If it isn't, its colours will tell you which of the others it is.`;return}}}
- if(cand.length<=2)return;
+ if(cand.length>2&&cand.length<=6&&!star&&!(on&&T>0&&GS.row===1)){for(const x of cand){const ps=new Set(cand.filter(w=>w!==x).map(w=>gwPat(x,w)));if(ps.size===cand.length-1){$('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(x)}</b><br>${cand.length} words are left, and ${esc(x)} could be the answer. If it isn't, its colours will tell you which of the others it is.`;return}}}
+ if(cand.length<=2&&!star)return;
  // on row 3, one everyday word that scores the target is the answer: that's the one to play
  // several everyday words score the target: only the answer earns 3 stars on row 3, so play one of them, not a word that just narrows things down.
  // The one to play first is the one whose colours, if it's wrong, best tell the others apart
@@ -1415,7 +1417,6 @@ function gwSolve(){
  setTimeout(()=>{if(my!==gwJob)return;
   // row 2 with the 3-star target known: the answer's letters must add up to target/3 on row 3, counting its TL and DL (one of each,
   // in squares not shown yet). Pick the word after which, most often, only one word fits that on row 3, so row 3 can be the answer.
-  // Played out on all 4,481 everyday words this gets 3 stars about 88 times in 100, against 80 when row 2 only narrows things down
   if(on&&T>0&&T%3===0&&GS.row===1&&cand.length>2){const t3=T/3,lays=[];for(let a=0;a<5;a++)for(let b=0;b<5;b++)if(a!==b)lays.push([a,b]);
    const sum=(w,[a,b])=>{let q=0;for(let i=0;i<5;i++)q+=VAL[w[i]]*(i===a?3:i===b?2:1);return q};
    const H=lays.map(L=>cand.filter(w=>sum(w,L)===t3)),tot=H.reduce((q,h)=>q+h.length,0);
@@ -1423,8 +1424,8 @@ function gwSolve(){
     for(const g of GALL){let ok=0;for(const h of H){if(!h.length)continue;seen.clear();for(const w of h)seen.add(gwPat(g,w));ok+=seen.size}rank.push([g,ok])}
     rank.sort((x,y)=>y[1]-x[1]);const best=rank[0][1],tied=rank.filter(x=>x[1]>=best-0.5).slice(0,60).map(x=>x[0]),cset=new Set(cand),b3=new Int32Array(243);
     const spread=g=>{b3.fill(0);for(const w of cand)b3[gwPat(g,w)]++;let q=0;for(let i=0;i<243;i++)q+=b3[i]*b3[i];return q-(cset.has(g)?.5:0)};
-    tied.sort((x,y)=>spread(x)-spread(y));const pick=tied[0],others=[...tied.slice(1),...rank.slice(0,8).map(x=>x[0])].filter((w,i,a)=>w!==pick&&a.indexOf(w)===i).slice(0,4),pc=Math.round(10*best/tot),odds=pc>9?'more than 9 times in 10':`about ${pc} times in 10`;
-    $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(pick)}</b><br>It gives the best chance of 3 stars. The ${T}-point target means the answer's letters add up to ${t3} on row 3, counting its TL and DL. After ${esc(pick)}, only one word should fit that on row 3 ${odds}, so you can usually play the answer there. Other good picks:<div class="gwsug">${others.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;return}}
+    tied.sort((x,y)=>spread(x)-spread(y));const pick=tied[0],others=[...tied.slice(1),...rank.slice(0,8).map(x=>x[0])].filter((w,i,a)=>w!==pick&&a.indexOf(w)===i).slice(0,4),pc=Math.round(10*best/tot),odds=pc>=8?'usually':'often';
+    $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(pick)}</b><br>It gives the best chance of 3 stars. The ${T}-point target means the answer's letters add up to ${t3} on row 3, counting its TL and DL. After ${esc(pick)}, ${odds} only one everyday word fits that on row 3. If two fit, it's a toss-up between them. Other good picks:<div class="gwsug">${others.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;return}}
   const sample=cand.length>300?cand.filter((_,i)=>i%Math.ceil(cand.length/300)===0):cand;
   const pool=cand.length<=250?(GS.wl?GC5:[...GALL]):GC5.map(w=>[w,sc(w)]).sort((a,b)=>b[1]-a[1]).slice(0,400).map(x=>x[0]);
   const cset=new Set(cand),buck=new Int32Array(243);let top=[];
