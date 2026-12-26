@@ -6,6 +6,17 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.75 · 26 Dec 2026: row 3 always goes for the 3 stars
+- **Fixed** a mistake on row 3 of Words With Friends' Guess the Word. When only a few words were left (6 or fewer), WordWise could skip the 3-star target and suggest a word that couldn't be the answer, even when it had one that scored the target exactly. For example, after RITES and ACING it said LUPIN when UNZIP scored the target. Now, on row 3, a word that scores the target always comes first.
+- **Why it was missed:** the earlier percentages (about 88 in 100) came from a separate practice program that didn't have this mistake, not from the app itself. A player said it usually took 4 or 5 guesses, so this time the app itself was played from start to finish.
+- **Measured** in the app, Step by step, the same 800 made-up puzzles before and after. Answer by the 3rd guess:
+  - common words: 79 in 100 before, 85 now
+  - less common words, like TRANK: 27 in 100 before, 58 now
+  - Every miss left is a tie: two or more words fit and score the same.
+- **Replayed** the 9 real answers we know (ADMIT, DEBUG, BOLLS, EVERY, TRANK, QUOTE, TEASE, FLANK, JOULE) 12 times each with different first words and bonus squares: 93 of 108 by the 3rd guess.
+- **Changed** the 2nd-word note: it no longer gives a number, because the number only counted common words.
+- Wordle isn't affected, as it has no target.
+
 ## 0.74 · 26 Dec 2026: Wordle gets its own side
 - **Added** a Words With Friends / Wordle switch at the top of Guess word. Reading a screenshot picks the game for you, and it's remembered until you change it.
 - **Changed** which words come first for Wordle. Its answers are never plain plurals ending in S or ES, or past tenses ending in ED, so those now come after the likely answers. So do about 500 words that are technical, foreign or name-like. They aren't hidden, in case one turns up: "Less likely, but they also fit". On one saved Wordle, NEXUS now comes before NEVUS.
