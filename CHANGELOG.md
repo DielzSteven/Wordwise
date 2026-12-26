@@ -6,6 +6,14 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.74 · 26 Dec 2026: Wordle gets its own side
+- **Added** a Words With Friends / Wordle switch at the top of Guess word. Reading a screenshot picks the game for you, and it's remembered until you change it.
+- **Changed** which words come first for Wordle. Its answers are never plain plurals ending in S or ES, or past tenses ending in ED, so those now come after the likely answers. So do about 500 words that are technical, foreign or name-like. They aren't hidden, in case one turns up: "Less likely, but they also fit". On one saved Wordle, NEXUS now comes before NEVUS.
+- **Added** Wordle wording in Quick ("Stuck? Get your next word"), because Wordle has no row 3 squares to wait for. The "Good to know first" note has a Wordle version too, and Score check is hidden for Wordle.
+- **Added** first words for Wordle that could be the answer themselves.
+- Words With Friends suggests the same words as before.
+- **Checked** on 700 played-out Wordle games. From the first word, the answer came by the 3rd guess about 50 times in 100 (42 before). With two words of your own, it came by the 4th guess 81 times in 100 (74 before). The answers were drawn from WordWise's own likely words, so real puzzles may differ a little. When the answer was one of the unlikely words it took about half a guess longer, and every game was still solved in 6.
+
 ## 0.73 · 26 Dec 2026: says so when it's a toss-up
 - **Changed** what Guess word says on row 3 when two everyday words fit the colours and both score the 3-star target. In one puzzle PLANK and FLANK both scored 84, because P and F are both worth 4 points, and WordWise called PLANK "the best one to try first". Nothing could tell them apart, so it now says it's a toss-up, names both, and suggests playing the one that feels more likely.
 - **Fixed** the 2nd-word note saying "about 10 times in 10". The real figure there was 96 in 100. It now says "more than 9 times in 10".
