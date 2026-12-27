@@ -6,6 +6,16 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.80 · 27 Dec 2026: choose how you want to play
+- **Added** a switch under the suggested word in Guess word, in Quick and Step by step, for Words With Friends and Wordle. It's remembered on your phone.
+  - **Play it safe** (what you get unless you change it) may suggest a word that can't be the answer when that narrows things down. With BLAST, FLASK and GLASS left it says ABACK, which shows which one it is.
+  - **Go for the answer** only suggests words that could be the answer. There it says BLAST. If more words fit than you have guesses left, it tells you so.
+- This replaces the middle way from 0.79.
+- **Measured** on the same games both ways, Step by step:
+  - 300 Wordle games: solved by the 4th guess 93 in 100 playing safe, 88 going for the answer. Ran out of guesses: none against 2.
+  - 300 Words With Friends games, common words: 3rd guess 85 in 100 against 80. Ran out: none against 1.
+  - 60 Wordle games picked for having many rhyming words: ran out once against 6 times.
+
 ## 0.79 · 27 Dec 2026: possible answers first
 - **Changed** what Guess word suggests from the 4th guess on in Wordle and games like it. With BLAST, FLASK and GLASS left and three guesses to go, it said ABACK, which can't be the answer. Now it says BLAST, because trying them in turn can't run out. A word that can't be the answer only comes up near the end when it's clearly safer.
 - **Added** possible answers next to the early suggestions. When the best word for narrowing things down can't be the answer, it now says "Want one that could be the answer?" and lists up to four.
