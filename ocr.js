@@ -451,6 +451,7 @@ async function readGuess(file){
  const game=all.length?(all.filter(c=>c.pol>0).length>all.length/2?'wordle':'wwf'):'wwf';
  const state=c=>{const k=c.k;if(game==='wwf')return k===3||k===2?1:k===4?2:0;return k===4||k===2?2:k===3||k===5?1:0};
  const out={game,rows:good.map(r=>({w:r.map(c=>c.ch).join(''),c:r.map(state),alt:r.map(c=>c.alt)}))};
+ if(game==='wwf'&&good.length)try{const ks=readKeys(D,L,W,H,good[good.length-1][0].cy+good[good.length-1][0].h);if(ks)out.keys=ks}catch(e){}
  // a gap where a row should be: something covers it
  const size=all.length?med(all.map(c=>c.h)):0,ys=good.map(r=>r[0].cy);
  if(good.length>1){const p=med(ys.slice(1).map((y,i)=>y-ys[i]));out.gap=ys.slice(1).some((y,i)=>y-ys[i]>1.5*p);out.pitch=p}
@@ -466,6 +467,27 @@ async function readGuess(file){
   // the 3-star target: "Score 69 pts to earn", the number near the middle of the bar above the board
   try{const sq=uniq.filter(c=>c.bonus||c.empty),top=good.length?good[0][0].cy-good[0][0].h/2:Math.min(...(sq.length?sq:uniq).map(c=>c.cy-c.h/2)); /* blank board: the top of the squares, not of some other shape above them */out.target=readTarget(L,W,H,Math.max(0,Math.round(top-.6*W)),Math.round(top-.05*W))}catch(e){}
  }
+ return out}
+// the game's own keyboard: which letters it has greyed out. The keys sit in three rows centred on the screen (10, 9 and 7 plus delete), so the white ones
+// give the spacing and the rest follow. Returns {grey,open} or null when the keyboard isn't clearly there
+function readKeys(D,L,W,H,y0){
+ y0=Math.round(y0);const m=new Uint8Array(W*H);
+ for(let y=y0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x,i=p*4,mx=Math.max(D[i],D[i+1],D[i+2]),mn=Math.min(D[i],D[i+1],D[i+2]);if(mn>222&&mx-mn<16)m[p]=1}
+ const keys=comps(m,W,H,0,y0,W,H).out.filter(c=>c.w>.03*W&&c.w<.12*W&&c.h>.7*c.w&&c.h<2*c.w&&c.n>.45*c.w*c.h).map(c=>({...c,cx:c.x+c.w/2,cy:c.y+c.h/2}));
+ if(keys.length<8)return null;
+ const h=keys.map(c=>c.h).sort((a,b)=>a-b)[keys.length>>1],rows=[];
+ for(const c of keys.filter(c=>Math.abs(c.h-h)<.2*h).sort((a,b)=>a.cy-b.cy)){const r=rows.find(r=>Math.abs(r.cy-c.cy)<.3*h);if(r)r.k.push(c);else rows.push({cy:c.cy,k:[c]})}
+ const good=rows.filter(r=>r.k.length>=2);if(good.length!==3)return null;
+ const gaps=[];for(const r of good){r.k.sort((a,b)=>a.cx-b.cx);r.k.slice(1).forEach((c,i)=>gaps.push(c.cx-r.k[i].cx))}
+ const p=Math.min(...gaps),pit=gaps.filter(g=>g<1.3*p).sort((a,b)=>a-b),pitch=pit[pit.length>>1];
+ const kw=keys[0].w,out={grey:'',open:''};
+ for(const [r,[ls,n]] of [['QWERTYUIOP',10],['ASDFGHJKL',9],['ZXCVBNM',8]].map((v,i)=>[good[i],v])){
+  // the white keys must land on the places worked out from the centre, or this isn't the layout we think it is
+  const at=i=>W/2+(i-(n-1)/2)*pitch;for(const c of r.k){const i=(c.cx-W/2)/pitch+(n-1)/2;if(Math.abs(i-Math.round(i))>.2)return null}
+  for(let i=0;i<ls.length;i++){const cx=at(i),cs=[[],[],[]];
+   for(let y=Math.round(r.cy-.36*h);y<r.cy+.36*h;y+=2)for(let x=Math.round(cx-.36*kw);x<cx+.36*kw;x+=2){const q=(y*W+x)*4;for(let j=0;j<3;j++)cs[j].push(D[q+j])}
+   const [R,G,B]=cs.map(a=>a.sort((u,v)=>u-v)[a.length>>1]),mx=Math.max(R,G,B),mn=Math.min(R,G,B);
+   if(mn>215&&mx-mn<24)out.open+=ls[i];else if(B===mx&&B-R>40&&B>190)out.grey+=ls[i]}}
  return out}
 function readTarget(L,W,H,y0,y1){
  digitTemplates();const m=new Uint8Array(W*H);for(let y=y0;y<y1;y++)for(let x=0;x<W;x++){const p=y*W+x;if(L[p]>200)m[p]=1}
