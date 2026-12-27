@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.82 · 27 Dec 2026: helps you use your eyes
+- In Guess the Word, an eye rules out two letters that aren't in the answer. Players only have a couple, and after that they cost coins.
+- **Added** a tip when two or more words tie on your 3rd guess: use an eye now, and what to play depending on what it rules out. For PLANK and FLANK it says one eye settles it about 1 time in 7. On your last guess with several words left, it also says coins might be worth it. It doesn't suggest coins anywhere else.
+- **Added** a box for the letters your eye ruled out, under the suggested word. A phone screenshot fills it in by itself from the greyed keys on the game's keyboard. On iPad the keyboard isn't read, so type them in.
+- **Checked** the keyboard reading on every saved phone screenshot with guesses on it: no letter was wrongly marked. Letters greyed by an eye were tested on a made-up picture, because there's no real screenshot of one yet.
+- **Worked out** from 896 puzzles using the 112 real answers: with two words tied you're right 50 times in 100, 59 after one eye and 67 after two.
+
 ## 0.81 · 27 Dec 2026: learns from 112 real answers
 - **Learned** from a club's shared Guess the Word results: 106 answers from 30 November to 27 December, plus 6 we already knew. Every one was in the dictionary.
 - 97 of the 112 were ordinary words. Only 3 were plain plurals or past tenses from the everyday list, though WordWise treated about 1,400 of those as just as likely.
