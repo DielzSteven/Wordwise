@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.78 · 27 Dec 2026: gets out of rhyme traps
+- **Changed** what Guess word does from the 4th guess on. In a puzzle where the answer was BASTS, CASTS, FASTS and MASTS fit too, and WordWise would have tried them one by one, often to the 6th guess. In 5 of 60 test games it ran out. Now it plans to the last guess: when trying them in turn could use up your guesses, it suggests a word that tells them apart, like WOMBS, and says why.
+- It also counts less common words when it plans those guesses. 2 of the 10 real answers we know (TRANK and BASTS) were less common words.
+- **Checked** on BASTS with every position of the bonus squares and many first words: solved by the 5th guess in 148 of 160 games and on the 6th in the other 12. Before, 99 of the 160 took all 6 guesses and 5 more ran out.
+- **Checked** on the same 800 Words With Friends games as before: 3 stars as often as before (85 in 100 for common words, 58 for less common ones). On 400 Wordle games, about the same as before, and none took 6 guesses.
+- Still a limit: when several words rhyme and score the same, nobody can be sure of the 3rd guess.
+
 ## 0.77 · 27 Dec 2026: no more odd words near the end, and a nudge to reload
 - **Changed** what Guess word suggests when 3 to 6 words are left. After FOCUS and CARLE in a Wordle it said ABATE, which couldn't be the answer, when REACH and REACT were still possible. It now plays a word that could be the answer unless another word clearly saves guesses, and it lists the words that are left. If it does suggest a word that isn't the answer, it says so and why.
 - That ABATE came from having Words With Friends selected, or from a page left open since before 0.74. Wordle mode already said REACH.

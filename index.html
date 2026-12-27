@@ -1353,6 +1353,30 @@ function gwBon(){
  $('gwrows').innerHTML=GROWN.map((m,i)=>`<button data-row="${i}" aria-pressed="${GS.row===i}">${i+1}<small>${m}</small></button>`).join('');
  $('gwbs').innerHTML=GS.b.map((v,i)=>`<button data-b="${i}" class="b${v}" aria-label="Spot ${i+1}: ${v===3?'triple letter':v===2?'double letter':'no bonus'}">${v===3?'TL':v===2?'DL':i+1}</button>`).join('')}
 let gwLast=null; // the words that score the target on row 3, for the Quick card
+// the last guesses. R: every word that still fits, with how likely it is (about 1 real answer in 5 has been a less common word). Picks the guess with the lowest
+// cost to the end, where later rows cost more (fewer stars) and running out costs the most (the streak). True if it wrote a suggestion
+const GWCOST=[0,0,0,0,1,2,4,14]; // by the row it's solved on; the last is not solved
+function gwEnd(c,r,b3){const wl=GS.wl,base=wl?(c.length?c:r):c.concat(r),row=GS.r.length+1;
+ if(base.length<2||base.length>60||row>6||(wl&&base.length<3)||(!r.length&&base.length<3))return false;
+ const cs=new Set(c),W=new Map(base.map(w=>[w,cs.has(w)||wl?(WLODD.has(w)?.6:1):.25])),R=base.slice().sort((a,b)=>W.get(b)-W.get(a)),pool=wl?GC5:[...GALL];
+ const sum=a=>{let q=0;for(const w of a)q+=W.get(w);return q};
+ const split=(g,A)=>{const m=new Map();for(const a of A){if(a===g)continue;const p=gwPat(g,a),e=m.get(p);if(e)e.push(a);else m.set(p,[a])}return m};
+ // trying them one after another from this row, the likeliest first
+ const line=(A,at)=>{let q=0;for(let i=0;i<A.length;i++)q+=W.get(A[i])*GWCOST[Math.min(7,at+i)];return q};
+ const one=(g,A,at)=>{let q=W.has(g)&&A.includes(g)?W.get(g)*GWCOST[at]:0;for(const G of split(g,A).values())q+=line(G,at+1);return q};
+ const best=(A,at)=>{let k=line(A,at);if(A.length<3||at>=6)return k;for(const g of pool){const q=one(g,A,at);if(q<k)k=q}return k};
+ let rank;if(row===6)rank=[[R[0],0]];
+ else{rank=[];const own=new Set(R);for(const g of new Set([...R,...pool]))rank.push([g,one(g,R,row)-(own.has(g)?1e-6*(1+W.get(g)):0)]);rank.sort((a,b)=>a[1]-b[1]);
+  if(row===4&&rank[0][1]>0){rank=[...rank.slice(0,12),...rank.filter(x=>own.has(x[0])).slice(0,6)].map(([g])=>{let q=own.has(g)?W.get(g)*GWCOST[row]:0;for(const G of split(g,R).values())q+=G.length<3?line(G,row+1):best(G,row+1);return[g,q-(own.has(g)?1e-6*(1+W.get(g)):0)]}).sort((a,b)=>a[1]-b[1])}}
+ // a word that could be the answer wins unless the other one is clearly safer
+ const all=sum(R),mine=rank.find(x=>W.has(x[0]));let g=rank[0][0];if(mine&&mine[1]-rank[0][1]<.12*all)g=mine[0];
+ const sp=split(g,R),most=Math.max(0,...[...sp.values()].map(x=>x.length)),rare=R.filter(w=>!cs.has(w)),x=esc(g),own=W.has(g),
+  names=R.slice(0,8).map(esc),list=R.length>8?names.join(', ')+` and ${R.length-8} more`:names.slice(0,-1).join(', ')+' and '+names[names.length-1];
+ let t=row===6?`It's your last guess, so play a word that could be the answer. ${R.length} still fit: ${list}.`
+  :own?`${R.length} words still fit: ${list}. ${x} could be the answer. If it's wrong, its colours will ${most===1?'tell you which of the others it is':'narrow down the others'}.`
+  :`${x} isn't the answer, but play it anyway. ${R.length} words still fit: ${list}. They're so alike that trying them one by one could use up your guesses. The colours you get from ${x} will ${most===1?'tell you which one it is':'narrow them down'}.`;
+ if(!wl&&c.length&&rare.length&&!b3&&gwOn()&&GS.t>0)t+=`<br>Next time, also read a screenshot taken <i>before</i> your 3rd guess, while row 3 still shows its TL and DL squares: WordWise then knows which words score the target.`;
+ $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${x}</b><br>`+t;return true}
 function gwSolve(){
  if(!GC5){$('gwhead').textContent='Loading words…';return}
  const my=++gwJob,ok=gwRule();
@@ -1390,6 +1414,8 @@ function gwSolve(){
   $('gwfreq').innerHTML=fr.map(([l,v])=>{const p=Math.round(100*v/cand.length);return`<div class="gwfr${known.has(l)?' k':''}" role="img" aria-label="${l}: in ${p}% of words"><span>${l}</span><i style="width:${Math.max(2,p)}%"></i><small>${p}%</small></div>`}).join('')}
  $('gwmore').hidden=n<=lim;$('gwmore').textContent=`Show all ${n.toLocaleString()}`;
  $('gwpick').hidden=true;
+ // from the 4th guess on, plan to the end: CASTS, FASTS, MASTS and BASTS tried one by one can use up every guess, when one word would tell them apart
+ if(!blank&&GS.r.length>=3&&gwEnd(c,r,b3))return;
  // one or two words left: just say which to play
  // on row 3 the word that scores the target comes before every other rule: it's the only way to 3 stars, however few words are left
  const star=r3&&hits.length>0&&n>1;
