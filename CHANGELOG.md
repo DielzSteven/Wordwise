@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.79 · 27 Dec 2026: possible answers first
+- **Changed** what Guess word suggests from the 4th guess on in Wordle and games like it. With BLAST, FLASK and GLASS left and three guesses to go, it said ABACK, which can't be the answer. Now it says BLAST, because trying them in turn can't run out. A word that can't be the answer only comes up near the end when it's clearly safer.
+- **Added** possible answers next to the early suggestions. When the best word for narrowing things down can't be the answer, it now says "Want one that could be the answer?" and lists up to four.
+- **Fixed** a reason that wasn't always true: it only says trying words one by one could use up your guesses when it really could.
+- **Changed** the wording when it reads a game that looks like Wordle: "Read 2 guesses from Wordle or a game like it".
+- **Checked** on the same 300 Wordle games before and after: 93 in 100 by the 4th guess both times. Always suggesting a possible answer, even early on, brought that down to 88, so early on it still puts the best narrowing word first.
+
 ## 0.78 · 27 Dec 2026: gets out of rhyme traps
 - **Changed** what Guess word does from the 4th guess on. In a puzzle where the answer was BASTS, CASTS, FASTS and MASTS fit too, and WordWise would have tried them one by one, often to the 6th guess. In 5 of 60 test games it ran out. Now it plans to the last guess: when trying them in turn could use up your guesses, it suggests a word that tells them apart, like WOMBS, and says why.
 - It also counts less common words when it plans those guesses. 2 of the 10 real answers we know (TRANK and BASTS) were less common words.
