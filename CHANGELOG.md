@@ -6,6 +6,18 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.81 · 27 Dec 2026: learns from 112 real answers
+- **Learned** from a club's shared Guess the Word results: 106 answers from 30 November to 27 December, plus 6 we already knew. Every one was in the dictionary.
+- 97 of the 112 were ordinary words. Only 3 were plain plurals or past tenses from the everyday list, though WordWise treated about 1,400 of those as just as likely.
+- **Changed** which words Guess word tries first for Words With Friends: plain plurals, past tenses and odd words now come after ordinary ones, as they already did for Wordle. They're still listed.
+- **Moved** 399 familiar words, like DAUNT, AFIRE, EMAIL and JOUST, from the less common list to the everyday one, for all the games.
+- **Measured** in the app on the 112 real answers, 3 times each with random first words and bonus squares. Answer by the 3rd guess:
+  - Step by step: 89 in 100, from 84
+  - Quick: 74 in 100, from 72
+  - Six of the moved words were answers in the same set, which flatters this. Without them: Step by step 88 from 86, Quick 73 both times.
+  - No game ran out of guesses.
+- The two opening words in Quick are unchanged. The best pair found would add only about 1 in 100.
+
 ## 0.80 · 27 Dec 2026: choose how you want to play
 - **Added** a switch under the suggested word in Guess word, in Quick and Step by step, for Words With Friends and Wordle. It's remembered on your phone.
   - **Play it safe** (what you get unless you change it) may suggest a word that can't be the answer when that narrows things down. With BLAST, FLASK and GLASS left it says ABACK, which shows which one it is.
