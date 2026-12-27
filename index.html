@@ -427,7 +427,7 @@ details.sect .sbody{padding:0 12px 12px}
 .gwft summary::-webkit-details-marker{display:none}.gwft summary::after{content:"+";margin-left:auto;color:var(--acc);font-size:20px}.gwft[open] summary::after{content:"−"}
 .gwpick{background:var(--soft);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-weight:600}.gwsug button,.gwsug span{font:inherit;cursor:pointer}
 #gw.quick>*:not(.q){display:none!important}#gw:not(.quick)>.qo{display:none!important}#gw.quick .gwstep,#gw.quick.none>#gwgs,#gw.quick #gwex{display:none}
-.gwqg{border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:14px;background:color-mix(in srgb,var(--soft) 50%,transparent)}#wnew{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;margin:auto;max-width:440px;min-height:52px;padding:14px 18px;border:0;border-radius:16px;background:#ffd84d;color:#3d2a00;font:inherit;font-size:16px;cursor:pointer;box-shadow:0 6px 24px #0006}#wnew[hidden]{display:none}#wnew b{text-decoration:underline}.gwqg>b,.gwqg>div>b{font-size:18px}.gwpair{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.gwpair b{background:var(--acc);color:#fff;border-radius:12px;padding:6px 14px;font-size:20px;letter-spacing:3px}#gw.wl .wwfo,#gw:not(.wl) .wlo{display:none!important}
+.gwqg{border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:14px;background:color-mix(in srgb,var(--soft) 50%,transparent)}#gwsty{margin-top:12px;border:1px solid var(--line);border-radius:18px;padding:12px 14px}#gwsty[hidden]{display:none}#gwsty>b{display:block;margin-bottom:8px;font-size:15px}#gwsty p{margin:8px 0 0;font-size:14px;color:var(--mute)}#wnew{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;margin:auto;max-width:440px;min-height:52px;padding:14px 18px;border:0;border-radius:16px;background:#ffd84d;color:#3d2a00;font:inherit;font-size:16px;cursor:pointer;box-shadow:0 6px 24px #0006}#wnew[hidden]{display:none}#wnew b{text-decoration:underline}.gwqg>b,.gwqg>div>b{font-size:18px}.gwpair{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.gwpair b{background:var(--acc);color:#fff;border-radius:12px;padding:6px 14px;font-size:20px;letter-spacing:3px}#gw.wl .wwfo,#gw:not(.wl) .wlo{display:none!important}
 .gwcau{margin-top:12px;background:#fff1cc;color:#3d2a00;border:1.5px solid #e0a100;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}#gwcau{padding:0 14px;margin-bottom:0}#gwcau[open]{padding-bottom:12px}#gwcau summary{font-size:16px;font-weight:800;cursor:pointer;padding:12px 0;color:#3d2a00}#gwcau summary::after{color:#3d2a00}#gwcau p{color:#3d2a00;padding:0;margin:0 0 6px;font-size:15px}.gwcau p{margin:6px 0 0}.gwcau .gwgot{display:block;border:0;font:inherit;font-weight:800;cursor:pointer;margin-top:10px;background:#3d2a00;color:#fff;text-decoration:none;border-radius:20px;padding:10px 20px;min-height:44px}.gwcau p button{border:0;background:none;padding:0;font:inherit;font-weight:800;color:inherit;text-decoration:underline;cursor:pointer}
 .gwqa{background:var(--acc);color:#fff;border-radius:20px;padding:16px 18px;margin:14px 0;font-weight:600}.gwqa[hidden]{display:none}.gwqa small{display:block;font-size:15px;opacity:.92}.gwqa>b{display:block;font-size:42px;line-height:1.15;letter-spacing:6px;font-weight:800;margin:2px 0 6px}.gwqa p{margin:0 0 6px;font-size:15px;line-height:1.45}.gwqa p:last-child{margin:0}
 .gwplayed{display:flex;width:100%;margin-top:10px;min-height:44px;font-size:16px}
@@ -470,6 +470,7 @@ details.sect .sbody{padding:0 12px 12px}
 <div class="gwask q" id="gwask" hidden><label for="gwaskin"><b>Type the 3-star target here</b>It's the number at the top of the game: Score <b class="n">72</b> pts to earn ★★★. <span id="gwaskwhy">I couldn't read it, and without it I can't tell which word scores 3 stars.</span></label><div class="gwaskrow"><input type="number" id="gwaskin" min="3" max="999" inputmode="numeric" placeholder="?" aria-label="3-star target"><span>points</span></div><p class="gwaskmsg" id="gwaskmsg" role="status"></p><button type="button" class="gwskip" id="gwskip" hidden>Playing Wordle? Tap here to switch</button></div>
 <div class="gwask q" id="gwb3" hidden><label><b>Now copy row 3's bonus squares</b>Look at row 3 in your game. Tap a square here once for DL, twice for TL, to match it.</label><div class="gwbs gwb3b" id="gwb3b"></div><p class="gwaskmsg" id="gwb3msg" role="status"></p></div>
 <div class="gwqa q qo" id="gwqa" role="status" hidden></div>
+<div class="gwsty q" id="gwsty" hidden><b id="gwstyl">How do you want to play?</b><div class="seg sm" role="tablist" aria-labelledby="gwstyl"><button role="tab" type="button" id="gs1" aria-selected="true">Play it safe</button><button role="tab" type="button" id="gs2" aria-selected="false">Go for the answer</button></div><p id="gwstyh"></p></div>
 <div class="gwsec q" id="gwgs"><label class="fl" for="gwin">Your guesses</label><div id="gwtype" hidden><p class="gwhint"><b>Played a word that isn't suggested above?</b> Type it and tap Add. Then tap each letter until it's the same colour as in your game: grey, then yellow, then green.</p>
 <div class="gwin"><input type="text" id="gwin" maxlength="5" autocomplete="off" spellcheck="false" placeholder="like CRANE" aria-label="A word you guessed"><button class="btn" id="gwadd">Add</button></div>
 <p class="gwhint" id="gwinmsg" role="status" style="margin-top:6px"></p></div>
@@ -1356,10 +1357,12 @@ let gwLast=null; // the words that score the target on row 3, for the Quick card
 // the last guesses. R: every word that still fits, with how likely it is (about 1 real answer in 5 has been a less common word). Picks the guess with the lowest
 // cost to the end, where later rows cost more (fewer stars) and running out costs the most (the streak). True if it wrote a suggestion
 const GWNEAR=.15;
+// how someone likes to play. safe: a word that can't be the answer is fine if it protects the streak. win: only words that could be the answer
+let GWSAFE=true;try{GWSAFE=localStorage.getItem('gw-style')!=='win'}catch(e){}
 const GWCOST=[0,0,0,0,1,2,4,14],WLCOST=[0,0,0,0,1,2,3,14]; // by the row it's solved on; the last is not solved. Wordle has no stars, so there only running out is worse
-function gwEnd(c,r,b3){const wl=GS.wl,GC=wl?WLCOST:GWCOST,base=wl?(c.length?c:r):c.concat(r),row=GS.r.length+1;
+function gwEnd(c,r,b3){const wl=GS.wl,GC=wl&&!GWSAFE?WLCOST:GWCOST,base=wl?(c.length?c:r):c.concat(r),row=GS.r.length+1;
  if(base.length<2||base.length>60||row>6||(wl&&base.length<3)||(!r.length&&base.length<3))return false;
- const cs=new Set(c),W=new Map(base.map(w=>[w,cs.has(w)||wl?(WLODD.has(w)?.6:1):.25])),R=base.slice().sort((a,b)=>W.get(b)-W.get(a)),pool=wl?GC5:[...GALL];
+ const cs=new Set(c),W=new Map(base.map(w=>[w,cs.has(w)||wl?(WLODD.has(w)?.6:1):.25])),R=base.slice().sort((a,b)=>W.get(b)-W.get(a)),pool=!GWSAFE?R:wl?GC5:[...GALL];
  const sum=a=>{let q=0;for(const w of a)q+=W.get(w);return q};
  const split=(g,A)=>{const m=new Map();for(const a of A){if(a===g)continue;const p=gwPat(g,a),e=m.get(p);if(e)e.push(a);else m.set(p,[a])}return m};
  // trying them one after another from this row, the likeliest first
@@ -1370,12 +1373,13 @@ function gwEnd(c,r,b3){const wl=GS.wl,GC=wl?WLCOST:GWCOST,base=wl?(c.length?c:r)
  else{rank=[];const own=new Set(R);for(const g of new Set([...R,...pool]))rank.push([g,one(g,R,row)-(own.has(g)?1e-6*(1+W.get(g)):0)]);rank.sort((a,b)=>a[1]-b[1]);
   if(row===4&&rank[0][1]>0){rank=[...rank.slice(0,12),...rank.filter(x=>own.has(x[0])).slice(0,6)].map(([g])=>{let q=own.has(g)?W.get(g)*GC[row]:0;for(const G of split(g,R).values())q+=G.length<3?line(G,row+1):best(G,row+1);return[g,q-(own.has(g)?1e-6*(1+W.get(g)):0)]}).sort((a,b)=>a[1]-b[1])}}
  // a word that could be the answer wins unless the other one is clearly safer
- const all=sum(R),mine=rank.find(x=>W.has(x[0]));let g=rank[0][0];if(mine&&mine[1]-rank[0][1]<(wl?.2:.12)*all)g=mine[0];
+ const all=sum(R),mine=rank.find(x=>W.has(x[0]));let g=rank[0][0];if(mine&&mine[1]-rank[0][1]<(wl?.05:.12)*all)g=mine[0];
  const sp=split(g,R),most=Math.max(0,...[...sp.values()].map(x=>x.length)),rare=R.filter(w=>!cs.has(w)),x=esc(g),own=W.has(g),
   names=R.slice(0,8).map(esc),list=R.length>8?names.join(', ')+` and ${R.length-8} more`:names.slice(0,-1).join(', ')+' and '+names[names.length-1];
  let t=row===6?`It's your last guess, so play a word that could be the answer. ${R.length} still fit: ${list}.`
   :own?`${R.length} words still fit: ${list}. ${x} could be the answer. If it's wrong, its colours will ${most===1?'tell you which of the others it is':'narrow down the others'}.`
   :`${x} isn't the answer, but play it anyway. ${R.length} words still fit: ${list}. ${R.length>7-row?"They're so alike that trying them one by one could use up your guesses.":"It's the quickest way to tell them apart."} The colours you get from ${x} will ${most===1?'tell you which one it is':'narrow them down'}.`;
+ if(!GWSAFE&&row<6&&R.length>7-row)t+=` More words fit than you have guesses left, so if you have a streak to protect, switch to Play it safe here.`;
  if(!wl&&c.length&&rare.length&&!b3&&gwOn()&&GS.t>0)t+=`<br>Next time, also read a screenshot taken <i>before</i> your 3rd guess, while row 3 still shows its TL and DL squares: WordWise then knows which words score the target.`;
  $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${x}</b><br>`+t;return true}
 function gwSolve(){
@@ -1433,7 +1437,7 @@ function gwSolve(){
  if(cand.length>2&&cand.length<=6&&!star&&!(on&&T>0&&GS.row===1)){const left=6-GS.r.length,b4=new Int32Array(243);let best=null,bk=1e9;
   const key=(g,own)=>{b4.fill(0);for(const a of cand)if(a!==g)b4[gwPat(g,a)]++;let k=0,most=0;for(let i=0;i<243;i++){const z=b4[i];if(z){k+=z*(z+1)/2+(left===2?100*(z-1):0);if(z>most)most=z}}return[k-(own?.5:0)+(WLODD.has(g)?.25:0),most]};
   for(const g of cand){const [k,m]=key(g,true);if(k<bk){bk=k;best={g,own:true,m}}}
-  for(const g of (GS.wl?GC5:GALL)){const [k,m]=key(g,cand.includes(g));if(k<bk){bk=k;best={g,own:false,m}}}
+  if(GWSAFE)for(const g of (GS.wl?GC5:GALL)){const [k,m]=key(g,cand.includes(g));if(k<bk){bk=k;best={g,own:false,m}}}
   const lst=a=>a.slice(0,-1).join(', ')+' and '+a[a.length-1],x=esc(best.g);
   $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${x}</b><br>`+(best.own?`${cand.length} words are left: ${esc(lst(cand))}. ${x} is the best one to try first. If it's wrong, its colours will ${best.m===1?'tell you which of the others it is':'narrow down the others'}.`:`${x} isn't the answer, but it helps you find it. ${cand.length} words are left: ${esc(lst(cand))}. The colours you get from ${x} will ${best.m===1?'tell you which one it is':'narrow them down'}.`);return}
  if(cand.length<=2&&!star)return;
@@ -1462,12 +1466,13 @@ function gwSolve(){
    const H=lays.map(L=>cand.filter(w=>sum(w,L)===t3)),tot=H.reduce((q,h)=>q+h.length,0);
    if(tot){const seen=new Set(),rank=[];
     for(const g of GALL){let ok=0;for(const h of H){if(!h.length)continue;seen.clear();for(const w of h)seen.add(gwPat(g,w));ok+=seen.size}rank.push([g,ok])}
+    if(!GWSAFE){const cs=new Set(cand);rank.splice(0,rank.length,...rank.filter(x=>cs.has(x[0])))}
     rank.sort((x,y)=>y[1]-x[1]);const best=rank[0][1],tied=rank.filter(x=>x[1]>=best-0.5).slice(0,60).map(x=>x[0]),cset=new Set(cand),b3=new Int32Array(243);
     const spread=g=>{b3.fill(0);for(const w of cand)b3[gwPat(g,w)]++;let q=0;for(let i=0;i<243;i++)q+=b3[i]*b3[i];return q-(cset.has(g)?.5:0)};
     tied.sort((x,y)=>spread(x)-spread(y));const pick=tied[0],others=[...tied.slice(1),...rank.slice(0,8).map(x=>x[0])].filter((w,i,a)=>w!==pick&&a.indexOf(w)===i).slice(0,4),pc=Math.round(10*best/tot),odds=pc>=8?'usually':'often';
-    $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(pick)}</b><br>It gives the best chance of 3 stars. The ${T}-point target means the answer's letters add up to ${t3} on row 3, counting its TL and DL. After ${esc(pick)}, ${odds} only one everyday word fits that on row 3. If two fit, it's a toss-up between them. Other good picks:<div class="gwsug">${others.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;return}}
+    $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${esc(pick)}</b><br>${GWSAFE?'It gives the best chance of 3 stars.':'It could be the answer, and of the words that could, it gives the best chance of 3 stars.'} The ${T}-point target means the answer's letters add up to ${t3} on row 3, counting its TL and DL. After ${esc(pick)}, ${odds} only one everyday word fits that on row 3. If two fit, it's a toss-up between them. Other good picks:<div class="gwsug">${others.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;return}}
   const sample=cand.length>300?cand.filter((_,i)=>i%Math.ceil(cand.length/300)===0):cand;
-  const pool=cand.length<=250?(GS.wl?GC5:[...GALL]):GC5.map(w=>[w,sc(w)]).sort((a,b)=>b[1]-a[1]).slice(0,400).map(x=>x[0]);
+  const pool=!GWSAFE?cand:cand.length<=250?(GS.wl?GC5:[...GALL]):GC5.map(w=>[w,sc(w)]).sort((a,b)=>b[1]-a[1]).slice(0,400).map(x=>x[0]);
   const cset=new Set(cand),buck=new Int32Array(243);let top=[];
   for(const g of pool){buck.fill(0);for(const a of sample)buck[gwPat(g,a)]++;
    let e=0;for(let i=0;i<243;i++)if(buck[i]){const p=buck[i]/sample.length;e-=p*Math.log2(p)}
@@ -1481,10 +1486,10 @@ function gwSolve(){
   const exp=w=>{buck.fill(0);for(const a of sample)buck[gwPat(w,a)]++;let s=0;for(let i=0;i<243;i++)s+=buck[i]*buck[i];return Math.max(1,Math.round(s/sample.length*cand.length/sample.length))};
   const e0=exp(top[0][0]);
   $('gwpick').hidden=false;
-  $('gwpick').innerHTML=blank?`<b>A good first guess: ${esc(top[0][0])}</b><br>It uses the letters most common in 5-letter words, so whatever colours come back, they rule out a lot. Other good starts:<div class="gwsug">${top.slice(1).map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>`:`<b>Try next: ${esc(top[0][0])}</b><br>Of the ${cand.length.toLocaleString()} ${c.length?'likely answers':'words'} that still fit, it rules out the most: after it, about ${e0} word${e0>1?'s are':' is'} left on average.${cand.includes(top[0][0])?' It could also be the answer.':` It isn't one of them: it's just the fastest way to narrow them down.`} ${mayb.length?'Want one that could be the answer? Try:':'Other good picks:'}<div class="gwsug">${(mayb.length?mayb:top.slice(1)).map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>`;
+  $('gwpick').innerHTML=blank?`<b>A good first guess: ${esc(top[0][0])}</b><br>It uses the letters most common in 5-letter words, so whatever colours come back, they rule out a lot. Other good starts:<div class="gwsug">${top.slice(1).map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>`:`<b>Try next: ${esc(top[0][0])}</b><br>Of the ${cand.length.toLocaleString()} ${c.length?'likely answers':'words'} that still fit, ${GWSAFE?'it rules out the most':"it's the one that narrows things down best"}: after it, about ${e0} word${e0>1?'s are':' is'} left on average.${cand.includes(top[0][0])?' It could also be the answer.':` It isn't one of them: it's just the fastest way to narrow them down.`} ${mayb.length?'Want one that could be the answer? Try:':'Other good picks:'}<div class="gwsug">${(mayb.length?mayb:top.slice(1)).map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>`;
  },30);
 }
-const gwRender=()=>{gwAll=false;gwGameDraw();gwSolve();gwSave();gwAskDraw();gwQDraw()};
+const gwRender=()=>{gwAll=false;gwGameDraw();gwSolve();gwSave();gwAskDraw();gwStyDraw();gwQDraw()};
 // typed guesses: the row you're on follows how many you've typed, and a new row starts with no bonus squares
 function gwRowSync(){const nr=Math.min(5,GS.r.length);if(nr!==GS.row){GS.row=nr;GS.b=[0,0,0,0,0]}}
 // the yellow boxes: ask for the target, then (when typing) row 3's squares. A screenshot reads the squares itself
@@ -1498,6 +1503,12 @@ function setGame(wl){if(!!GS.wl===wl)return;const key=GS.r.map(x=>x.w).join();GS
  else if(GS.r.length){GS.src='type';gwRowSync()} // so it asks for the 3-star target
  $('gwscan').textContent='';gwFill();gwRender()}
 gwGameDraw();$('gg1').onclick=()=>setGame(false);$('gg2').onclick=()=>setGame(true);
+// the switch between the two ways to play, just under the suggested word
+function gwStyDraw(){const n=GS.r.length,box=$('gwsty'),at=GQ?$('gwqa'):$('gwpick');box.hidden=!n||n>5||GS.r[n-1].c.every(x=>x===2);if(at.nextElementSibling!==box)at.after(box);
+ $('gs1').setAttribute('aria-selected',GWSAFE);$('gs2').setAttribute('aria-selected',!GWSAFE);
+ $('gwstyh').textContent=GWSAFE?"Sometimes gives you a word that can't be the answer, to narrow things down. Best if you have a streak to protect.":"Only gives you words that could be the answer. Every guess can win, but you're a bit more likely to run out of guesses."}
+const setSty=v=>{GWSAFE=v;try{localStorage.setItem('gw-style',v?'safe':'win')}catch(e){}gwRender()};
+$('gs1').onclick=()=>setSty(true);$('gs2').onclick=()=>setSty(false);
 function gwAskDraw(){const n=GS.r.length,solved=n>0&&GS.r[n-1].c.every(x=>x===2),typed=GS.src==='type',live=!GS.wl&&!solved&&n<6;
  const box=$('gwask'),inp=$('gwaskin');
  // typing: show the boxes just under your guesses, where you're looking; a screenshot: just under its message
@@ -1540,7 +1551,7 @@ $('gm1').onclick=()=>setGMode('scan');$('gm2').onclick=()=>{setGMode('type');$('
 let GQ=true;
 function setGQ(q){GQ=q;try{localStorage.setItem('gw-quick',q?'1':'0')}catch(e){}
  $('gw').classList.toggle('quick',q);$('gq1').setAttribute('aria-selected',q);$('gq2').setAttribute('aria-selected',!q);
- if(q){$('gwdrop').hidden=false;$('gwscan').hidden=false}else setGMode(GMODE);gwQDraw()}
+ if(q){$('gwdrop').hidden=false;$('gwscan').hidden=false}else setGMode(GMODE);gwStyDraw();gwQDraw()}
 // the Quick card: the word in big letters and a short reason, from what Try next worked out
 function gwQDraw(){const el=$('gwqa'),p=$('gwpick'),n=GS.r.length;if(!el)return;$('gw').classList.toggle('none',!n);
  const w=p.hidden?'':((p.querySelector('b')||{}).textContent||'').match(/([A-Z]{5})$/),x=w&&w[1];
@@ -1554,7 +1565,7 @@ function gwQDraw(){const el=$('gwqa'),p=$('gwpick'),n=GS.r.length;if(!el)return;
  else{const c=p.cloneNode(true);c.querySelectorAll('button,.gwsug').forEach(e=>e.remove());const b=c.querySelector('b');if(b)b.remove();t=`<p>${c.innerHTML.replace(/^(\s*<br>)+/,'').replace(/ Other good picks:\s*$/,'').replace(/ Want one that could be the answer\? Try:\s*$/,()=>{const o=[...p.querySelectorAll('.gwsug span')].map(e=>e.textContent);return o.length?` Want one that could be the answer? Try ${o.length>1?o.slice(0,-1).join(', ')+' or '+o[o.length-1]:o[0]}.`:''})}</p>`;
   if(n<2&&!GS.wl)t+=`<p>Next time, play your 2nd word first: a screenshot just before your 3rd guess tells WordWise the most.</p>`}
  el.innerHTML=`<small>Play this ${n===2?'3rd':n===1?'2nd':n+1+'th'}</small><b>${esc(x)}</b>${t}${n<5?`<p>Not it? Read one more screenshot after your guess.</p>`:''}`;el.hidden=false}
-new MutationObserver(()=>gwQDraw()).observe($('gwpick'),{childList:true,attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>{gwStyDraw();gwQDraw()}).observe($('gwpick'),{childList:true,attributes:true,attributeFilter:['hidden']});
 $('gq1').onclick=()=>setGQ(true);$('gq2').onclick=$('gwtostep').onclick=()=>setGQ(false);
 // the caution opens until it's been read; after Got it, it stays as one line that can be opened again
 $('gwgot').onclick=()=>{$('gwcau').open=false;try{localStorage.setItem('gw-caution','1')}catch(e){}};
