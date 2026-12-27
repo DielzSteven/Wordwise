@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.77 · 27 Dec 2026: no more odd words near the end, and a nudge to reload
+- **Changed** what Guess word suggests when 3 to 6 words are left. After FOCUS and CARLE in a Wordle it said ABATE, which couldn't be the answer, when REACH and REACT were still possible. It now plays a word that could be the answer unless another word clearly saves guesses, and it lists the words that are left. If it does suggest a word that isn't the answer, it says so and why.
+- That ABATE came from having Words With Friends selected, or from a page left open since before 0.74. Wordle mode already said REACH.
+- **Added** a yellow "There's a newer WordWise. Tap to reload" bar when a page has been left open and a newer version is live. Your guesses are kept.
+- **Changed** the link under the 3-star box to "Playing Wordle? Tap here to switch".
+- **Checked** on 400 Wordle games before and after: about the same overall (3.5 guesses on average both times, 51 in 100 by the 3rd guess against 49, 94 by the 4th against 96). On 400 Words With Friends games, still 85 in 100 by the 3rd guess.
+
 ## 0.76 · 26 Dec 2026: Quick gives you two words to open with
 - **Added** two opening words to Guess word's Quick tab for Words With Friends. Play them, take one screenshot before your 3rd guess, and play the word you get: still one trip. Each phone gets one of 14 pairs and keeps it, so you can learn them and not everyone opens the same way.
 - **Why:** a player wanted it quick and still wanted 3 stars. Quick lost most of its stars because of the first two words, not because of using one screenshot.
