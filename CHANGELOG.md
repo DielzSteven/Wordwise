@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.83 · 27 Dec 2026: starts clean when you've been away
+- **Added** a clean start in all five games. If you've been away from WordWise for 30 minutes or more, your last puzzle is cleared, whether you closed the page or left it open. A player asked for this.
+- It isn't cleared the moment you leave, because people hop between the game and WordWise in the middle of a puzzle.
+- A line at the top says it was cleared, with a "Bring it back" button. Settings like Quick, Play it safe and your two opening words stay the same.
+- **Checked** leaving for a moment, for 20 minutes and for 31 minutes, a page left open for 40, and bringing the puzzle back.
+
 ## 0.82 · 27 Dec 2026: helps you use your eyes
 - In Guess the Word, an eye rules out two letters that aren't in the answer. Players only have a couple, and after that they cost coins.
 - **Added** a tip when two or more words tie on your 3rd guess: use an eye now, and what to play depending on what it rules out. For PLANK and FLANK it says one eye settles it about 1 time in 7. On your last guess with several words left, it also says coins might be worth it. It doesn't suggest coins anywhere else.
