@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.87 · 28 Dec 2026: an Android app with a "Last one" button
+- **Added** a test version of WordWise as an Android app. One tap on "Last one" loads your newest screenshot into the game you have open. A website can't do that, because browsers never let a page open photos by itself.
+- The app shows the live site, so it's always the newest version without installing it again.
+- It asks before it can see your photos. It only looks at screenshots, only when you tap, and only WordWise's own page can use it. Screenshots are still read on your phone.
+- The download link is in the questions at the bottom of the page.
+- **Checked** on simulated Android 11 and Android 15 phones with 300 screenshots: about a second from tap to answer. Not yet tried on a real phone.
+
 ## 0.86 · 28 Dec 2026: gets to the answer faster
 - **Fixed** the floating Screenshot button on phones. From far down the page, the slow scroll back up could stop before it reached the answer. It now jumps straight there.
 
