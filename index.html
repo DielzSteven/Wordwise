@@ -1637,7 +1637,8 @@ async function gwScan(f){if(!f)return;if(GMODE!=='scan')setGMode('scan');const s
 // the floating Screenshot and Paste buttons, and Ctrl+V anywhere: whatever game is open reads the picture. Crossword has no reader yet, so they hide there
 const FLY={1:{drop:'drop',at:'wst',ready:()=>$('w1').click(),go:f=>scan(f)},2:{drop:'ldrop',at:'lscan',ready:()=>setLMode('scan'),go:f=>slideScan(f)},4:{drop:'ddrop',at:'dscan',ready:()=>{if(DMODE!=='scan')setDMode('scan')},go:f=>dscan(f)},5:{drop:'gwdrop',at:'gwscan',ready:()=>{if(!GQ&&GMODE!=='scan')setGMode('scan')},go:f=>gwScan(f)}};
 let flyT=0;const flySay=t=>{$('flymsg').textContent=t;$('flymsg').hidden=!t;clearTimeout(flyT);if(t)flyT=setTimeout(()=>flySay(''),6000)};
-const flyTo=id=>{const e=$(id);if(e)scrollTo({top:e.getBoundingClientRect().top+scrollY-84,behavior:'smooth'})};
+// jumps there at once: a long smooth scroll from the bottom of the page is slow on phones, and may never arrive
+const flyTo=id=>{const e=$(id);if(e)scrollTo({top:e.getBoundingClientRect().top+scrollY-84,behavior:'instant'})};
 async function flyRead(f){const g=FLY[TAB];if(!f||!g)return;flySay('');g.ready();flyTo(g.at);await g.go(f)} // the game's own reader then moves to its answer, the same place as when the normal box is used
 $('flyf').onchange=e=>{const f=e.target.files[0];e.target.value='';flyRead(f)};
 document.addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(f=>/^image\//.test(f.type));if(!f)return;if(!FLY[TAB]){return}e.preventDefault();flyRead(f)});
