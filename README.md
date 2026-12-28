@@ -22,6 +22,7 @@ Screenshots are read on the device. Nothing is uploaded.
 | `words.json` | Word list (ENABLE, public domain, about 168,000 words, with slurs removed) |
 | `dict.json`, `words5.json` | Smaller files the site loads, made from `words.json` by `node build-dict.js` |
 | `manifest.webmanifest`, `icons/` | Name and icons for installing WordWise on a phone or computer |
+| `android/` | The Android app: shows the live site and adds the "Last one" button. GitHub builds and tests it when this folder changes. `beta-key.jks` is a public key for test versions only: the Play Store version needs its own private one |
 | `sw.js` | Makes the installed app work offline and receive shared screenshots. It needs no changes when the site is updated |
 
 ## Run it
