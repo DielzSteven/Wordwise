@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.85 · 28 Dec 2026: the floating button lands in the right place
+- **Fixed** where the page goes after you use the floating Screenshot button or Paste. It scrolled past the answer to the "Read 2 guesses" line. Now it lands in exactly the same place as the normal screenshot box: the suggested word, the top picks or the grid.
+- **Ready** for an Android app: a "Last one" button that loads your newest screenshot with one tap. It only shows inside the app, because browsers don't let a website open photos by itself.
+- **Checked** Guess word (Quick and Step by step), Letter dice and Word search: the same spot to the pixel all three ways.
+
 ## 0.84 · 28 Dec 2026: add a screenshot from anywhere on the page
 - **Added** a floating Screenshot button, so you don't have to scroll back up to add the next one. The picture goes to whichever game is open, and the page moves to the result. Works in Guess word, Letter dice, Word search and Slide words.
 - **Added** a Paste button next to it, for a screenshot you've copied. If there's no picture to paste, it says so. On a computer, Ctrl+V works anywhere on the page.

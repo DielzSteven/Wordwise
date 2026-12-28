@@ -277,7 +277,7 @@ details.sect .sbody{padding:0 12px 12px}
 .pick.roll .rl small{display:block;font-size:13px;color:var(--mute);margin-top:2px}.pick.roll .rl .ch{font-size:14px}
 .pick.roll .rl div{background:var(--soft);border-radius:10px;padding:7px 10px;font-weight:600;font-size:14px}
 #totop{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:20;width:48px;height:48px;padding:0;font-size:20px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
-#fly{position:fixed;left:12px;right:72px;bottom:max(14px,env(safe-area-inset-bottom));z-index:21;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}#fly[hidden],#flymsg[hidden],#flyp[hidden]{display:none}#fly>*{pointer-events:auto}
+#fly{position:fixed;left:12px;right:72px;bottom:max(14px,env(safe-area-inset-bottom));z-index:21;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}#fly[hidden],#flymsg[hidden],#flyp[hidden],#flyl[hidden]{display:none}#fly>*{pointer-events:auto}
 .flyb{display:flex;border-radius:28px;overflow:hidden;box-shadow:0 6px 20px #0005;background:var(--acc)}.flyb label,.flyb button{position:relative;display:flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border:0;margin:0;background:var(--acc);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}.flyb button{border-left:1px solid #ffffff55}.flyb svg{width:22px;height:22px}
 .flyb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.flyb label:focus-within,.flyb button:focus-visible{outline:3px solid #ffd84d;outline-offset:-4px}#flymsg{margin:0;max-width:300px;padding:10px 14px;border-radius:14px;background:#ffd84d;color:#3d2a00;font-size:15px;box-shadow:0 6px 20px #0005}footer{padding-bottom:96px}
 #totop.on{opacity:1;pointer-events:auto}
@@ -608,7 +608,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <dialog id="crop" aria-labelledby="ctitle"><h3 id="ctitle">Select the puzzle</h3><p>Put the box around the letters and the word list.</p>
 <div id="cwrap"><div id="cstage"><img id="cimg" alt="Your screenshot" draggable="false"><div id="cbox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
 <div class="cbtns"><button class="btn o" id="ccancel">Cancel</button><button class="btn o" id="creset">Reset box</button><button class="btn" id="cgo">Scan this part</button></div></dialog>
-<div id="fly" hidden><p id="flymsg" role="status" hidden></p><div class="flyb"><label for="flyf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="flyt">Screenshot</span><input type="file" id="flyf" accept="image/*"></label><button type="button" id="flyp" hidden>Paste</button></div></div>
+<div id="fly" hidden><p id="flymsg" role="status" hidden></p><div class="flyb"><label for="flyf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="flyt">Screenshot</span><input type="file" id="flyf" accept="image/*"></label><button type="button" id="flyl" hidden>Last one</button><button type="button" id="flyp" hidden>Paste</button></div></div>
 <button id="totop" aria-label="Back to the top" title="Back to the top">↑</button>
 <script src="ocr.js?v=28"></script>
 <script>
@@ -1638,10 +1638,18 @@ async function gwScan(f){if(!f)return;if(GMODE!=='scan')setGMode('scan');const s
 const FLY={1:{drop:'drop',at:'wst',ready:()=>$('w1').click(),go:f=>scan(f)},2:{drop:'ldrop',at:'lscan',ready:()=>setLMode('scan'),go:f=>slideScan(f)},4:{drop:'ddrop',at:'dscan',ready:()=>{if(DMODE!=='scan')setDMode('scan')},go:f=>dscan(f)},5:{drop:'gwdrop',at:'gwscan',ready:()=>{if(!GQ&&GMODE!=='scan')setGMode('scan')},go:f=>gwScan(f)}};
 let flyT=0;const flySay=t=>{$('flymsg').textContent=t;$('flymsg').hidden=!t;clearTimeout(flyT);if(t)flyT=setTimeout(()=>flySay(''),6000)};
 const flyTo=id=>{const e=$(id);if(e)scrollTo({top:e.getBoundingClientRect().top+scrollY-84,behavior:'smooth'})};
-async function flyRead(f){const g=FLY[TAB];if(!f||!g)return;flySay('');g.ready();const p=g.go(f);flyTo(g.at);await p;setTimeout(()=>flyTo(g.at),120)}
+async function flyRead(f){const g=FLY[TAB];if(!f||!g)return;flySay('');g.ready();flyTo(g.at);await g.go(f)} // the game's own reader then moves to its answer, the same place as when the normal box is used
 $('flyf').onchange=e=>{const f=e.target.files[0];e.target.value='';flyRead(f)};
 document.addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(f=>/^image\//.test(f.type));if(!f)return;if(!FLY[TAB]){return}e.preventDefault();flyRead(f)});
-if(navigator.clipboard&&navigator.clipboard.read){$('flyp').hidden=false;
+// inside the Android app (android/MainActivity.java) one tap loads the newest screenshot. A website can't: browsers never let a page open photos by itself
+const APP=window.WordApp||null;let lastWait=false;
+async function flyLast(){const a=APP.access();
+ if(a!=='full'){lastWait=true;flySay(a==='part'?'You allowed only some photos, so I can\'t see new screenshots. Choose Allow all.':'When your phone asks, choose Allow all, so I can find your newest screenshot.');APP.ask();return}
+ lastWait=false;const[id]=JSON.parse(APP.newest()||'[]');if(!id){flySay('There are no screenshots on this phone yet.');return}
+ const d=APP.picture(String(id));if(!d){flySay("That screenshot isn't there any more.");return}
+ const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));flyRead(new Blob([b],{type:'image/png'}))}
+if(APP){$('flyl').hidden=false;$('flyl').onclick=flyLast;$('flyt').textContent='Choose';window.wordApp={granted(){if(lastWait&&APP.access()==='full')flyLast()}}}
+else if(navigator.clipboard&&navigator.clipboard.read){$('flyp').hidden=false;
  $('flyp').onclick=async()=>{let items;try{items=await navigator.clipboard.read()}catch(e){flySay(e&&e.name==='NotAllowedError'?"Your phone didn't let me paste. Tap Paste again and allow it, or tap Screenshot to choose the picture.":'There\'s no picture to paste. Copy your screenshot first, or tap Screenshot to choose it.');return}
   for(const it of items){const t=it.types.find(t=>/^image\//.test(t));if(t){flyRead(await it.getType(t));return}}
   flySay("There's no picture to paste. Copy your screenshot first, or tap Screenshot to choose it.")}}
