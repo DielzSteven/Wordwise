@@ -6,6 +6,9 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.86 · 28 Dec 2026: gets to the answer faster
+- **Fixed** the floating Screenshot button on phones. From far down the page, the slow scroll back up could stop before it reached the answer. It now jumps straight there.
+
 ## 0.85 · 28 Dec 2026: the floating button lands in the right place
 - **Fixed** where the page goes after you use the floating Screenshot button or Paste. It scrolled past the answer to the "Read 2 guesses" line. Now it lands in exactly the same place as the normal screenshot box: the suggested word, the top picks or the grid.
 - **Ready** for an Android app: a "Last one" button that loads your newest screenshot with one tap. It only shows inside the app, because browsers don't let a website open photos by itself.
