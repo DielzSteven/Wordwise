@@ -58,6 +58,11 @@ nav .btn{min-height:40px;padding:0 18px;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr))}
 .grid b{aspect-ratio:1;display:grid;place-items:center;color:#3a1170;font-weight:800;font-size:clamp(14px,4.2vw,24px)}
 .grid b{cursor:pointer;border-radius:8px}.grid b.on{outline:3px solid #5b4bff;outline-offset:-3px;background:#fff}.grid b.un{background:#ffe1a8;color:#6b4500}
+.grid b.dbt,.dbt{box-shadow:inset 0 0 0 3px #e0352b;border-radius:50%}.grid b.dbt.on{box-shadow:inset 0 0 0 3px #e0352b,0 0 0 3px #5b4bff}
+.dbtnote{color:light-dark(#c0261d,#ff8a7e);font-weight:700}
+.fixchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;align-items:center}
+.fixchips .chip,.gwfix .chip,.dfix .chip{min-width:52px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--acc);background:var(--card);color:var(--acc);font:inherit;font-weight:800;font-size:18px;cursor:pointer}
+.fixchips .chip:hover,.gwfix .chip:hover,.dfix .chip:hover{background:var(--acc);color:#fff}
 .wtip{text-align:center;margin:8px 0 0}
 .wcell{background:var(--soft);border-radius:18px;padding:12px 14px;margin-top:10px}.wcell[hidden]{display:none}
 .wrc{margin-top:10px}.wrc summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--acc);padding:6px 0}.wrcb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.wrcb .chip{min-height:40px;font-size:14px}
@@ -215,6 +220,8 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 
 <style>
 .rack{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tile.dbt{box-shadow:0 0 0 3px #e0352b;border-radius:50%;cursor:pointer}
+.dfix{background:var(--soft);border-radius:16px;padding:10px 14px;margin:8px 0}.dfix p{margin:0 0 8px;font-size:15px}.dfix form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dfix input{width:56px;height:46px;text-align:center;font-weight:800;font-size:22px;text-transform:uppercase}
 .tile{position:relative;width:46px;height:46px;border-radius:9px;background:linear-gradient(#ffe39a,#f7c55e);color:#5a2a0c;display:grid;place-items:center;font-weight:800;font-size:24px;box-shadow:0 3px 0 #d79a3a}
 .tile sup{position:absolute;top:3px;right:5px;font-size:11px}
 .brd{display:grid;gap:8px;margin-top:10px}
@@ -369,6 +376,7 @@ details.sect .sbody{padding:0 12px 12px}
 <span class="rackin"><input type="text" id="rack" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Roll, then type" style="font-weight:800;letter-spacing:6px;font-size:22px"><button type="button" class="rackclr" id="rackclr" aria-label="Clear your letters" title="Clear your letters" hidden>✕</button></span><button class="chip minitog" id="minitog" aria-expanded="true">Board ▴</button>
 <div class="mini" id="mini" aria-label="Your board"></div></div>
 <div class="rack" id="tiles"></div>
+<div class="dfix" id="dfix" hidden></div>
 <div class="rolls" id="rolls" role="group" aria-label="Re-rolls left this round"><span>Re-rolls left</span><button data-rl="2">2</button><button data-rl="1">1</button><button data-rl="0">0</button><small id="rlnote"></small></div>
 <div class="bcard">
 <div class="bhead"><p class="fl" style="margin:0">Board</p><span id="bline" class="bline"></span><span class="bbtns"><button class="chip" id="undo" hidden>Undo last move</button><button class="chip" id="bedit" aria-expanded="false">Edit board</button></span></div>
@@ -426,6 +434,8 @@ details.sect .sbody{padding:0 12px 12px}
 .gwgrid{display:grid;gap:8px;margin-top:8px}.gwrow{display:flex;gap:8px;align-items:center}
 .gwrow button.t{width:52px;height:52px;border-radius:10px;border:2px solid var(--gry);background:var(--gry);color:#fff;font-weight:800;font-size:24px;cursor:pointer;padding:0}
 .gwrow button.t.y{background:var(--yel);border-color:var(--yel);color:#2a2105}.gwrow button.t.g{background:var(--grn);border-color:var(--grn)}
+.gwrow button.t.dbt{box-shadow:0 0 0 3px #e0352b;border-radius:50%}
+.gwfix{background:var(--soft);border-radius:16px;padding:10px 14px;margin-top:10px}.gwfix p{margin:0 0 6px;font-size:15px}.gwfix .one{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.gwfix input{width:52px;height:44px;text-align:center;font-weight:800;font-size:20px;text-transform:uppercase}
 .gwrow button.x{min-width:44px;min-height:44px;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}
 .gwft{border:1.5px solid var(--line);border-radius:16px;padding:4px 14px 12px;margin-top:14px}.gwft summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
 .gwft summary::-webkit-details-marker{display:none}.gwft summary::after{content:"+";margin-left:auto;color:var(--acc);font-size:20px}.gwft[open] summary::after{content:"−"}
@@ -479,7 +489,7 @@ details.sect .sbody{padding:0 12px 12px}
 <div class="gwsec q" id="gwgs"><label class="fl" for="gwin">Your guesses</label><div id="gwtype" hidden><p class="gwhint"><b>Played a word that isn't suggested above?</b> Type it and tap Add. Then tap each letter until it's the same colour as in your game: grey, then yellow, then green.</p>
 <div class="gwin"><input type="text" id="gwin" maxlength="5" autocomplete="off" spellcheck="false" placeholder="like CRANE" aria-label="A word you guessed"><button class="btn" id="gwadd">Add</button></div>
 <p class="gwhint" id="gwinmsg" role="status" style="margin-top:6px"></p></div>
-<div class="gwgrid" id="gwgrid"></div></div>
+<div class="gwgrid" id="gwgrid"></div><div class="gwfix" id="gwfix" hidden></div></div>
 <div class="gwpick" id="gwpick" hidden style="margin-top:12px"></div>
 <details class="gwft" id="gwft"><summary>Fine-tune the letters <span style="font-weight:600;color:var(--mute);font-size:14px">(filled in from your guesses)</span></summary>
 <p class="gwhint" style="margin-top:4px">You can also type letters here directly, for example if you only know some of them.</p>
@@ -610,7 +620,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <div class="cbtns"><button class="btn o" id="ccancel">Cancel</button><button class="btn o" id="creset">Reset box</button><button class="btn" id="cgo">Scan this part</button></div></dialog>
 <div id="fly" hidden><p id="flymsg" role="status" hidden></p><div class="flyb"><label for="flyf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="flyt">Screenshot</span><input type="file" id="flyf" accept="image/*"></label><button type="button" id="flyl" hidden>Last one</button><button type="button" id="flyp" hidden>Paste</button></div></div>
 <button id="totop" aria-label="Back to the top" title="Back to the top">↑</button>
-<script src="ocr.js?v=28"></script>
+<script src="ocr.js?v=29"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -658,6 +668,9 @@ let res=[],sel=-1,cell=null;
 let chk=Array.isArray(WS.c)?WS.c:[];
 // 1 while this puzzle came from a scan and its "safe to delete" note hasn't been closed
 let shot=WS.s?1:0;let wRefURL=null; // the screenshot being read, shown under the grid to compare
+// letters the scan wasn't sure of, by "row,column": what else each could be
+const WSOFT=new Map();
+const wSoftMsg=()=>WSOFT.size?`${WSOFT.size} letter${WSOFT.size>1?'s were':' was'} hard to read and ${WSOFT.size>1?'are':'is'} circled in red. Tap ${WSOFT.size>1?'each one':'it'} to check it.`:'';
 function wsolve(){
  const G=$('g').value.toUpperCase().split('\n').map(r=>r.replace(/[^A-Z?]/g,'')).filter(Boolean); // ? = a letter the scan couldn't read
  const R=G.length,C=Math.max(0,...G.map(r=>r.length)),at=(r,c)=>r>=0&&r<R&&c>=0&&c<G[r].length?G[r][c]:'';
@@ -669,7 +682,7 @@ function wsolve(){
  chk=chk.filter(k=>res.some(x=>x.w===k.w));
  store('ws-solver3',{g:$('g').value,w:$('w').value,c:chk,s:shot});
  sel=-1;cell=null;$('wcell').hidden=true;$('grid').style.setProperty('--c',C);
- $('grid').innerHTML=G.map(r=>[...r.padEnd(C,' ')].map(ch=>`<b${ch==='?'?' class="un"':''}>${esc(ch)}</b>`).join('')).join('');
+ $('grid').innerHTML=G.map((r,y)=>[...r.padEnd(C,' ')].map((ch,x)=>{const k=ch==='?'?'un':WSOFT.has(y+','+x)?'dbt':'';return`<b${k?` class="${k}"`:''}>${esc(ch)}</b>`}).join('')).join('');
  $('svg').setAttribute('viewBox',`0 0 ${C||1} ${R||1}`);$('svg').setAttribute('preserveAspectRatio','none');
  wdraw();cdraw();return res.filter(x=>!x.miss).length;
 }
@@ -686,7 +699,7 @@ const wRows=()=>$('g').value.toUpperCase().split('\n').map(r=>r.replace(/[^A-Z?]
 const through=(r,c)=>res.map((x,i)=>i).filter(i=>{const x=res[i];if(x.miss)return false;const n=Math.max(Math.abs(x.r2-x.r),Math.abs(x.c2-x.c)),a=Math.sign(x.r2-x.r),b=Math.sign(x.c2-x.c);for(let k=0;k<=n;k++)if(x.r+k*a===r&&x.c+k*b===c)return true;return false});
 function cellDraw(){const el=$('wcell');$('grid').querySelectorAll('.on').forEach(b=>b.classList.remove('on'));el.hidden=!cell;if(!cell)return;
  const[r,c]=cell,ch=(wRows()[r]||'')[c]||'',C=+$('grid').style.getPropertyValue('--c'),ws=through(r,c);$('grid').children[r*C+c].classList.add('on');
- el.innerHTML=wfill?wLineTools(r,c):`<p>${ch==='?'?"The scan couldn't read this letter.":ws.length?`<b>${ch}</b> is in ${ws.length===1?'this word':'these words'}:`:`<b>${ch}</b> isn't in any word found so far.`}</p>${ws.length?`<div class="chips">${ws.map(i=>`<button class="chip" data-i="${i}" aria-pressed="${sel===i}"><i style="background:${COLS[i%COLS.length]}"></i>${esc(res[i].w)}</button>`).join('')}</div>`:''}${wfill?'':`<form><label for="wfix">Wrong letter?</label><input type="text" id="wfix" maxlength="1" value="${ch==='?'?'':ch}" aria-label="Correct letter for row ${r+1}, column ${c+1}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn o">Change</button></form>`}`+wLineTools(r,c)}
+ const dz=WSOFT.get(r+','+c);el.innerHTML=wfill?wLineTools(r,c):(dz&&ch!=='?'?`<p class="dbtnote">This letter was hard to read. It looks like ${esc(ch)}${dz!=='?'?`, but it could be ${esc(dz)}`:''}. Which is it?</p><div class="fixchips">${[ch,dz].filter((x,i,a)=>x&&x!=='?'&&a.indexOf(x)===i).map(x=>`<button type="button" class="chip" data-fix="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:'')+`<p>${ch==='?'?"The scan couldn't read this letter.":ws.length?`<b>${ch}</b> is in ${ws.length===1?'this word':'these words'}:`:`<b>${ch}</b> isn't in any word found so far.`}</p>${ws.length?`<div class="chips">${ws.map(i=>`<button class="chip" data-i="${i}" aria-pressed="${sel===i}"><i style="background:${COLS[i%COLS.length]}"></i>${esc(res[i].w)}</button>`).join('')}</div>`:''}${wfill?'':`<form><label for="wfix">Wrong letter?</label><input type="text" id="wfix" maxlength="1" value="${ch==='?'?'':ch}" aria-label="Correct letter for row ${r+1}, column ${c+1}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn o">Change</button></form>`}`+wLineTools(r,c)}
 // rows and columns: add one the scan missed (then type its letters in one go), or delete an extra one
 let wfill=null,wundo=null;
 function wLineTools(r,c){const G=wRows(),C=Math.max(...G.map(x=>x.length)),R=G.length;
@@ -695,7 +708,7 @@ function wLineTools(r,c){const G=wRows(),C=Math.max(...G.map(x=>x.length)),R=G.l
  return`<details class="wrc"><summary>A row or column missing, or one too many?</summary><div class="wrcb">
 <button type="button" class="chip" data-op="ra">+ Row above</button><button type="button" class="chip" data-op="rb">+ Row below</button><button type="button" class="chip" data-op="rd">Delete this row</button>
 <button type="button" class="chip" data-op="ca">+ Column left</button><button type="button" class="chip" data-op="cb">+ Column right</button><button type="button" class="chip" data-op="cd">Delete this column</button></div></details>`}
-function wLineOp(op){const[r,c]=cell,G=wRows(),C=Math.max(...G.map(x=>x.length)),R=G.length;wundo=$('g').value;let msg='';
+function wLineOp(op){WSOFT.clear();const[r,c]=cell,G=wRows(),C=Math.max(...G.map(x=>x.length)),R=G.length;wundo=$('g').value;let msg='';
  if(op==='ra'||op==='rb'){const i=op==='ra'?r:r+1;G.splice(i,0,'?'.repeat(C));cell=[i,0];wfill={k:'r',i};msg=`Added a row (row ${i+1}).`}
  else if(op==='ca'||op==='cb'){const i=op==='ca'?c:c+1;for(let y=0;y<R;y++){const x=G[y].padEnd(C,'?');G[y]=x.slice(0,i)+'?'+x.slice(i)}cell=[0,i];wfill={k:'c',i};msg=`Added a column (column ${i+1}).`}
  else if(op==='rd'){if(R<2)return;G.splice(r,1);cell=null;wfill=null;msg=`Deleted row ${r+1}.`}
@@ -706,12 +719,12 @@ function wLineOp(op){const[r,c]=cell,G=wRows(),C=Math.max(...G.map(x=>x.length))
 $('grid').onclick=e=>{const b=e.target.closest('b');if(!b||b.textContent===' ')return;wfill=null;const i=[...$('grid').children].indexOf(b),C=+$('grid').style.getPropertyValue('--c'),r=Math.floor(i/C),c=i%C;
  if(cell&&cell[0]===r&&cell[1]===c){cell=null;sel=-1}else{cell=[r,c];const t=through(r,c);sel=t.length?t[0]:-1}
  wdraw();cellDraw()};
-$('wcell').onclick=e=>{const o=e.target.closest('[data-op]');if(o){wLineOp(o.dataset.op);return}const b=e.target.closest('[data-i]');if(!b)return;sel=+b.dataset.i;wdraw();cellDraw()};
+$('wcell').onclick=e=>{const fx=e.target.closest('[data-fix]');if(fx){$('wfix').value=fx.dataset.fix;$('wcell').querySelector('form:not([data-line])').requestSubmit();return}const o=e.target.closest('[data-op]');if(o){wLineOp(o.dataset.op);return}const b=e.target.closest('[data-i]');if(!b)return;sel=+b.dataset.i;wdraw();cellDraw()};
 $('wcell').addEventListener('focusin',e=>{if(e.target.id==='wfix')e.target.select()});
 $('wcell').onsubmit=e=>{e.preventDefault();if(e.target.dataset.line){const v=$('wlin').value.toUpperCase().replace(/[^A-Z?]/g,''),G=wRows(),C=Math.max(...G.map(x=>x.length)),f=wfill;
   if(f.k==='r')G[f.i]=v.padEnd(C,'?').slice(0,C);else G.forEach((x,y)=>{G[y]=x.slice(0,f.i)+(v[y]||'?')+x.slice(f.i+1)});
   wfill=null;$('g').value=G.join('\n');wsolve();$('wst').textContent=`Saved the new ${f.k==='r'?'row':'column'}. ${wcount()}.`;return}
- const v=$('wfix').value.toUpperCase().replace(/[^A-Z]/g,''),[r,c]=cell,G=wRows(),was=G[r][c];if(!v||v===was){cell=null;sel=-1;wdraw();cellDraw();return}
+ const v=$('wfix').value.toUpperCase().replace(/[^A-Z]/g,''),[r,c]=cell,G=wRows(),was=G[r][c];if(v)WSOFT.delete(r+','+c);if(!v||v===was){cell=null;sel=-1;wsolve();wdraw();cellDraw();$('wst').textContent=wSoftMsg()||wcount();return}
  const before=new Set(res.filter(x=>!x.miss).map(x=>x.w));G[r]=G[r].slice(0,c)+v+G[r].slice(c+1);$('g').value=G.join('\n');wsolve();
  // a word that only went missing because of this letter doesn't need checking any more
  chk=chk.filter(k=>{const x=res.find(x=>x.w===k.w);return x.miss||k.was!==k.w});wsolve();
@@ -738,7 +751,7 @@ $('wchk').onsubmit=e=>{e.preventDefault();const c=e.target.closest('.wck'),i=+c.
  wsolve();const r=v&&res.find(x=>x.w===v);if(v!==k.w&&r&&!r.miss){chk=chk.filter(x=>x.w!==v);wsolve();sel=res.indexOf(res.find(x=>x.w===v));wdraw()}
  $('wst').textContent=wcount()+(chk.length?`. ${chk.length} left to check.`:'');
  const nx=$('wchk').querySelector(`[data-k="${Math.min(i,chk.length-1,CMAX-1)}"] button`);if(nx)nx.focus({preventScroll:true});else if($('wgot'))$('wgot').focus({preventScroll:true})};
-$('g').oninput=$('w').oninput=()=>{wsolve();$('wst').textContent=wcount()};
+$('g').oninput=()=>{WSOFT.clear();wsolve();$('wst').textContent=wcount()};$('w').oninput=()=>{wsolve();$('wst').textContent=wcount()};
 function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
 // nudge a misread word to the closest run of letters in the grid: same length first, then one longer, and one shorter only for long words
 function snap(words,grid){
@@ -757,10 +770,10 @@ async function scan(f,cropped){
  $('wst').textContent='Reading your screenshot…';$('wst').classList.add('busy');shot=0;wsolve();
  try{await new Promise(r=>setTimeout(r,30));if(my!==job)return;const o=await(run=OCR.read(f));if(my!==job)return;
   const fin=snap(o.words,o.grid);
-  $('g').value=o.grid;$('w').value=fin.join(', ');chk=[];wsolve();shot=1;
+  $('g').value=o.grid;$('w').value=fin.join(', ');chk=[];WSOFT.clear();{const C0=o.grid.split('\n')[0].length;(o.soft||[]).forEach(i=>{const c=o.cells[i];if(c&&c[0]!=='?')WSOFT.set((i/C0|0)+','+(i%C0),c[2])})}wsolve();shot=1;
   // doubtful: the spelling was changed to fit the grid, or the word isn't in the grid at all
   fin.forEach((w,i)=>{if((w!==o.words[i]||(res.find(x=>x.w===w)||{}).miss)&&!chk.some(k=>k.w===w))chk.push({w,was:o.words[i],pic:o.pic(i)})});const n=wsolve();const G=o.grid.split('\n');
-  $('wst').textContent=o.words.length?`Read the grid (${G[0].length} across, ${G.length} down) and ${o.words.length} words. Found ${n} of them.${chk.length?` Please check ${chk.length}, below the grid.`:''}`:'Read the grid, but not the word list. Tap "Type it in" and add the words.';
+  $('wst').textContent=o.words.length?`Read the grid (${G[0].length} across, ${G.length} down) and ${o.words.length} words. Found ${n} of them.${chk.length?` Please check ${chk.length}, below the grid.`:''}${WSOFT.size?' '+wSoftMsg():''}`:'Read the grid, but not the word list. Tap "Type it in" and add the words.';
   // few words found usually means the wrong part of the picture was read
   $('wcrop').hidden=n>=.5*res.length&&res.length>0;
   $('grid').scrollIntoView({behavior:'smooth',block:'center'});
@@ -802,9 +815,13 @@ const LU=[],lundo=f=>{if(f){LU.push(f);if(LU.length>30)LU.shift()}document.query
 const lshow=()=>{$('fnd').value=LS.found;drawCols();lsave();lsolve()};
 const lsnap=()=>{const o=JSON.stringify(LS);return()=>{Object.assign(LS,JSON.parse(o));$('lscan').textContent=''}};
 document.querySelectorAll('.lundo').forEach(b=>b.onclick=()=>{const f=LU.pop();if(f){f();lshow()}lundo()});
+let LSOFT=[];
+$('cols').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;const i=+b.dataset.lc,j=+b.dataset.lj,v=b.dataset.lv,c=LS.cols[i]||'';
+ LS.cols[i]=c.slice(0,j)+v+c.slice(j+1);LSOFT=LSOFT.filter(z=>!(z.c===i&&z.j===j));lsave();drawCols();lsolve()});
 function drawCols(){
- $('cols').innerHTML=LS.cols.map((c,i)=>`<div style="display:flex;align-items:center;gap:8px"><label for="c${i}" style="flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:800;font-size:14px">${i+1}</label><input type="text" id="c${i}" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-weight:800;letter-spacing:4px;font-size:20px"></div>`).join('');
- LS.cols.forEach((c,i)=>{const el=$('c'+i);el.value=c;el.oninput=()=>{el.value=el.value.replace(/[^a-z]/gi,'').toUpperCase();LS.cols[i]=el.value;lsave();lsolve()}});
+ LSOFT=LSOFT.filter(z=>LS.cols[z.c]&&LS.cols[z.c][z.j]);
+ $('cols').innerHTML=LS.cols.map((c,i)=>`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><label for="c${i}" style="flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:800;font-size:14px">${i+1}</label><input type="text" id="c${i}" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-weight:800;letter-spacing:4px;font-size:20px;flex:1;min-width:0${LSOFT.some(z=>z.c===i)?';box-shadow:0 0 0 3px #e0352b':''}">${LSOFT.filter(z=>z.c===i).map(z=>{const ch=c[z.j];return`<div class="fixchips" style="flex-basis:100%;margin:2px 0 4px 38px;align-items:center"><span class="dbtnote" style="font-size:14px">Letter ${z.j+1} (${esc(ch)}) was hard to read. Which is it?</span>${[ch,z.alt].filter((x,k,a)=>x&&x!=='?'&&a.indexOf(x)===k).map(x=>`<button type="button" class="chip" data-lc="${i}" data-lj="${z.j}" data-lv="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}).join('')}</div>`).join('');
+ LS.cols.forEach((c,i)=>{const el=$('c'+i);el.value=c;el.oninput=()=>{el.value=el.value.replace(/[^a-z]/gi,'').toUpperCase();LS.cols[i]=el.value;const had=LSOFT.some(z=>z.c===i);LSOFT=LSOFT.filter(z=>z.c!==i);lsave();lsolve();if(had)drawCols()}});
 }
 function words(len){
  const cols=LS.cols.slice(0,len).map(c=>[...new Set(c.toUpperCase().replace(/[^A-Z]/g,''))]);
@@ -883,9 +900,11 @@ async function readSlide(file){
  const o=out.getContext('2d');o.fillStyle='#000';o.fillRect(0,0,out.width,out.height);o.fillStyle='#fff';o.fillRect(5,2*pad,out.width-10,nr*S+pad);
  for(let i=0;i<nr*per;i++){const k=(all[i]||all[0]).ink,c=document.createElement('canvas');c.width=k.w;c.height=k.h;const q=c.getContext('2d');q.fillStyle='#000';for(const[x,y]of k.px)q.fillRect(x-k.x,y-k.y,1,1);
   const z=62/k.h,w=Math.min(84,k.w*z);o.drawImage(c,pad+(i%per+.5)*S-w/2,2*pad+10+Math.floor(i/per)*S+(S-62)/2,w,62)}
- const txt=(await OCR.read(await new Promise(r=>out.toBlob(r)))).grid.replace(/\n/g,'');
+ const rd=await OCR.read(await new Promise(r=>out.toBlob(r))),txt=rd.grid.replace(/\n/g,'');
  if(txt.length!==nr*per)throw new Error('Could not read the letters');
- let i=0;return best.c.map(c=>c.map(()=>txt[i++]).join(''));
+ // letters it wasn't sure of: which column, which letter, and what else it could be
+ const soft=[];let i=0;const res=best.c.map((c,ci)=>c.map((_,j)=>{if((rd.soft||[]).includes(i)){const z=rd.cells[i];soft.push({c:ci,j,alt:z?z[2]:'?'})}return txt[i++]}).join(''));
+ res.soft=soft;return res;
 }
 async function slideScan(f){
  if(!f)return;$('lscan').textContent='Reading your screenshot…';
@@ -894,8 +913,8 @@ async function slideScan(f){
   const key=c=>[...c].sort().join(''),old=LS.cols.filter(Boolean),k=Math.min(old.length,cols.length),same=k>0&&old.slice(0,k).every((c,i)=>key(c)===key(cols[i])),had=!isEx()&&LS.found.trim();
   lundo(lsnap());
   if(!same){LS.found='';$('fnd').value=''}
-  LS.cols=cols;LS.len=cols.length;drawCols();lsave();lsolve();
-  $('lscan').textContent=`Read ${cols.length} columns: ${cols.join(', ')}.${had?same?' Same puzzle, so your found words are kept.':' New puzzle, so the found words were cleared.':''} If a letter is wrong, fix it under Column letters.`;
+  LS.cols=cols.slice();LSOFT=cols.soft||[];LS.len=cols.length;drawCols();lsave();lsolve();
+  $('lscan').textContent=`Read ${cols.length} columns: ${cols.join(', ')}.${had?same?' Same puzzle, so your found words are kept.':' New puzzle, so the found words were cleared.':''} ${LSOFT.length?` ${LSOFT.length>1?`${LSOFT.length} letters were`:'One letter was'} hard to read: check the red boxes under Column letters.`:' If a letter is wrong, fix it under Column letters.'}`;
   $('lscan').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){$('lscan').textContent="Couldn't find the letter columns in that picture. If it's a photo of the screen taken with a camera, use a screenshot instead (Android: press power and volume-down together. iPhone: side button and volume-up, or side button and Home on older models). Try a full, uncropped screenshot of the game, or tap \"Type it in\"."}
 }
@@ -984,6 +1003,7 @@ const BON=['','DL','TL','QL','DW','TW','QW'],LM={DL:2,TL:3,QL:4},WM={DW:2,TW:3,Q
 const BNAME={'':'No bonus',DL:'Double letter',TL:'Triple letter',QL:'Quad letter',DW:'Double word',TW:'Triple word',QW:'Quad word'};
 const PRESETS=[[3,4,5,6,7],[3,3,4,5,5]];
 const DS=store('dice-solver')||{rack:'BVESLIP',rows:[['','',''],['','','','QW'],['TL','','','',''],['','','','','DL',''],['QL','','','','','','']],used:[0,0,0,0,0]};
+const DSOFT={m:new Map(),at:-1,rack:null};
 const ROLLS=2; // free re-rolls each round
 const fixDS=()=>{if(![0,1,2].includes(DS.rl))DS.rl=ROLLS;if(DS.oppRows===undefined)DS.oppRows=null;if(DS.me===undefined)DS.me=null;if(DS.opp===undefined)DS.opp=null;if(DS.om===undefined)DS.om=null;DS.used=DS.rows.map((r,i)=>DS.used[i]||0);DS.played=DS.rows.map((r,i)=>(DS.played||[])[i]||'');DS.hist=DS.hist||[]};fixDS();
 let EDIT=false,DMODE='scan';try{const m=localStorage.getItem('dice-mode');if(m==='type'||m==='letters')DMODE=m}catch(e){}
@@ -993,7 +1013,8 @@ $('rack').value=DS.rack;
 const reset=()=>{for(const k in SHOW)delete SHOW[k]};
 function drawDice(){$('rackclr').hidden=!$('rack').value;drawMini(null);
  fixDS();
- $('tiles').innerHTML=[...DS.rack].map(ch=>`<span class="tile">${esc(ch)}<sup>${VAL[ch]?VAL[ch]*mult():''}</sup></span>`).join('');
+ if(DSOFT.rack!==DS.rack){DSOFT.m.clear();DSOFT.at=-1}
+ $('tiles').innerHTML=[...DS.rack].map((ch,i)=>`<span class="tile${DSOFT.m.has(i)?' dbt':''}"${DSOFT.m.has(i)?` data-dz="${i}" role="button" tabindex="0" aria-label="${esc(ch)}, hard to read: tap to check it"`:''}>${esc(ch)}<sup>${VAL[ch]?VAL[ch]*mult():''}</sup></span>`).join('');dfixDraw();
  const F=DS.used.filter(u=>u===1).length,P=DS.used.filter(u=>u===2).length,bon=DS.rows.flat().filter(Boolean).length;
  $('bline').textContent=`${DS.rows.map(r=>r.length).join('-')} · ${bon} bonus square${bon===1?'':'s'} · move ${mult()} of ${DS.rows.length}${F?` · ${F} full`:''}${P?` · ${P} partly`:''}`;
  if(DMODE==='type')EDIT=true;$('bedit').hidden=DMODE==='type';{const sz=document.querySelector('#bpanel .sizes');if(sz)sz.hidden=DMODE==='type'}
@@ -1245,6 +1266,16 @@ $('sme').oninput=e=>{const v=e.target.value;DS.me=v===''?null:Math.max(0,+v);dsa
 $('sop').oninput=e=>{const v=e.target.value;DS.opp=v===''?null:Math.max(0,+v);dsave();dsolve()};
 $('som').onchange=e=>{DS.om=e.target.value===''?null:+e.target.value;dsave();dsolve()};
 $('rackclr').onclick=()=>{$('rack').value='';$('rack').dispatchEvent(new Event('input'));$('rack').focus()};
+// dice the scan wasn't sure of: index in the rack, and what else each could be
+function dfixDraw(){const el=$('dfix'),i=DSOFT.at;if(i<0||!DSOFT.m.has(i)){el.hidden=true;return}const ch=DS.rack[i],alt=DSOFT.m.get(i);el.hidden=false;
+ el.innerHTML=`<p class="dbtnote">Die ${i+1} was hard to read. It looks like ${esc(ch)}${alt&&alt!=='?'&&alt!==ch?`, but it could be ${esc(alt)}`:''}. Which is it?</p><form id="dfixf"><span class="fixchips" style="margin:0">${[ch,alt].filter((x,k,a)=>x&&x!=='?'&&a.indexOf(x)===k).map(x=>`<button type="button" class="chip" data-dl="${esc(x)}">${esc(x)}</button>`).join('')}</span><label for="dfixin" style="font-weight:700">or type it</label><input id="dfixin" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn o" type="submit">Fix</button></form>`}
+function dfixSet(v){v=String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,1);const i=DSOFT.at;if(!v||i<0)return;
+ DSOFT.m.delete(i);DSOFT.at=-1;DS.rack=DS.rack.slice(0,i)+v+DS.rack.slice(i+1);DSOFT.rack=DS.rack;$('rack').value=DS.rack;reset();dsave();drawDice();dsolve();
+ const left=DSOFT.m.size;$('dscan').innerHTML=left?`<span class="dbtnote">${left} more die${left>1?'s':''} to check: tap the red circle${left>1?'s':''}.</span>`:'Thanks. All the dice are checked.';rkh()}
+$('tiles').addEventListener('click',e=>{const t=e.target.closest('[data-dz]');if(!t)return;DSOFT.at=+t.dataset.dz;dfixDraw();const inp=$('dfixin');if(inp)inp.focus({preventScroll:true})});
+$('tiles').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-dz]')){e.preventDefault();e.target.click()}});
+$('dfix').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(b)dfixSet(b.dataset.dl)});
+$('dfix').addEventListener('submit',e=>{e.preventDefault();dfixSet($('dfixin').value)});
 $('rack').oninput=()=>{reset();const v=$('rack').value.replace(/[^a-z]/gi,'').toUpperCase();$('rack').value=v;$('rackclr').hidden=!v;DS.rack=v;if(v)$('dplay').hidden=true;dsave();drawDice();dsolve()};
 $('bedit').onclick=()=>{EDIT=!EDIT;closePop();drawDice()};
 // bonus menu: pick one bonus in a single tap
@@ -1299,10 +1330,12 @@ async function dscan(f){
   if(o.scores){DS.me=o.scores[0];DS.opp=o.scores[1]}else if(!sameRound){DS.me=null;DS.opp=null}
   DS.oppRows=Array.isArray(o.themRows)&&o.themRows.length===o.rows.length?o.themRows:null;
   if(o.them!=null&&o.them<=o.rows.length&&o.them!==mult())DS.om=o.them;EDIT=false;$('dscan').classList.toggle('warn',!!o.unrolled);
+  DSOFT.m.clear();DSOFT.at=-1;(o.rackSoft||[]).forEach(i=>{const c=(o.rackD||[])[i];if(c)DSOFT.m.set(i,c[2])});DSOFT.rack=DS.rack;
   reset();$('rack').value=DS.rack;dsave();drawDice();dsolve();
   const full=o.used.filter(u=>u===1).length,part=o.used.filter(u=>u===2).length,bon=o.rows.flat().filter(Boolean).length;
   if(o.unrolled){$('dscan').innerHTML=`<b>Roll your dice first.</b> Your dice still show question marks. Tap <b>Roll</b> in the game so the letters appear, then scan a new screenshot. Your board is loaded (${full} row${full===1?'':'s'} filled, move ${mult()}).`;rkh();return}
   $('dscan').textContent=`Read ${o.rack.length} dice (${o.rack}) and a ${o.rows.map(r=>r.length).join('-')} board with ${bon} bonus square${bon===1?'':'s'}. ${full} row${full===1?'':'s'} filled${part?`, ${part} partly`:''}. Move ${mult()}.${o.scores?` Scores: you ${o.scores[0]}, them ${o.scores[1]}${o.them!=null?` after ${o.them} move${o.them===1?'':'s'}`:''}.`:" Couldn't read the scores, so type them in under Board."} Re-rolls left: ${DS.rl}${fromBtn?' (read from the Roll button)':''}, tap to change it if that's not right. If anything else is wrong, fix the letters or tap Edit board.`;
+  if(DSOFT.m.size)$('dscan').innerHTML=esc($('dscan').textContent)+` <span class="dbtnote">${DSOFT.m.size>1?`${DSOFT.m.size} dice were`:'One die was'} hard to read and ${DSOFT.m.size>1?'are':'is'} circled in red. Tap ${DSOFT.m.size>1?'each one':'it'} to check it before you play.</span>`;
   rkh();$('dout').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){$('dscan').textContent="Couldn't read a dice board in that picture. If it's a photo of the screen taken with a camera, use a screenshot instead (Android: press power and volume-down together. iPhone: side button and volume-up, or side button and Home on older models). Try a full, uncropped screenshot of the game, or type your letters below."}
 }
@@ -1352,7 +1385,7 @@ function gwRule(){
   for(const l in cap)if((n[l]||0)>cap[l])return false;
   return true}}
 // the guesses, as coloured tiles. Tapping a tile goes grey, yellow, green
-function gwDraw(){$('gwgrid').innerHTML=GS.r.map((x,k)=>`<div class="gwrow">${[...x.w].map((l,i)=>`<button class="t${x.c[i]===2?' g':x.c[i]===1?' y':''}" data-k="${k}" data-i="${i}" aria-label="${l}, ${['grey','yellow','green'][x.c[i]]}. Tap to change">${l}</button>`).join('')}<button class="x" data-del="${k}" aria-label="Remove ${x.w}">✕</button></div>`).join('')}
+function gwDraw(){gwFixDraw();$('gwgrid').innerHTML=GS.r.map((x,k)=>`<div class="gwrow">${[...x.w].map((l,i)=>`<button class="t${x.c[i]===2?' g':x.c[i]===1?' y':''}${GSOFT.some(z=>z.k===k&&z.i===i)?' dbt':''}" data-k="${k}" data-i="${i}" aria-label="${l}, ${['grey','yellow','green'][x.c[i]]}. Tap to change">${l}</button>`).join('')}<button class="x" data-del="${k}" aria-label="Remove ${x.w}">✕</button></div>`).join('')}
 // turns the coloured guesses into the green, yellow and grey letters the finder uses
 function gwFromRows(){const g=['','','','',''],y=['','','','',''],x=new Set(),known=new Set();
  for(const r of GS.r)[...r.w].forEach((l,i)=>{if(r.c[i]===2){g[i]=l;known.add(l)}else if(r.c[i]===1){if(!y[i].includes(l))y[i]+=l;known.add(l)}});
@@ -1361,6 +1394,13 @@ function gwFromRows(){const g=['','','','',''],y=['','','','',''],x=new Set(),kn
  GS.g=g;GS.y=y;GS.x=[...x].join('');
  // the guesses win: a letter they show is not in the word can't stay in "somewhere in the word" (left over from typing it in Fine-tune)
  if(GS.a)GS.a=[...GS.a].filter(l=>!x.has(l)||known.has(l)).join('')}
+// letters the scan wasn't sure of: row, letter, and what else it could be
+let GSOFT=[];
+function gwFixDraw(){const el=$('gwfix');GSOFT=GSOFT.filter(z=>GS.r[z.k]&&GS.r[z.k].w[z.i]);el.hidden=!GSOFT.length;if(!GSOFT.length)return;
+ el.innerHTML=`<p class="dbtnote">${GSOFT.length>1?`${GSOFT.length} letters were`:'One letter was'} hard to read. ${GSOFT.length>1?"They're":"It's"} circled in red. Check ${GSOFT.length>1?'each one':'it'} against your game:</p>`+GSOFT.map((z,n)=>{const w=GS.r[z.k].w,ch=w[z.i];
+  return`<form class="one" data-n="${n}"><span>Guess ${z.k+1}, ${esc(w)}, letter ${z.i+1}:</span>${[ch,z.alt].filter((x,i,a)=>x&&x!=='?'&&a.indexOf(x)===i).map(x=>`<button type="button" class="chip" data-gl="${esc(x)}">${esc(x)}</button>`).join('')}<input maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type the right letter"><button class="btn o" type="submit">Fix</button></form>`}).join('')}
+function gwFixSet(n,v){v=String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,1);const z=GSOFT[n];if(!v||!z)return;const r=GS.r[z.k];
+ GSOFT.splice(n,1);if(r.w[z.i]!==v){r.w=r.w.slice(0,z.i)+v+r.w.slice(z.i+1);if(GS.src==='type'&&typeof gwRowSync==='function')gwRowSync()}gwRows()}
 function gwRows(){gwFromRows();gwDraw();gwFill();gwRender()}
 function gwFill(){
  $('gwg').querySelectorAll('input').forEach((e,i)=>{if(e!==document.activeElement||e.value!==GS.g[i])e.value=GS.g[i]});
@@ -1609,8 +1649,8 @@ $('gwpick').addEventListener('click',e=>{const b=e.target.closest('.gwplayed,.gw
 async function gwScan(f){if(!f)return;if(GMODE!=='scan')setGMode('scan');const st=$('gwscan');st.classList.remove('warn');st.textContent='Reading your screenshot…';
  try{await new Promise(r=>setTimeout(r,30));const o=await OCR.readGuess(f),fixed=[],odd=[];
   // a letter read wrong makes a word that isn't in the list: try the next-best reading of each letter
-  const rows=o.rows.slice(0,6).map(r=>{let w=r.w;if(GALL&&!GALL.has(w)){let best=null;r.alt.forEach((al,i)=>al.slice(1).forEach(([ch,d])=>{const v=w.slice(0,i)+ch+w.slice(i+1),cost=d-al[0][1];if(GALL.has(v)&&(!best||cost<best.cost))best={v,cost}}));
-   if(best&&best.cost<40){fixed.push(w+' to '+best.v);w=best.v}else odd.push(w)}return{w,c:r.c.slice()}});
+  GSOFT=[];const rows=o.rows.slice(0,6).map((r,k)=>{let w=r.w;(r.soft||[]).forEach(i=>{const al=r.alt[i]||[];GSOFT.push({k,i,alt:al[1]?al[1][0]:'?'})});if(GALL&&!GALL.has(w)){let best=null;r.alt.forEach((al,i)=>al.slice(1).forEach(([ch,d])=>{const v=w.slice(0,i)+ch+w.slice(i+1),cost=d-al[0][1];if(GALL.has(v)&&(!best||cost<best.cost))best={v,cost}}));
+   if(best&&best.cost<40){fixed.push(w+' to '+best.v);[...w].forEach((ch,i)=>{if(ch!==best.v[i]){GSOFT=GSOFT.filter(z=>!(z.k===k&&z.i===i));GSOFT.push({k,i,alt:ch})}});w=best.v}else odd.push(w)}return{w,c:r.c.slice()}});
   // the target is always row 3's score times 3. Anything else was misread. Keep the last target only for the same puzzle (earlier guesses match)
   if(o.target&&o.target%3)o.target=null;
   const same=GS.r.length&&GS.r.every((x,i)=>rows[i]&&rows[i].w===x.w);if(!o.target&&!same)GS.t=0;
@@ -1628,7 +1668,8 @@ async function gwScan(f){if(!f)return;if(GMODE!=='scan')setGMode('scan');const s
   if(n&&!solved&&GQ)m+=" If a colour below doesn't match your game, tap it.";
   else if(n&&!solved)m+=(wwf?" Letters the game shows in blue are grey here: not in the word.":"")+" Check the colours below match your game. Tap any letter that doesn't.";
   if(wwf&&!solved&&GS.e)m+=` Your eye ruled out ${lst([...GS.e])}.`;
-  if(fixed.length)m+=` A letter was misread, so I corrected ${fixed.join(', ')}.`;
+  if(fixed.length)m+=` A letter looked misread, so I changed ${fixed.join(', ')}. Check it under your guesses.`;
+  if(GSOFT.length){m+=` ${GSOFT.length>1?`${GSOFT.length} letters were`:'One letter was'} hard to read: check the red circles under your guesses.`;st.classList.add('warn')}
   if(odd.length){m+=` ${odd.join(' and ')} ${odd.length>1?"aren't":"isn't"} in the word list, so a letter may be misread. Tap ✕ and type ${odd.length>1?'them':'it'} again.`;st.classList.add('warn')}
   if(o.gap){m+=' A row seems hidden, maybe by a notification. Check every guess is there.';st.classList.add('warn')}
   GS.src='scan';GS.wl=!wwf;const ask=wwf&&!solved&&n<6&&!GS.t;gwAskScan=ask;$('gwask').hidden=!ask;$('gwaskmsg').textContent='';if(ask)$('gwaskin').value='';gwAskDraw();
@@ -1672,7 +1713,9 @@ $('gwaskin').oninput=e=>{const v=parseInt(e.target.value)||0,msg=$('gwaskmsg');
  GS.t=v;GS.sc=true;msg.textContent=`Got it: ${v} points. Your next word is below.`;gwFill();gwRender()};
 $('gwaskin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();if(GS.t)$('gwpick').scrollIntoView({behavior:'smooth',block:'center'})}};
 {const z=$('gwdrop');z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');gwScan(e.dataTransfer.files[0])}}$('gwin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gwAdd()}};
-$('gwgrid').onclick=e=>{const d=e.target.closest('[data-del]');if(d){GS.r.splice(+d.dataset.del,1);if(GS.src==='type')gwRowSync();gwRows();return}const t=e.target.closest('[data-k]');if(!t)return;const r=GS.r[+t.dataset.k],i=+t.dataset.i;r.c[i]=(r.c[i]+1)%3;gwRows();
+$('gwfix').addEventListener('click',e=>{const b=e.target.closest('[data-gl]');if(b)gwFixSet(+b.closest('form').dataset.n,b.dataset.gl)});
+$('gwfix').addEventListener('submit',e=>{e.preventDefault();const f=e.target.closest('form');gwFixSet(+f.dataset.n,f.querySelector('input').value)});
+$('gwgrid').onclick=e=>{const dz=e.target.closest('.t.dbt');if(dz){const n=GSOFT.findIndex(z=>z.k===+dz.dataset.k&&z.i===+dz.dataset.i),f=$('gwfix').querySelector(`form[data-n="${n}"]`);if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.querySelector('input').focus({preventScroll:true})}return}const d=e.target.closest('[data-del]');if(d){GSOFT=[];GS.r.splice(+d.dataset.del,1);if(GS.src==='type')gwRowSync();gwRows();return}const t=e.target.closest('[data-k]');if(!t)return;const r=GS.r[+t.dataset.k],i=+t.dataset.i;r.c[i]=(r.c[i]+1)%3;gwRows();
  const b=$('gwgrid').querySelector(`[data-k="${t.dataset.k}"][data-i="${i}"]`);if(b)b.focus()};
 $('gwex').onclick=()=>{GS.wl=false;GS.e='';GS.r=[{w:'DEAIR',c:[0,1,0,0,0]},{w:'LOUSE',c:[1,2,2,0,2]}];GS.a='';GS.row=2;GS.b=[3,0,2,0,0];GS.t=114;GS.sc=true;$('gwinmsg').textContent='Example: two guesses, coloured as the game showed them. Tap a letter to see how colours change the list.';gwRows();$('gwgrid').scrollIntoView({behavior:'smooth',block:'center'})};
 $('gwrows').onclick=e=>{const b=e.target.closest('[data-row]');if(!b)return;GS.row=+b.dataset.row;GS.b=[0,0,0,0,0];gwBon();gwRender()};

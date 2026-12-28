@@ -31,6 +31,10 @@ function classifyD(s,only){let best='?',bd=1e9;const a=s.v,qa=coarse(a),n=TPL.le
  for(let k=0;k<n;k++){const t=TPL[k];if(only&&!only.includes(t.ch)){lb[k]=Infinity;continue}const r=Math.log(s.a/t.a),qb=t.q||(t.q=coarse(t.v));let d=30*r*r;for(let i=0;i<25;i++){const e=qa[i]-qb[i];d+=e*e}lb[k]=d;if(first<0||d<lb[first])first=k}
  const full=k=>{const t=TPL[k],b=t.v,r=Math.log(s.a/t.a);let d=30*r*r;for(let i=0;i<a.length&&d<bd;i+=20)for(let j=i;j<i+20;j++){const e=a[j]-b[j];d+=e*e}if(d<bd){bd=d;best=t.ch}};
  if(first>=0)full(first);for(let k=0;k<n;k++)if(k!==first&&lb[k]<bd+.01)full(k);return[best,bd]}
+// not sure of a letter: it fits no letter well, or the next-best letter fits nearly as well (U and V, O and Q…)
+// measured on your screenshots: letters read right fit under 25 and beat the next letter by 5 or more (O and Q are the closest)
+function unsure(ch,d,ch2,d2){if(ch==='?')return true;const g=d2-d;return d>=30||g<4||(g<10&&d>12)}
+function classifyD2(s){const r=classifyD(s);if(r[0]==='?')return[r[0],r[1],'?',1e9];const q=classifyD(s,AZ.replace(r[0],''));return[r[0],r[1],q[0],q[1]]}
 function runs(p,gap){const m=Math.max(...p),out=[];let s=-1,last=-9;
  for(let i=0;i<p.length;i++)if(p[i]>0){if(s<0||i-last>gap+1){if(s>=0)out.push([s,last]);s=i}last=i}
  if(s>=0)out.push([s,last]);
@@ -91,7 +95,7 @@ function lightPanel(D,W,H){
  // columns measured only inside the letter rows
  for(const r of rows)for(let y=r.a;y<=r.b;y++)for(let x=grid.x;x<grid.x+grid.w;x++)if(G[y*W+x]<T)px[x]++;
  let cols=keep(runs(px,2));
- let clear=0;const ds=[];const grows=rows.map(r=>cols.map(c=>{const b=bbox(G,W,c.a,r.a,c.b+1,r.b+1,T);if(!b){ds.push(1e9);return'?'}const z=classifyD(norm(G,W,b,T));ds.push(z[1]);if(z[1]<GOOD)clear++;return z[0]}).join(''));
+ let clear=0;const ds=[],d2=[];const grows=rows.map(r=>cols.map(c=>{const b=bbox(G,W,c.a,r.a,c.b+1,r.b+1,T);if(!b){ds.push(1e9);d2.push(['?',1e9]);return'?'}const z=classifyD2(norm(G,W,b,T));ds.push(z[1]);d2.push([z[2],z[3]]);if(z[1]<GOOD)clear++;return z[0]}).join(''));
  if(!rows.length||!cols.length)throw new Error('No letters found');
  // word list: the light panel just above the grid
  // limit it to the grid's letter span (plus a little), so background at the screen edges is ignored
@@ -123,7 +127,7 @@ function lightPanel(D,W,H){
    if(cur)add()}
  }
  const n=rows.length*cols.length,mid=r=>(r.a+r.b)/2,hp=pit/2;
- return{rows:grows,n,clear,ds,words:words.map((w,i)=>({w:w.trim(),b:boxes[i]})).filter(o=>o.w),
+ return{rows:grows,n,clear,ds,d2,words:words.map((w,i)=>({w:w.trim(),b:boxes[i]})).filter(o=>o.w),
   x0:mid(cols[0])-hp,x1:mid(cols[cols.length-1])+hp,y0:rows[0].a-.4*hp,y1:rows[rows.length-1].b+.4*hp}}
 // ---- any colours: find the grid and words by shape, not brightness ----
 // Games change their colours often, so this reader never asks "is it light?". It looks for letter-sized shapes that
@@ -169,7 +173,7 @@ function square(A,W,H,cx,cy,rx,ry,h){const x0=Math.max(0,Math.round(cx-rx)),y0=M
  const dark=new Uint8Array(n);let mid=0,mn=0;for(let y=0;y<hh;y++)for(let x=0;x<w;x++){const d=A[(y+y0)*W+x+x0]<=t?1:0;dark[y*w+x]=d;if(Math.abs(x-w/2)<.36*w&&Math.abs(y-hh/2)<.42*hh){mid+=d;mn++}}
  // the letter covers less than half of the middle of its square
  const ink=mid<mn/2?1:0,cs=comps(dark.map(d=>d===ink?1:0),w,hh,0,0,w,hh),c=cs.out.filter(c=>c.h>.75*h&&c.h<1.35*h&&Math.abs(c.x+c.w/2-w/2)<.25*w&&Math.abs(c.y+c.h/2-hh/2)<.25*hh).sort((p,q)=>q.n-p.n)[0];
- if(!c)return null;const m=new Float32Array(n).fill(255);for(let i=0;i<n;i++)if(cs.lab[i]===c.id)m[i]=0;return classifyD(norm(m,w,c,128))}
+ if(!c)return null;const m=new Float32Array(n).fill(255);for(let i=0;i<n;i++)if(cs.lab[i]===c.id)m[i]=0;return classifyD2(norm(m,w,c,128))}
 function anyGrid(view,W,H){let best=null;
  for(let k=0;k<8;k++){const{A,cs}=view(k);const one=cs.filter(c=>c.w<1.8*c.h);
   for(const h of heights(one).slice(0,8)){const S=one.filter(c=>Math.abs(c.h-h)<.2*h);
@@ -182,14 +186,14 @@ function anyGrid(view,W,H){let best=null;
    // keep only the rows and columns that really hold letters
    const has=Y0.map(y=>X.map(x=>!!(at(one,x,y,h)||at(view(k^1).cs,x,y,h)))),Y=Y0.filter((y,i)=>has[i].filter(Boolean).length>=.5*X.length),XX=X.filter((x,j)=>has.filter(r=>r[j]).length>=.3*Y.length);
    if(Y.length<3||XX.length<3||(best&&Y.length*XX.length<best.score))continue;
-   let good=0,bad=0;const ds=[];
+   let good=0,bad=0;const ds=[],d2=[];
    const text=Y.map(y=>XX.map(x=>{let c=at(one,x,y,h),v=k;
     // a letter on a highlighted word can be lighter when the rest are darker
     if(!c){c=at(view(k^1).cs,x,y,h);v=k^1}
-    let r=null;if(c){redraw(view(v).A,W,H,c);if(c.b)r=c.one||(c.one=classifyD(norm(c.m,c.mw,c.b,128)))}
+    let r=null;if(c){redraw(view(v).A,W,H,c);if(c.b)r=c.one||(c.one=classifyD2(norm(c.m,c.mw,c.b,128)))}
     if(!r||r[1]>=GOOD){const z=square(view(0).A,W,H,x,y,.44*p,.44*q,h);if(z&&(!r||z[1]<r[1]))r=z}
-    if(!r){bad++;ds.push(1e9);return'?'}ds.push(r[1]);r[1]<GOOD*1.6?good++:bad++;return r[0]}).join(''));
-   const n=Y.length*XX.length,score=good-2*bad;if(score>0&&(!best||score>best.score))best={rows:text,score,n,ds,h,p,q,x0:XX[0]-p/2,x1:XX[XX.length-1]+p/2,y0:Y[0]-q/2,y1:Y[Y.length-1]+q/2}}
+    if(!r){bad++;ds.push(1e9);d2.push(['?',1e9]);return'?'}ds.push(r[1]);d2.push([r[2],r[3]]);r[1]<GOOD*1.6?good++:bad++;return r[0]}).join(''));
+   const n=Y.length*XX.length,score=good-2*bad;if(score>0&&(!best||score>best.score))best={rows:text,score,n,ds,d2,h,p,q,x0:XX[0]-p/2,x1:XX[XX.length-1]+p/2,y0:Y[0]-q/2,y1:Y[Y.length-1]+q/2}}
   // every letter read clearly: no need to try other colour channels
   if(best&&best.n>=25&&best.score>=.97*best.n)break}
  return best}
@@ -240,7 +244,8 @@ async function read(file){
  let g=null;try{g=lightPanel(D,W,H)}catch(e){}
  if(!g||g.rows.length<2||g.rows[0].length<3||g.clear<g.n){const a=anyGrid(view,W,H);
   // both ways found the same grid: swap in a letter only where the first reading was doubtful and the second is much clearer. Otherwise keep the grid with more clear letters
-  if(a&&g&&a.rows.length===g.rows.length&&a.rows[0].length===g.rows[0].length){const c=g.rows[0].length;g.rows=g.rows.map((r,y)=>[...r].map((ch,x)=>g.ds[y*c+x]>=GOOD&&a.ds[y*c+x]<.6*g.ds[y*c+x]?a.rows[y][x]:ch).join(''))}
+  if(a&&g&&a.rows.length===g.rows.length&&a.rows[0].length===g.rows[0].length){const c=g.rows[0].length;const tk=(y,x)=>g.ds[y*c+x]>=GOOD&&a.ds[y*c+x]<.6*g.ds[y*c+x];const nd=g.ds.slice(),n2=(g.d2||[]).slice();g.rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(tk(y,x)){nd[y*c+x]=a.ds[y*c+x];if(a.d2)n2[y*c+x]=a.d2[y*c+x]}}));
+   g.rows=g.rows.map((r,y)=>[...r].map((ch,x)=>tk(y,x)?a.rows[y][x]:ch).join(''));g.ds=nd;g.d2=n2}
   else if(a&&(!g||a.ds.filter(d=>d<GOOD).length-2*a.ds.filter(d=>d>=GOOD).length>g.clear-2*(g.n-g.clear)))g={...a,words:g?g.words:[]}}
  if(!g)throw new Error('No letter grid found');
  const fit=fitter(g.rows);let list=g.words.map(o=>trimEnds(o,fit));
@@ -250,6 +255,8 @@ async function read(file){
  // a small cut-out of word i from the screenshot, so a doubtful word can be checked by eye
  const cut=i=>{const b=list[i].b,m=Math.round(.35*b.h),x=Math.max(0,b.x-m),y=Math.max(0,b.y-m),w=Math.min(W-x,b.w+2*m),h=Math.min(H-y,b.h+2*m),c=canvas(w,h);c.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);return c};
  const out={grid:g.rows.join('\n'),words:list.map(o=>o.w)};
+ {const C=g.rows[0].length;out.soft=[];out.cells=(g.ds||[]).map((d,i)=>{const ch=g.rows[i/C|0][i%C],q=(g.d2||[])[i]||['?',1e9];return[ch,Math.round(d),q[0],Math.round(q[1])]});
+  out.cells.forEach((c,i)=>{if(unsure(c[0],c[1],c[2],c[3]))out.soft.push(i)})}
  if(PAGE)return{...out,pic:i=>cut(i).toDataURL('image/jpeg',.8)};
  // in the background, only make the cut-outs that can be needed: words that aren't in the grid exactly as read
  out.pics=await Promise.all(list.map(async(o,i)=>{if(fit(o.w)===1)return'';const a=new Uint8Array(await(await cut(i).convertToBlob({type:'image/jpeg',quality:.8})).arrayBuffer());return'data:image/jpeg;base64,'+btoa(String.fromCharCode(...a))}));
@@ -368,7 +375,7 @@ async function readDice(file){
  // dice side by side in the word you're building touch, and are found as one wide piece: split it back into dice
  const pieces=comps(ym,W,H,0,by,W,H).out.filter(c=>c.w>.08*W&&c.h>.05*W&&c.h<.3*W&&c.w<.95*W&&c.n>.4*c.w*c.h),ones=pieces.filter(c=>c.w<1.3*c.h).map(c=>c.w),unit=ones.length?med(ones):.14*W;
  const dice=pieces.flatMap(c=>{const k=Math.round(c.w/unit);if(k<2)return c.w<.3*W?[c]:[];if(k>8)return[];return Array.from({length:k},(_,i)=>({...c,x:c.x+Math.round(i*c.w/k),w:Math.round(c.w/k)}))}).sort((a,b)=>Math.abs(a.y-b.y)>a.h*.5?a.y-b.y:a.x-b.x);
- let rack='';
+ let rack='';const rackD=[];
  for(const d of dice){const dm=new Uint8Array(N);for(let y=d.y;y<d.y+d.h;y++)for(let x=d.x;x<d.x+d.w;x++){const p=y*W+x;dm[p]=L[p]<140&&R[p]>B[p]?1:0}
   const k=comps(dm,W,H,d.x,d.y,d.x+d.w,d.y+d.h);const big=k.out.filter(c=>c.h>.3*d.h).sort((a,b)=>b.n-a.n)[0];if(!big)continue;
   if(k.out.some(c=>c!==big&&c.h<.25*d.h&&c.h>.06*d.h&&c.w/c.h>.6&&c.w/c.h<1.6&&c.n>.6*c.w*c.h&&c.y>=big.y+big.h-2&&c.y+c.h/2<d.y+.9*d.h&&Math.abs(c.x+c.w/2-(big.x+big.w/2))<.2*big.w)){rack+='?';continue}
@@ -383,8 +390,9 @@ async function readDice(file){
   {const lim=Math.round(.35*qb.h),xl=qb.x+Math.round(.55*qb.w);let cut=0;
    for(let y=qb.y;y<qb.y+lim;y++){let left=0;for(let x=qb.x;x<xl;x++)if(Qb[y*S+x]<128){left=1;break}if(left)break;cut++}
    if(cut>2&&cut<lim){const q2=bbox(Qb,S,0,qb.y+cut,S,qb.y+qb.h,128);if(q2&&q2.h>.6*qb.h)qb=q2}}
-  rack+=classify(norm(Qb,S,qb,128))}
+  {const z=classifyD2(norm(Qb,S,qb,128));rack+=z[0];rackD.push([z[0],Math.round(z[1]),z[2],Math.round(z[3])])}}
  const unrolled=rack.includes('?');rack=rack.replace(/\?/g,'');
+ const rackSoft=[];rackD.forEach((c,i)=>{if(unsure(c[0],c[1],c[2],c[3]))rackSoft.push(i)});
  // re-rolls left: the Roll button (the white pill under the dice) shows one blue square for each free re-roll left
  let rolls=null;try{const y0=dice.length?Math.max(...dice.map(d=>d.y+d.h)):by,wm=new Uint8Array(N);
   for(let y=y0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;wm[p]=R[p]>200&&G[p]>220&&B[p]>240?1:0}
@@ -401,7 +409,7 @@ async function readDice(file){
   const full=runs.filter(r=>r.h>=.045*W&&r.h<=.12*W);them=full.length;
   // which of their rows are filled: match each filled box to the nearest board row
   if(rowC&&rowC.length===rows.length){themRows=rows.map(()=>0);for(const f of full){let bi=0,bd=1e9;rowC.forEach((c,i)=>{const d=Math.abs(c-f.c);if(d<bd){bd=d;bi=i}});themRows[bi]=1}}}}catch(e){}
- return{rack,rows,used,unrolled,scores,them,themRows,rolls};
+ return{rack,rows,used,unrolled,scores,them,themRows,rolls,rackD,rackSoft};
 }
 // every letter's misfit, best first: lets the page swap a misread letter for the next-best one to make a real word
 function rankD(s){const a=s.v,out=[];for(const t of TPL){const b=t.v,r=Math.log(s.a/t.a);let d=30*r*r;for(let i=0;i<a.length;i++){const e=a[i]-b[i];d+=e*e}out.push([t.ch,d])}
@@ -450,7 +458,7 @@ async function readGuess(file){
  if(!all.length&&!uniq.some(c=>c.bonus))throw new Error('No guesses found');
  const game=all.length?(all.filter(c=>c.pol>0).length>all.length/2?'wordle':'wwf'):'wwf';
  const state=c=>{const k=c.k;if(game==='wwf')return k===3||k===2?1:k===4?2:0;return k===4||k===2?2:k===3||k===5?1:0};
- const out={game,rows:good.map(r=>({w:r.map(c=>c.ch).join(''),c:r.map(state),alt:r.map(c=>c.alt)}))};
+ const out={game,rows:good.map(r=>({w:r.map(c=>c.ch).join(''),c:r.map(state),alt:r.map(c=>c.alt),soft:r.map((c,i)=>{const al=c.alt||[];return al.length&&unsure(al[0][0],al[0][1],al[1]?al[1][0]:'?',al[1]?al[1][1]:1e9)?i:-1}).filter(i=>i>=0)}))};
  if(game==='wwf'&&good.length)try{const ks=readKeys(D,L,W,H,good[good.length-1][0].cy+good[good.length-1][0].h);if(ks)out.keys=ks}catch(e){}
  // a gap where a row should be: something covers it
  const size=all.length?med(all.map(c=>c.h)):0,ys=good.map(r=>r[0].cy);

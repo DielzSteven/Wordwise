@@ -6,6 +6,18 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.88 · 28 Dec 2026: circles letters it isn't sure of
+- When a scan can't be sure of a letter, it now circles it in red and asks you to check it, the way Board Solver does. Before, it took its best guess, and a U read as a V could throw the whole answer off.
+- A letter counts as unsure when it doesn't match any letter shape well, or when the next-closest letter fits nearly as well (U and V, O and Q, L and F).
+- Tap a circled letter to fix it. You get the two likeliest letters as buttons, and a box to type a different one. The circle goes once you've picked.
+- Works in all four games that read screenshots:
+  - Word search: circled squares in the grid. Tap one and pick the letter in the box under the grid.
+  - Letter dice: circled dice. Tap one, pick or type the letter, and the suggestions update.
+  - Guess word: circled letters in your guesses, with a box under them to fix each one. A letter it changed to make a real word is circled too, so you can check it.
+  - Slide words: the column with an unsure letter gets a red outline, with the two likeliest letters to pick from.
+- Checked on all the screenshots I have: letters it reads correctly don't get circled. The closest correct call was an O that looked a little like a Q. Smudged copies (a U that could be a V, a damaged H) were circled every time.
+- Checked that every screenshot still reads exactly as before, at phone size, in light and dark mode.
+
 ## 0.87 · 28 Dec 2026: an Android app with a "Last one" button
 - **Added** a test version of WordWise as an Android app. One tap on "Last one" loads your newest screenshot into the game you have open. A website can't do that, because browsers never let a page open photos by itself.
 - The app shows the live site, so it's always the newest version without installing it again.
