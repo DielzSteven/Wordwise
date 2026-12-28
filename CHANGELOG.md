@@ -6,6 +6,12 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.84 · 28 Dec 2026: add a screenshot from anywhere on the page
+- **Added** a floating Screenshot button, so you don't have to scroll back up to add the next one. The picture goes to whichever game is open, and the page moves to the result. Works in Guess word, Letter dice, Word search and Slide words.
+- **Added** a Paste button next to it, for a screenshot you've copied. If there's no picture to paste, it says so. On a computer, Ctrl+V works anywhere on the page.
+- The buttons hide when the normal screenshot box is already on screen, while you're typing, and in Crossword, which can't read screenshots yet.
+- **Checked** choosing a picture from the bottom of the page in all four games, Paste, Ctrl+V and pasting with no picture copied, at phone size in light and dark mode in Chrome. Not tried on a real iPhone.
+
 ## 0.83 · 27 Dec 2026: starts clean when you've been away
 - **Added** a clean start in all five games. If you've been away from WordWise for 30 minutes or more, your last puzzle is cleared, whether you closed the page or left it open. A player asked for this.
 - It isn't cleared the moment you leave, because people hop between the game and WordWise in the middle of a puzzle.
