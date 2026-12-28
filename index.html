@@ -489,7 +489,7 @@ details.sect .sbody{padding:0 12px 12px}
 <div class="gwsec q" id="gwgs"><label class="fl" for="gwin">Your guesses</label><div id="gwtype" hidden><p class="gwhint"><b>Played a word that isn't suggested above?</b> Type it and tap Add. Then tap each letter until it's the same colour as in your game: grey, then yellow, then green.</p>
 <div class="gwin"><input type="text" id="gwin" maxlength="5" autocomplete="off" spellcheck="false" placeholder="like CRANE" aria-label="A word you guessed"><button class="btn" id="gwadd">Add</button></div>
 <p class="gwhint" id="gwinmsg" role="status" style="margin-top:6px"></p></div>
-<div class="gwgrid" id="gwgrid"></div><div class="gwfix" id="gwfix" hidden></div></div>
+<div class="gwgrid" id="gwgrid"></div><div class="gwfix" id="gwfix" hidden></div></div><i id="gwgsat" hidden></i>
 <div class="gwpick" id="gwpick" hidden style="margin-top:12px"></div>
 <details class="gwft" id="gwft"><summary>Fine-tune the letters <span style="font-weight:600;color:var(--mute);font-size:14px">(filled in from your guesses)</span></summary>
 <p class="gwhint" style="margin-top:4px">You can also type letters here directly, for example if you only know some of them.</p>
@@ -620,7 +620,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <div class="cbtns"><button class="btn o" id="ccancel">Cancel</button><button class="btn o" id="creset">Reset box</button><button class="btn" id="cgo">Scan this part</button></div></dialog>
 <div id="fly" hidden><p id="flymsg" role="status" hidden></p><div class="flyb"><label for="flyf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="flyt">Screenshot</span><input type="file" id="flyf" accept="image/*"></label><button type="button" id="flyl" hidden>Last one</button><button type="button" id="flyp" hidden>Paste</button></div></div>
 <button id="totop" aria-label="Back to the top" title="Back to the top">↑</button>
-<script src="ocr.js?v=29"></script>
+<script src="ocr.js?v=30"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1396,11 +1396,20 @@ function gwFromRows(){const g=['','','','',''],y=['','','','',''],x=new Set(),kn
  if(GS.a)GS.a=[...GS.a].filter(l=>!x.has(l)||known.has(l)).join('')}
 // letters the scan wasn't sure of: row, letter, and what else it could be
 let GSOFT=[];
-function gwFixDraw(){const el=$('gwfix');GSOFT=GSOFT.filter(z=>GS.r[z.k]&&GS.r[z.k].w[z.i]);el.hidden=!GSOFT.length;if(!GSOFT.length)return;
- el.innerHTML=`<p class="dbtnote">${GSOFT.length>1?`${GSOFT.length} letters were`:'One letter was'} hard to read. ${GSOFT.length>1?"They're":"It's"} circled in red. Check ${GSOFT.length>1?'each one':'it'} against your game:</p>`+GSOFT.map((z,n)=>{const w=GS.r[z.k].w,ch=w[z.i];
-  return`<form class="one" data-n="${n}"><span>Guess ${z.k+1}, ${esc(w)}, letter ${z.i+1}:</span>${[ch,z.alt].filter((x,i,a)=>x&&x!=='?'&&a.indexOf(x)===i).map(x=>`<button type="button" class="chip" data-gl="${esc(x)}">${esc(x)}</button>`).join('')}<input maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type the right letter"><button class="btn o" type="submit">Fix</button></form>`}).join('')}
+// letters that would turn a misread guess into a real word, everyday words first: YOVNG, letter 3 gives U
+function gwMakes(w,i){if(!GALL||GALL.has(w))return[];const E=new Set(GC5||[]),o=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>[l,w.slice(0,i)+l+w.slice(i+1)]).filter(x=>GALL.has(x[1]));return o.sort((a,b)=>E.has(b[1])-E.has(a[1])).slice(0,2).map(x=>x[0])}
+function gwFixDraw(){const el=$('gwfix');GSOFT=GSOFT.filter(z=>GS.r[z.k]&&GS.r[z.k].w[z.i]);el.hidden=!GSOFT.length;
+ // a letter to check comes before the answer, because a wrong letter gives a wrong answer. Once it's settled, the guesses go back to their place
+ if(GSOFT.length){if($('gwscan').nextElementSibling!==$('gwgs'))$('gwscan').after($('gwgs'))}else if($('gwgsat').previousElementSibling!==$('gwgs'))$('gwgsat').before($('gwgs'));
+ if(!GSOFT.length)return;
+ el.innerHTML=`<p class="dbtnote">${GSOFT.length>1?`${GSOFT.length} letters were`:'One letter was'} hard to read. ${GSOFT.length>1?"They're":"It's"} circled in red. Check ${GSOFT.length>1?'each one':'it'} against your game. Tap the right letter, or type it and tap Fix:</p>`+GSOFT.map((z,n)=>{const w=GS.r[z.k].w,ch=w[z.i];
+  return`<form class="one" data-n="${n}"><span>Guess ${z.k+1}, ${esc(w)}, letter ${z.i+1}:</span>${[...gwMakes(w,z.i),ch,z.alt].filter((x,i,a)=>x&&x!=='?'&&a.indexOf(x)===i).slice(0,4).map(x=>`<button type="button" class="chip" data-gl="${esc(x)}">${esc(x)}</button>`).join('')}<input maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="?" aria-label="Type the right letter"><button class="btn o" type="submit">Fix</button></form>`}).join('')}
 function gwFixSet(n,v){v=String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,1);const z=GSOFT[n];if(!v||!z)return;const r=GS.r[z.k];
- GSOFT.splice(n,1);if(r.w[z.i]!==v){r.w=r.w.slice(0,z.i)+v+r.w.slice(z.i+1);if(GS.src==='type'&&typeof gwRowSync==='function')gwRowSync()}gwRows()}
+ GSOFT.splice(n,1);if(r.w[z.i]!==v){r.w=r.w.slice(0,z.i)+v+r.w.slice(z.i+1);if(GS.src==='type'&&typeof gwRowSync==='function')gwRowSync()}
+ // still not a word: leave it open, so another letter can be tried
+ const bad=GALL&&!GALL.has(r.w)&&!GSOFT.some(q=>q.k===z.k);if(bad)GSOFT.push({k:z.k,i:z.i,alt:'?'});gwRows();
+ const st=$('gwscan');if(bad){st.classList.add('warn');st.textContent=`${r.w} isn't in the word list either. Check that letter again. If another one is wrong, tap ✕ and read the screenshot again.`}
+ else if(!GSOFT.length){st.classList.remove('warn');st.textContent=`Thanks, that's fixed. Your guesses: ${GS.r.map(x=>x.w).join(', ')}.`;(GQ&&!$('gwqa').hidden?$('gwqa'):$('gwpick')).scrollIntoView({behavior:'smooth',block:'center'})}}
 function gwRows(){gwFromRows();gwDraw();gwFill();gwRender()}
 function gwFill(){
  $('gwg').querySelectorAll('input').forEach((e,i)=>{if(e!==document.activeElement||e.value!==GS.g[i])e.value=GS.g[i]});
@@ -1652,6 +1661,8 @@ async function gwScan(f){if(!f)return;if(GMODE!=='scan')setGMode('scan');const s
   GSOFT=[];const rows=o.rows.slice(0,6).map((r,k)=>{let w=r.w;(r.soft||[]).forEach(i=>{const al=r.alt[i]||[];GSOFT.push({k,i,alt:al[1]?al[1][0]:'?'})});if(GALL&&!GALL.has(w)){let best=null;r.alt.forEach((al,i)=>al.slice(1).forEach(([ch,d])=>{const v=w.slice(0,i)+ch+w.slice(i+1),cost=d-al[0][1];if(GALL.has(v)&&(!best||cost<best.cost))best={v,cost}}));
    if(best&&best.cost<40){fixed.push(w+' to '+best.v);[...w].forEach((ch,i)=>{if(ch!==best.v[i]){GSOFT=GSOFT.filter(z=>!(z.k===k&&z.i===i));GSOFT.push({k,i,alt:ch})}});w=best.v}else odd.push(w)}return{w,c:r.c.slice()}});
   // the target is always row 3's score times 3. Anything else was misread. Keep the last target only for the same puzzle (earlier guesses match)
+  // a word that isn't in the list but looked clear: circle its least certain letter, so there's something to fix
+  if(GALL)rows.forEach((r,k)=>{if(GALL.has(r.w)||GSOFT.some(z=>z.k===k))return;let bi=0,bm=1e9;o.rows[k].alt.forEach((al,i)=>{const g=(al&&al[1]?al[1][1]-al[0][1]:1e8)+(gwMakes(r.w,i).length?0:1e6);if(g<bm){bm=g;bi=i}});const al=o.rows[k].alt[bi];GSOFT.push({k,i:bi,alt:al&&al[1]?al[1][0]:'?'})});
   if(o.target&&o.target%3)o.target=null;
   const same=GS.r.length&&GS.r.every((x,i)=>rows[i]&&rows[i].w===x.w);if(!o.target&&!same)GS.t=0;
   GS.src='scan';gwAskScan=false;GS.wl=o.game!=='wwf';
@@ -1669,11 +1680,11 @@ async function gwScan(f){if(!f)return;if(GMODE!=='scan')setGMode('scan');const s
   else if(n&&!solved)m+=(wwf?" Letters the game shows in blue are grey here: not in the word.":"")+" Check the colours below match your game. Tap any letter that doesn't.";
   if(wwf&&!solved&&GS.e)m+=` Your eye ruled out ${lst([...GS.e])}.`;
   if(fixed.length)m+=` A letter looked misread, so I changed ${fixed.join(', ')}. Check it under your guesses.`;
-  if(GSOFT.length){m+=` ${GSOFT.length>1?`${GSOFT.length} letters were`:'One letter was'} hard to read: check the red circles under your guesses.`;st.classList.add('warn')}
-  if(odd.length){m+=` ${odd.join(' and ')} ${odd.length>1?"aren't":"isn't"} in the word list, so a letter may be misread. Tap ✕ and type ${odd.length>1?'them':'it'} again.`;st.classList.add('warn')}
+  if(GSOFT.length){m+=` ${GSOFT.length>1?`${GSOFT.length} letters were`:'One letter was'} hard to read: check ${GSOFT.length>1?'the red circles':'the red circle'} below.`;st.classList.add('warn')}
+  if(odd.length){m+=` ${odd.join(' and ')} ${odd.length>1?"aren't":"isn't"} in the word list, so a letter is probably wrong.`;st.classList.add('warn')}
   if(o.gap){m+=' A row seems hidden, maybe by a notification. Check every guess is there.';st.classList.add('warn')}
   GS.src='scan';GS.wl=!wwf;const ask=wwf&&!solved&&n<6&&!GS.t;gwAskScan=ask;$('gwask').hidden=!ask;$('gwaskmsg').textContent='';if(ask)$('gwaskin').value='';gwAskDraw();
-  st.textContent=m;if(ask){$('gwask').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('gwaskin').focus({preventScroll:true}),400)}else(GQ&&!$('gwqa').hidden?$('gwqa'):$('gwgrid')).scrollIntoView({behavior:'smooth',block:'center'})
+  st.textContent=m;if(ask){$('gwask').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('gwaskin').focus({preventScroll:true}),400)}else(GSOFT.length?$('gwfix'):GQ&&!$('gwqa').hidden?$('gwqa'):$('gwgrid')).scrollIntoView({behavior:'smooth',block:'center'})
  }catch(err){st.classList.add('warn');st.textContent="Couldn't find any guesses in that picture. If it's a photo of the screen taken with a camera, use a screenshot instead (Android: press power and volume-down together. iPhone: side button and volume-up, or side button and Home on older models). Use a full, uncropped screenshot of Words With Friends' Guess the Word or Wordle, or "+(GQ?'tap Step by step to type your guesses.':'type your guesses below.')}}
 // the floating Screenshot and Paste buttons, and Ctrl+V anywhere: whatever game is open reads the picture. Crossword has no reader yet, so they hide there
 const FLY={1:{drop:'drop',at:'wst',ready:()=>$('w1').click(),go:f=>scan(f)},2:{drop:'ldrop',at:'lscan',ready:()=>setLMode('scan'),go:f=>slideScan(f)},4:{drop:'ddrop',at:'dscan',ready:()=>{if(DMODE!=='scan')setDMode('scan')},go:f=>dscan(f)},5:{drop:'gwdrop',at:'gwscan',ready:()=>{if(!GQ&&GMODE!=='scan')setGMode('scan')},go:f=>gwScan(f)}};
@@ -1696,7 +1707,8 @@ else if(navigator.clipboard&&navigator.clipboard.read){$('flyp').hidden=false;
   for(const it of items){const t=it.types.find(t=>/^image\//.test(t));if(t){flyRead(await it.getType(t));return}}
   flySay("There's no picture to paste. Copy your screenshot first, or tap Screenshot to choose it.")}}
 // hidden while the normal screenshot box is on screen, while someone is typing (the phone's keyboard needs the room), and in Crossword
-{let typing=false,raf=0;const flyDraw=()=>{raf=0;const g=FLY[TAB];let on=!!g&&!typing;if(on){const d=$(g.drop),r=d.hidden?null:d.getBoundingClientRect();if(r&&r.height&&r.bottom>150&&r.top<innerHeight-90)on=false}$('fly').hidden=!on},ask=()=>{if(!raf)raf=requestAnimationFrame(flyDraw)};
+{let typing=false,raf=0;const flyDraw=()=>{raf=0;const g=FLY[TAB];let on=!!g&&!typing;if(on){const d=$(g.drop),r=d.hidden?null:d.getBoundingClientRect();if(r&&r.height&&r.bottom>150&&r.top<innerHeight-90)on=false;const fx=TAB===5&&!$('gwfix').hidden?$('gwfix').getBoundingClientRect():null;if(fx&&fx.bottom>60&&fx.top<innerHeight)on=false} // nor over a letter that needs checking
+ $('fly').hidden=!on},ask=()=>{if(!raf)raf=requestAnimationFrame(flyDraw)};
  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);document.addEventListener('click',()=>setTimeout(ask,60));
  const box=e=>e&&(e.tagName==='TEXTAREA'||e.tagName==='INPUT'&&!/^(file|checkbox|radio|button)$/.test(e.type));
  document.addEventListener('focusin',e=>{typing=box(e.target);ask()});document.addEventListener('focusout',()=>{typing=false;ask()});

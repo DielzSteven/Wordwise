@@ -6,6 +6,15 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.89 · 28 Dec 2026: a U read as a V, and an easier way to fix a wrong letter
+From a player's screenshot: YOUNG was read as YOVNG, and there was no clear way to correct it.
+- **Fixed** in Guess word: a word game with rounded letters was hard to read, because its U and V look a lot alike. WordWise now knows that game's whole alphabet. YOUNG, LEASH and CLASP, which came out as YOVNG, LEASB and CLASF, are right.
+- **Changed** where you fix a letter. When a letter needs checking, your guesses now come first, right under the message, with the letter circled in red. The answer is below. Before, you had to scroll past the answer to find it, and the floating buttons covered the choices.
+- **Added** a button for any letter that turns the guess into a real word. For YOVNG you get U, so it's one tap. You can still type a letter.
+- **Added** a circle whenever a guess isn't a real word, even if every letter looked clear, so there's always something to tap.
+- If the letter you pick still doesn't make a word, it tells you and lets you try again.
+- **Checked** on 46 Guess word screenshots: 42 read as before, and the 4 that changed are now right. Tried at phone and iPad size, in light and dark mode.
+
 ## 0.88 · 28 Dec 2026: circles letters it isn't sure of
 - When a scan can't be sure of a letter, it now circles it in red and asks you to check it, the way Board Solver does. Before, it took its best guess, and a U read as a V could throw the whole answer off.
 - A letter counts as unsure when it doesn't match any letter shape well, or when the next-closest letter fits nearly as well (U and V, O and Q, L and F).
