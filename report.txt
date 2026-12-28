@@ -1,0 +1,24 @@
+phone: Android 15
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 94 ms
+PASS WordWise opens https://dielzsteven.github.io/Wordwise/
+PASS Last one shows, Paste does not
+tapped: Allow all
+PASS after allowing, it reads the newest screenshot by itself Read 2 guesses from Wordle or a game like it: CRANE, PLATE. If a colour below doesn't match your game, tap it.
+PASS and the page is at the answer [333, 842, 902]
+PASS and a word is suggested Play this 3rd
+AWARE
+
+2 likely words are left. If it isn't AWARE, it's SHARE.
+Les
+PASS next time it takes one tap 0.4s
+PASS from the bottom of the page too
+PASS a picture that is not a screenshot is refused
+PASS still there when you come back
+PASS other websites open outside the app mCurrentFocus=Window{53e9c03 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}
+PASS and WordWise is untouched
+PASS only some photos allowed: opens the settings You allowed only some photos, so I can't see new screenshots. Choose Allow all.
+PASS never stopped responding or crashed []
+RESULT: all passed
