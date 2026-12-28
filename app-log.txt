@@ -1,0 +1,105 @@
+12-28 07:58:27.606  1676  1694 I MediaProvider: Invalidating LocalCallingIdentity cache for package io.github.dielzsteven.wordwise.beta. Reason: op android:read_external_storage
+12-28 07:58:27.610   515   575 V BackupManagerService: [UserID:0] restoreAtInstall pkg=io.github.dielzsteven.wordwise.beta token=1 restoreSet=0
+12-28 07:58:27.606  1676  1694 I MediaProvider: Invalidating LocalCallingIdentity cache for package io.github.dielzsteven.wordwise.beta. Reason: op android:read_external_storage
+12-28 07:58:27.642  1676  1676 I MediaProvider: Invalidating LocalCallingIdentity cache for package io.github.dielzsteven.wordwise.beta. Reason: package android.intent.action.PACKAGE_ADDED
+12-28 07:58:27.642   515   558 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.dielzsteven.wordwise.beta flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-28 07:58:27.642   515   558 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.dielzsteven.wordwise.beta flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-28 07:58:27.642   515   558 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.dielzsteven.wordwise.beta flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-28 07:58:27.642   515   558 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.dielzsteven.wordwise.beta flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-28 07:58:27.642   515   558 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.dielzsteven.wordwise.beta flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-28 07:58:27.642   515   558 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.dielzsteven.wordwise.beta flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-28 07:58:27.642   718   718 D AvrcpMediaPlayerList: Name of package changed: io.github.dielzsteven.wordwise.beta
+12-28 07:58:27.644  1719  1719 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.dielzsteven.wordwise.beta flg=0x4000010 (has extras) }
+12-28 07:58:27.657   515   827 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.dielzsteven.wordwise.beta/io.github.dielzsteven.wordwise.MainActivity} from uid 2000
+12-28 07:58:27.802   515   559 I ActivityManager: Start proc 5580:io.github.dielzsteven.wordwise.beta/u0a167 for pre-top-activity {io.github.dielzsteven.wordwise.beta/io.github.dielzsteven.wordwise.MainActivity}
+12-28 07:58:27.819  5580  5580 I n.wordwise.bet: Late-enabling -Xcheck:jni
+12-28 07:58:27.836  5580  5580 I n.wordwise.bet: Unquickening 12 vdex files!
+12-28 07:58:27.845  5580  5580 W n.wordwise.bet: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 07:58:27.996  1209  5625 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.dielzsteven.wordwise.beta flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-28 07:58:28.001  1209  5618 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.dielzsteven.wordwise.beta flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-28 07:58:28.018  1408  5628 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.dielzsteven.wordwise.beta flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-28 07:58:28.028  1408  5628 I ChromeSync: [Persistence,AffiliationManager] One of affiliation or grouping data for android://BzTQb7bHFc1UCyvCAX9UsAwc1tHISDgyyWvCTKB50JkrO99gmtCPIbGJy1zaVH43kKK1a01idjqaiZRIwZuJYA==@io.github.dielzsteven.wordwise.beta/ was not found. Marking affiliation data as stale...
+12-28 07:58:28.035  1408  5627 I FontsPackageChangeOp: Package io.github.dielzsteven.wordwise.beta has no metadata
+12-28 07:58:28.075  5580  5580 I n.wordwise.bet: The ClassLoaderContext is a special shared library.
+12-28 07:58:28.107  5580  5580 I n.wordwise.bet: The ClassLoaderContext is a special shared library.
+12-28 07:58:28.369  5580  5580 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/io.github.dielzsteven.wordwise.beta/cache/WebView/Crashpad: No such file or directory (2)
+12-28 07:58:28.376  5580  5580 I TetheringManager: registerTetheringEventCallback:io.github.dielzsteven.wordwise.beta
+12-28 07:58:28.409   515   559 I ActivityManager: Start proc 5658:com.google.android.webview:webview_service/u0a144 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-28 07:58:28.409  5580  5655 W chromium: [WARNING:dns_config_service_posix.cc(341)] Failed to read DnsConfig.
+12-28 07:58:28.442   515   559 I ActivityManager: Start proc 5674:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.dielzsteven.wordwise.beta/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 07:58:28.549  5580  5656 W n.wordwise.bet: Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (greylist, reflection, allowed)
+12-28 07:58:28.827   515   557 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.dielzsteven.wordwise.beta/3/io.github.dielzsteven.wordwise.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-28 07:58:28.855   515   557 I ActivityTaskManager: Displayed io.github.dielzsteven.wordwise.beta/io.github.dielzsteven.wordwise.MainActivity: +1s169ms
+12-28 07:58:37.952  5758  5758 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 07:58:37.956  5758  5758 I AndroidRuntime: Using default boot image
+12-28 07:58:37.956  5758  5758 I AndroidRuntime: Leaving lock profiling enabled
+12-28 07:58:38.023  5758  5758 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-28 07:58:38.031  5758  5758 D AndroidRuntime: Shutting down VM
+12-28 07:58:41.485   515  5784 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~xkj55E2f_hc6l0lcq3K5YQ==/io.github.dielzsteven.wordwise.beta-gte8pAX1IJMbIhCUp5hbbQ==/base.apk pkg=io.github.dielzsteven.wordwise.beta isa=x86_64 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=null classLoaderContext=PCL[]{}
+12-28 07:58:41.486   444   536 V installd: DexInv: --- BEGIN '/data/app/~~xkj55E2f_hc6l0lcq3K5YQ==/io.github.dielzsteven.wordwise.beta-gte8pAX1IJMbIhCUp5hbbQ==/base.apk' ---
+12-28 07:58:41.496  5790  5790 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --debuggable --classpath-dir=/data/app/~~xkj55E2f_hc6l0lcq3K5YQ==/io.github.dielzsteven.wordwise.beta-gte8pAX1IJMbIhCUp5hbbQ== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-28 07:58:41.540   444   536 V installd: DexInv: --- END '/data/app/~~xkj55E2f_hc6l0lcq3K5YQ==/io.github.dielzsteven.wordwise.beta-gte8pAX1IJMbIhCUp5hbbQ==/base.apk' (success) ---
+12-28 07:58:41.578   515  5784 I BackgroundDexOptService: Pinning optimized code {android, io.github.dielzsteven.wordwise.beta}
+12-28 07:58:41.580   515  5784 D IorapForwardingService: onPackagesUpdated: io.github.dielzsteven.wordwise.beta
+12-28 07:58:42.785  5827  5827 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 07:58:42.786  5827  5827 I AndroidRuntime: Using default boot image
+12-28 07:58:42.786  5827  5827 I AndroidRuntime: Leaving lock profiling enabled
+12-28 07:58:42.845  5827  5827 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 07:58:43.870  5827  5827 D AndroidRuntime: Shutting down VM
+12-28 07:58:44.042   515   575 I AppsFilter: interaction: PackageSetting{895f38a io.github.dielzsteven.wordwise.beta/10167} -> PackageSetting{ec8edfb com.google.android.gm/10133} BLOCKED
+12-28 07:58:44.339  5868  5868 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 07:58:44.340  5868  5868 I AndroidRuntime: Using default boot image
+12-28 07:58:44.340  5868  5868 I AndroidRuntime: Leaving lock profiling enabled
+12-28 07:58:44.395  5868  5868 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 07:58:44.398  5868  5868 D AndroidRuntime: Shutting down VM
+12-28 07:58:44.414   772   772 V GrantPermissionsActivity: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10167 package=io.github.dielzsteven.wordwise.beta presentedButtons=9 clickedButton=1 sessionId=-8091981025732339136
+12-28 07:58:44.420  1676  1694 I MediaProvider: Invalidating LocalCallingIdentity cache for package io.github.dielzsteven.wordwise.beta. Reason: op android:read_external_storage
+12-28 07:58:44.421   772   772 V GrantPermissionsActivity: Permission grant result requestId=-8091981025732339136 callingUid=10167 callingPackage=io.github.dielzsteven.wordwise.beta permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=false result=4
+12-28 07:58:56.155  6063  6063 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 07:58:56.169  6063  6063 I AndroidRuntime: Using default boot image
+12-28 07:58:56.169  6063  6063 I AndroidRuntime: Leaving lock profiling enabled
+12-28 07:58:56.227  6063  6063 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 07:58:56.229  6063  6063 D AndroidRuntime: Shutting down VM
+12-28 07:58:57.672   515   825 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.dielzsteven.wordwise.beta/io.github.dielzsteven.wordwise.MainActivity} from uid 2000
+12-28 07:58:58.334   515   557 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.dielzsteven.wordwise.beta/3/io.github.dielzsteven.wordwise.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-28 07:58:59.962   515  2572 I ActivityTaskManager: START u0 {cmp=com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity (has extras)} from uid 10131
+12-28 07:59:00.038  6099  6132 I cr_Linker: Using linker: org.chromium.base.library_loader.ModernLinker
+12-28 07:59:00.736   515   557 I ActivityTaskManager: Displayed com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity: +792ms
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at s7.<init>(chromium-TrichromeChromeGoogle.aab-stable-410410686:3)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at t7.<init>(chromium-TrichromeChromeGoogle.aab-stable-410410686:1)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at q7.<clinit>(chromium-TrichromeChromeGoogle.aab-stable-410410686:1)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at F4.h(chromium-TrichromeChromeGoogle.aab-stable-410410686:12)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at I3.f(chromium-TrichromeChromeGoogle.aab-stable-410410686:15)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at I3.d(chromium-TrichromeChromeGoogle.aab-stable-410410686:29)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at J3.<init>(chromium-TrichromeChromeGoogle.aab-stable-410410686:5)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at p1.onCreateView(chromium-TrichromeChromeGoogle.aab-stable-410410686:52)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at org.chromium.chrome.browser.firstrun.ToSAndUMAFirstRunFragment.n0(chromium-TrichromeChromeGoogle.aab-stable-410410686:1)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at n9.I0(chromium-TrichromeChromeGoogle.aab-stable-410410686:6)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at N9.j0(chromium-TrichromeChromeGoogle.aab-stable-410410686:94)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at N9.h0(chromium-TrichromeChromeGoogle.aab-stable-410410686:6)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at N9.i0(chromium-TrichromeChromeGoogle.aab-stable-410410686:8)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at e9.k(chromium-TrichromeChromeGoogle.aab-stable-410410686:36)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at N9.X(chromium-TrichromeChromeGoogle.aab-stable-410410686:50)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at N9.o0(chromium-TrichromeChromeGoogle.aab-stable-410410686:10)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at e9.c(chromium-TrichromeChromeGoogle.aab-stable-410410686:8)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at S9.e(chromium-TrichromeChromeGoogle.aab-stable-410410686:2)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at androidx.viewpager.widget.ViewPager.t(chromium-TrichromeChromeGoogle.aab-stable-410410686:94)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at androidx.viewpager.widget.ViewPager.y(chromium-TrichromeChromeGoogle.aab-stable-410410686:38)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at La1.c(chromium-TrichromeChromeGoogle.aab-stable-410410686:30)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at Qa1.a(chromium-TrichromeChromeGoogle.aab-stable-410410686:15)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at VH1.onResult(chromium-TrichromeChromeGoogle.aab-stable-410410686:3)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at hD0.onResult(chromium-TrichromeChromeGoogle.aab-stable-410410686:2)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at xw2.run(chromium-TrichromeChromeGoogle.aab-stable-410410686:1)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at Aw2.k(chromium-TrichromeChromeGoogle.aab-stable-410410686:5)
+12-28 07:59:00.760  6099  6099 E TypefaceCompatApi26Impl: 	at Hn0.run(chromium-TrichromeChromeGoogle.aab-stable-410410686:3)
+12-28 07:59:01.645   515   559 I ActivityManager: Start proc 6216:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 07:59:01.647  6099  6099 E cr_ResourceBundle: 	at org.chromium.ui.base.ResourceBundle.getLocalePakResourcePath(chromium-TrichromeChromeGoogle.aab-stable-410410686:10)
+12-28 07:59:01.647  6099  6099 E cr_ResourceBundle: 	at org.chromium.content.browser.BrowserStartupControllerImpl.b(chromium-TrichromeChromeGoogle.aab-stable-410410686:2)
+12-28 07:59:01.647  6099  6099 E cr_ResourceBundle: 	at Vx2.run(chromium-TrichromeChromeGoogle.aab-stable-410410686:6)
+12-28 07:59:01.647  6099  6099 E cr_ResourceBundle: 	at Yx2.run(chromium-TrichromeChromeGoogle.aab-stable-410410686:8)
+12-28 07:59:01.647  6099  6099 E cr_ResourceBundle: 	at go0.g(chromium-TrichromeChromeGoogle.aab-stable-410410686:11)
+12-28 07:59:01.697   515   559 I ActivityManager: Start proc 6248:com.android.chrome:privileged_process0/u0a131 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-28 07:59:01.778  6248  6269 I cr_Linker: Using linker: org.chromium.base.library_loader.ModernLinker
+12-28 07:59:03.856   515  1775 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.dielzsteven.wordwise.beta/io.github.dielzsteven.wordwise.MainActivity} from uid 2000
+12-28 07:59:04.207   515   557 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.dielzsteven.wordwise.beta/3/io.github.dielzsteven.wordwise.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-28 07:59:05.353   515   575 I AppsFilter: interaction: PackageSetting{895f38a io.github.dielzsteven.wordwise.beta/10167} -> PackageSetting{34ccf7a com.google.android.googlequicksearchbox/10123} BLOCKED

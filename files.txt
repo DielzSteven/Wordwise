@@ -1,0 +1,7 @@
+total 88
+drwxr-xr-x 2 runner runner  4096 Dec 28 07:56 .
+drwxr-xr-x 8 runner runner  4096 Dec 28 07:58 ..
+-rw-r--r-- 1 runner runner 29323 Dec 28 07:56 test.apk
+-rw-r--r-- 1 runner runner  5500 Dec 28 07:56 test.apk.idsig
+-rw-r--r-- 1 runner runner 29323 Dec 28 07:56 wordwise.apk
+-rw-r--r-- 1 runner runner  5500 Dec 28 07:56 wordwise.apk.idsig
