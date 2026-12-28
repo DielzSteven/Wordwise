@@ -73,8 +73,10 @@ try:
     add('wordle.png', 'Screenshot_20261217-080000.png'); time.sleep(2)
     click('flyl'); time.sleep(2); snap('2-permission'); say('tapped:', tap_text('Allow all', 'Allow'))
     t = until(READ, 40); check('after allowing, it reads the newest screenshot by itself', t is not None, text('gwscan')); time.sleep(3); snap('3-read')
+    SEE = "(()=>{const r=document.getElementById('gwqa').getBoundingClientRect();return r.height>0&&r.top>40&&r.top<innerHeight*.6})()"
+    check('and the page is at the answer', js(SEE), js("[Math.round(document.getElementById('gwqa').getBoundingClientRect().top),innerHeight,Math.round(scrollY)]"))
     check('and a word is suggested', js("/[A-Z]{5}/.test(document.getElementById('gwqa').innerText)"), text('gwqa')[:80])
-    js("document.getElementById('gwclear').click()"); time.sleep(1); js("document.getElementById('gwscan').textContent=''"); click('flyl'); t = until(READ, 30); check('next time it takes one tap', t is not None, f'{t or 0:.1f}s')
+    js("document.getElementById('gwclear').click()"); js("scrollTo(0,document.body.scrollHeight)"); time.sleep(2); js("document.getElementById('gwscan').textContent=''"); click('flyl'); t = until(READ, 30); check('next time it takes one tap', t is not None, f'{t or 0:.1f}s'); time.sleep(3); check('from the bottom of the page too', js(SEE)); snap('3b-again')
     check('a picture that is not a screenshot is refused', js("WordApp.picture('999999')") == '')
     sh('input keyevent 3'); time.sleep(1); sh(f'am start -n {ACT}'); time.sleep(2); check('still there when you come back', js("document.querySelectorAll('#gwgrid .gwrow').length") > 0)
     js("document.body.insertAdjacentHTML('beforeend','<a id=out href=https://example.com/>x</a>');document.getElementById('out').click()"); time.sleep(4); w = sh('dumpsys window | grep mCurrentFocus'); check('other websites open outside the app', PKG not in w, w.strip()); sh(f'am start -n {ACT}'); time.sleep(2)
