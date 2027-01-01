@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.96 · 1 Jan 2027: a backspace key, and help with the Sudoku buttons
+- **Added** a ⌫ key on the Sudoku number pad. It deletes the last number you typed and steps back, so a mistake is one tap to fix. The keyboard's Backspace does the same.
+- **Added** "What the buttons do" under the Sudoku buttons: one line each for Next step, Show this square, Solve it, Check, Notes, Undo, Clear, Blank and ⌫. It's open the first time, and stays open or closed after that, however you left it.
+- **Added** tooltips: press and hold a button on a phone, or point at it on a computer, to see what it does. Holding a button shows the tip without pressing it.
+
 ## 0.95 · 1 Jan 2027: type a Sudoku straight through
 - **Changed** typing in the Sudoku grid: after each number it moves to the next square, row by row, so you can type the whole puzzle without tapping each square.
   - 0, a space or a dot leaves a square empty and moves on. On the number pad that's the new **Blank** button (it was Erase).

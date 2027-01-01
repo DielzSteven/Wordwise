@@ -558,7 +558,9 @@ details.sect .sbody{padding:0 12px 12px}
 .sdc.hh{background:color-mix(in srgb,#f0b429 22%,var(--card))}.sdc.hl{background:color-mix(in srgb,#f0b429 48%,var(--card))}.sdc.tg{background:#f0b429;color:#2a1700}
 .sdc.bad{background:color-mix(in srgb,#e5484d 30%,var(--card));color:#c2262b}
 .sdn{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(8px,2.2vw,11px);font-weight:700;color:var(--mute);line-height:1}.sdn i{font-style:normal;display:grid;place-items:center}.sdn i.x{color:#e5484d;text-decoration:line-through;font-weight:800}
-.sdpad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(100%,460px);margin:12px auto 0}
+.sdpad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:min(100%,460px);margin:12px auto 0}.sdpad .er{grid-column:span 2}.sdpad .bk{font-size:22px}
+.sdhelp{width:min(100%,460px);margin:12px auto 0;border:1.5px solid var(--line);border-radius:14px;padding:4px 14px 10px}.sdhelp summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center;color:var(--acc)}.sdhelp dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}.sdhelp dt{font-weight:800}.sdhelp dd{margin:0;color:var(--mute)}
+.sdtip{position:fixed;z-index:60;max-width:min(280px,calc(100vw - 24px));background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;line-height:1.35;padding:9px 12px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}.sdtip[hidden]{display:none}
 .sdpad button{min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:800 22px inherit;cursor:pointer;position:relative}.sdpad button small{position:absolute;top:3px;right:6px;font-size:10px;color:var(--mute);font-weight:700}.sdpad button.er{font-size:14px}.sdpad button:disabled{opacity:.35}
 .sdbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(100%,460px);margin:12px auto 0}.sdbar .chip{min-height:44px}.sdbar .go{background:var(--acc);color:#fff;border-color:var(--acc)}
 .sdhint{width:min(100%,460px);margin:12px auto 0;padding:14px;border-radius:16px;background:color-mix(in srgb,#f0b429 16%,var(--card));border:2px solid #f0b429}.sdhint[hidden]{display:none}.sdhint b.k{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}.sdhint p{margin:0 0 10px}
@@ -571,14 +573,24 @@ details.sect .sbody{padding:0 12px 12px}
 <div class="sdg" id="sdg" role="grid" aria-label="Sudoku grid"></div>
 <div class="sdpad" id="sdpad" aria-label="Numbers"></div>
 <div class="sdbar">
-<button type="button" class="chip go" id="sdnext">Next step</button>
-<button type="button" class="chip" id="sdone">Show this square</button>
-<button type="button" class="chip" id="sdsolve">Solve it</button>
-<button type="button" class="chip" id="sdcheck">Check</button>
-<button type="button" class="chip" id="sdnotes" aria-pressed="false">Notes</button>
-<button type="button" class="chip" id="sdundo" disabled>Undo</button>
-<button type="button" class="chip" id="sdclear">Clear</button>
+<button type="button" class="chip go" id="sdnext" data-tip="Shows the next move you can make, and explains why it works. Tap the button in the yellow box to fill it in.">Next step</button>
+<button type="button" class="chip" id="sdone" data-tip="Tells you the right number for the square you picked.">Show this square</button>
+<button type="button" class="chip" id="sdsolve" data-tip="Fills in every empty square with the answer.">Solve it</button>
+<button type="button" class="chip" id="sdcheck" data-tip="Tells you if the numbers in the grid so far are right.">Check</button>
+<button type="button" class="chip" id="sdnotes" data-tip="Shows small numbers in each empty square: the ones that could still go there." aria-pressed="false">Notes</button>
+<button type="button" class="chip" id="sdundo" data-tip="Takes back your last change." disabled>Undo</button>
+<button type="button" class="chip" id="sdclear" data-tip="Empties the whole grid, ready for a new puzzle.">Clear</button>
 </div>
+<details class="sdhelp" id="sdhelp"><summary>What the buttons do</summary><dl>
+<dt>Next step</dt><dd>Shows the next move you can make, and explains why. Tap the button in the yellow box to fill it in.</dd>
+<dt>Show this square</dt><dd>Tells you the right number for the square you picked.</dd>
+<dt>Solve it</dt><dd>Fills in every empty square with the answer.</dd>
+<dt>Check</dt><dd>Tells you if the numbers so far are right.</dd>
+<dt>Notes</dt><dd>Shows small numbers in each empty square: the ones that could still go there.</dd>
+<dt>Undo</dt><dd>Takes back your last change.</dd>
+<dt>Clear</dt><dd>Empties the grid for a new puzzle.</dd>
+<dt>Blank and ⌫</dt><dd>Blank leaves a square empty and moves on. ⌫ deletes the last number you typed.</dd>
+</dl><p class="note" style="margin:6px 0 0">Tip: press and hold any button to see what it does.</p></details>
 <p class="status" id="sdst" role="status"></p>
 <div class="sdhint" id="sdhint" hidden></div>
 <details class="paste"><summary class="note" style="cursor:pointer">Type or paste the whole puzzle at once</summary>
@@ -1959,7 +1971,7 @@ function sdDraw(){const g=SDK.g,bad=sdClash(g),c=sdNotes?sdCands(g,null):null,st
   let inner=d||'';if(!d&&c){const el=st&&st.elim?new Set(st.elim.filter(e=>e[0]===i).map(e=>e[1])):null;inner=`<span class="sdn">${[1,2,3,4,5,6,7,8,9].map(n=>`<i${el&&el.has(n)?' class="x"':''}>${(c[i]&~SDK.x[i])>>n&1||el&&el.has(n)?n:''}</i>`).join('')}</span>`}
   return`<button type="button" class="${k.join(' ')}" data-i="${i}" role="gridcell" aria-label="${cellName(i)}: ${d?d+(SDK.f[i]?', filled in by WordWise':''):'empty'}"${i===(sel<0?0:sel)?'':' tabindex="-1"'}>${inner}</button>`}).join('');
  const used=[0,0,0,0,0,0,0,0,0,0];for(const d of g)used[d]++;
- $('sdpad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" data-d="${d}" aria-label="${d}, ${9-used[d]} left"${used[d]>=9?' disabled':''}>${d}<small>${9-used[d]>0?9-used[d]:''}</small></button>`).join('')+'<button type="button" class="er" data-d="0" aria-label="Blank: leave this square empty and move on">Blank</button>';
+ $('sdpad').innerHTML=[1,2,3,4,5,'bk',6,7,8,9].map(d=>d==='bk'?'<button type="button" class="bk" data-bk="1" aria-label="Backspace: delete the last number you typed" data-tip="Deletes the last number you typed, so you can fix a mistake.">⌫</button>':`<button type="button" data-d="${d}" aria-label="${d}, ${9-used[d]} left"${used[d]>=9?' disabled':''}>${d}<small>${9-used[d]>0?9-used[d]:''}</small></button>`).join('')+'<button type="button" class="er" data-d="0" aria-label="Blank: leave this square empty and move on" data-tip="Leaves this square empty and moves to the next one.">Blank</button>';
  $('sdnotes').setAttribute('aria-pressed',sdNotes);$('sdundo').disabled=!sdHist.length;
  const n=g.filter(Boolean).length;$('sdlev').textContent=n>=17&&n<81&&!bad.size?['','Only simple steps needed','Needs pointing','Needs pairs','Needs an X-Wing','Needs trial and error'][sdLevel(g)]:'';
  if(bad.size)sdSay('Two squares clash (shown in red): the same number twice in a row, column or box.');
@@ -1970,10 +1982,21 @@ $('sdg').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b
 function sdType(d){if(sdSel<0)sdSel=0;const i=sdSel;sdSet(i,d,false);if(i<80)sdSel=i+1;sdDraw();const c=$('sdg').querySelector(`[data-i="${sdSel}"]`);if(c&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#sdg'))c.focus()}
 $('sdg').addEventListener('keydown',e=>{if(sdSel<0)sdSel=0;const k=e.key,mv={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[k];
  if(/^[0-9]$/.test(k)||k===' '||k==='.'){e.preventDefault();sdType(/^[1-9]$/.test(k)?+k:0);$('sdg').querySelector(`[data-i="${sdSel}"]`).focus();return}
- if(k==='Backspace'){e.preventDefault();if(!SDK.g[sdSel]&&sdSel>0)sdSel--;sdSet(sdSel,0,false);$('sdg').querySelector(`[data-i="${sdSel}"]`).focus();return}
+ if(k==='Backspace'){e.preventDefault();sdBack();$('sdg').querySelector(`[data-i="${sdSel}"]`).focus();return}
  if(mv){e.preventDefault();const n=sdSel+mv;if(n>=0&&n<81&&!(mv===1&&n%9===0)&&!(mv===-1&&sdSel%9===0))sdSel=n;sdStep=null;sdDraw();$('sdg').querySelector(`[data-i="${sdSel}"]`).focus();return}
  if(k==='Delete'){e.preventDefault();sdSet(sdSel,0,false);$('sdg').querySelector(`[data-i="${sdSel}"]`).focus()}});
-$('sdpad').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sdSay('');sdType(+b.dataset.d)};
+$('sdpad').onclick=e=>{if(e.target.closest('[data-bk]')){sdBack();return}const b=e.target.closest('[data-d]');if(!b)return;sdSay('');sdType(+b.dataset.d)};
+// backspace: clear the square you're on; if it's already empty, step back and clear the one before
+function sdBack(){if(sdSel<0)return;if(!SDK.g[sdSel]&&sdSel>0)sdSel--;sdSet(sdSel,0,false)}
+// what the buttons do: open the first time, then as you left it
+{const h=$('sdhelp'),o=store('sudoku-help');h.open=o===null||o===undefined?true:!!o;h.addEventListener('toggle',()=>store('sudoku-help',h.open))}
+// tooltips: hover on a computer, press and hold on a phone
+{const tip=document.createElement('div');tip.className='sdtip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.appendChild(tip);let t=0,held=false,hideT=0;
+ const show=b=>{tip.textContent=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';tip.style.top=(r.top-h-10<8?r.bottom+10:r.top-h-10)+'px'},hide=()=>{tip.hidden=true};
+ const sd=$('sd');sd.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('[data-tip]');if(b)show(b)});sd.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&e.target.closest('[data-tip]'))hide()});
+ sd.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-tip]');if(!b||e.pointerType==='mouse')return;held=false;clearTimeout(t);t=setTimeout(()=>{held=true;show(b);clearTimeout(hideT);hideT=setTimeout(hide,3500)},450)});
+ const up=()=>clearTimeout(t);sd.addEventListener('pointerup',up);sd.addEventListener('pointercancel',up);sd.addEventListener('contextmenu',e=>{if(e.target.closest('[data-tip]'))e.preventDefault()});
+ sd.addEventListener('click',e=>{if(held&&e.target.closest('[data-tip]')){held=false;e.stopPropagation();e.preventDefault()}},true);addEventListener('scroll',hide,{passive:true})}
 $('sdnotes').onclick=()=>{sdNotes=!sdNotes;store('sudoku-notes',sdNotes);sdDraw()};
 $('sdundo').onclick=()=>{const h=sdHist.pop();if(!h)return;Object.assign(SDK,JSON.parse(h));sdStep=null;sdMark.clear();sdSave();sdSay('');sdDraw()};
 $('sdclear').onclick=()=>{if(!SDK.g.some(Boolean))return;sdPush();SDK.g.fill(0);SDK.f.fill(0);SDK.x.fill(0);sdStep=null;sdMark.clear();sdSel=-1;sdSave();sdSay('Cleared. Undo brings it back.');sdDraw()};
