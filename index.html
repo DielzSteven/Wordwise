@@ -1961,7 +1961,7 @@ function sdDraw(){const g=SDK.g,bad=sdClash(g),c=sdNotes?sdCands(g,null):null,st
  const used=[0,0,0,0,0,0,0,0,0,0];for(const d of g)used[d]++;
  $('sdpad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" data-d="${d}" aria-label="${d}, ${9-used[d]} left"${used[d]>=9?' disabled':''}>${d}<small>${9-used[d]>0?9-used[d]:''}</small></button>`).join('')+'<button type="button" class="er" data-d="0">Erase</button>';
  $('sdnotes').setAttribute('aria-pressed',sdNotes);$('sdundo').disabled=!sdHist.length;
- const n=g.filter(Boolean).length;$('sdlev').textContent=n>=17&&n<81&&!bad.size?['','Easy','Medium','Hard','Very hard','Needs trial and error'][sdLevel(g)]:'';
+ const n=g.filter(Boolean).length;$('sdlev').textContent=n>=17&&n<81&&!bad.size?['','Only simple steps needed','Needs pointing','Needs pairs','Needs an X-Wing','Needs trial and error'][sdLevel(g)]:'';
  if(bad.size)sdSay('Two squares clash (shown in red): the same number twice in a row, column or box.');
  const h=$('sdhint');if(!st){h.hidden=true;return}h.hidden=false;
  h.innerHTML=`<b class="k">${st.kind}</b><p>${st.text}</p>${st.bad?'':`<div class="sdbar" style="justify-content:flex-start;margin:0"><button type="button" class="chip go" id="sddo">${st.place?`Put ${st.place[1]} in`:'Cross them out'}</button><button type="button" class="chip" id="sdhide">Hide</button></div>`}`}

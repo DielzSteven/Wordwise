@@ -6,13 +6,17 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.93 · 1 Jan 2027: Sudoku says which steps a puzzle needs
+- **Changed** the Sudoku label from Easy, Medium and so on to the kind of step the puzzle needs: "Only simple steps needed", "Needs pointing", "Needs pairs", "Needs an X-Wing" or "Needs trial and error". Your Expert puzzle from the game showed as "Easy", which clashed with the game's own rating. The game seems to judge by how few numbers you start with and how hard the moves are to spot. WordWise only looked at which kind of step is needed, so now it says that.
+- **Checked** on your Expert screenshot: all 30 numbers read right, and Next step solved it all the way, every step matching the answer.
+
 ## 0.92 · 1 Jan 2027: a Sudoku tab
 - **Added** a Sudoku tab, after Crossword. Scan a screenshot, or tap a square and a number (the keyboard works too, and there's a box to paste all 81 numbers at once).
   - **Next step** finds the next move a person could make, lights up the squares involved and says why it works, in plain words. "Put 2 in" (or "Cross them out") does it for you.
   - The steps go easiest first: only one place for a number, only one number fits, pointing, pairs and triples, hidden pairs, X-Wing. When none of those works, it says the puzzle needs trial and error.
   - **Show this square** gives the answer for the square you picked. **Solve it** fills in the whole answer, in colour so you can tell it apart. **Check** says if everything so far is right.
   - **Notes** shows the numbers that could go in each empty square. Crossed-out ones show in red when a step removes them.
-  - It says how hard the puzzle is (Easy to Needs trial and error), warns if a puzzle has more than one answer, and Undo takes back any change.
+  - It says which kind of step the puzzle needs (changed in 0.93), warns if a puzzle has more than one answer, and Undo takes back any change.
   - If a number is wrong and the puzzle has no answer, it marks the few squares that could be the wrong one.
   - A **How to solve a Sudoku** guide explains each kind of step.
 - **Added** reading a Sudoku screenshot. It finds the grid by its thick lines and reads each square. Digits look different in every app, so it groups the squares that have the same digit, then picks the numbers that give the grid exactly one answer.
