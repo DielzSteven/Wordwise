@@ -332,12 +332,19 @@ details.sect .sbody{padding:0 12px 12px}
 .pb[aria-checked=true]{outline:3px solid var(--ink);outline-offset:1px}.pb:focus-visible{outline:3px solid var(--acc2);outline-offset:1px}
 .preset{gap:10px}.pv{display:inline-flex;flex-direction:column;gap:2px}.pv i{display:block;height:3px;border-radius:2px;background:currentColor;opacity:.7}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"pt pp" "pw pp" "pr play" "py py";column-gap:12px;row-gap:1px;align-items:center;border-radius:16px;padding:12px 14px;background:var(--soft)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"pt pp" "pw pp" "pr play" "pn pn" "py py";column-gap:12px;row-gap:1px;align-items:center;border-radius:16px;padding:12px 14px;background:var(--soft)}
 .pick.sm{background:color-mix(in srgb,var(--acc) 16%,var(--card));box-shadow:0 0 0 2px var(--acc) inset}.pick.sm .py{color:var(--ink)}
 .pmove{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--acc2);border-radius:10px;padding:1px 8px;margin-left:8px}
 .pick.hi{background:color-mix(in srgb,#ffc21a 28%,var(--card))}.pick.fi{background:color-mix(in srgb,#3ccf7a 20%,var(--card))}.pick.sa{background:color-mix(in srgb,#2fb8ff 18%,var(--card))}
 .pt{grid-area:pt;font-size:13px;font-weight:800;color:var(--mute)}.pw{grid-area:pw;font-size:22px;letter-spacing:1px;line-height:1.15}.pr{grid-area:pr;font-size:13px;color:var(--mute);font-weight:700}.pp{grid-area:pp;font-size:24px;font-weight:800;text-align:right;line-height:1.1}.pp small{font-size:12px}.pp .incl{display:block;margin:0}.py{grid-area:py;font-size:13px;color:var(--mute);margin-top:4px}
 .pick .play{grid-area:play;justify-self:end}
+.pn{grid-area:pn;justify-self:end}
+.nob{border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:light-dark(#b3261e,#ff9a90);text-decoration:underline;text-underline-offset:3px;padding:8px 2px;min-height:38px;cursor:pointer}.nob:focus-visible{outline:3px solid var(--acc2);border-radius:6px}
+.dt .nob{display:block;white-space:nowrap;text-align:left;font-size:13px;min-height:32px;padding:4px 0;font-weight:600}.jlw span{cursor:pointer}
+.gwqa .nob{color:#fff;display:block;margin-top:4px}
+#nosay{position:fixed;left:12px;right:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px);z-index:30;max-width:440px;margin:0 auto;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 10px 10px 16px;border-radius:16px;background:#ffd84d;color:#3d2a00;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35)}#nosay[hidden]{display:none}
+#nosay button{flex:none;min-height:44px;border:0;border-radius:22px;padding:0 16px;background:#3d2a00;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.report.nolist{display:block;box-sizing:border-box}.nolist>p,.nolist>form,.nolist>.chips{margin-left:0;margin-right:0;padding:0;max-width:100%}.nolist .chips{flex-wrap:wrap}.nolist summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:center;gap:8px}.nolist p{margin:8px 0}.nolist form{display:flex;gap:8px;margin:12px 0}.nolist input{flex:1;min-width:0;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-weight:700;text-transform:uppercase;background:var(--card);color:var(--ink)}#nosend[hidden]{display:none}
 .play{min-height:38px;border:0;border-radius:19px;padding:0 14px;background:var(--acc);color:#fff;font-weight:800;cursor:pointer;white-space:nowrap}.pick .play{min-height:40px}.play:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .dt td.pc,.dt th.pc{text-align:right;width:1%}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .how{margin-top:20px;border-top:1px solid var(--line);padding-top:6px}.how summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--acc)}.how .i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;font-size:13px;font-style:italic;font-family:Georgia,serif}.how ul{margin:4px 0 0;padding-left:20px;color:var(--mute);font-size:15px}.how li{margin:6px 0}
@@ -544,6 +551,10 @@ details.sect .sbody{padding:0 12px 12px}
 .rpb .btn{text-align:center}
 @media(max-width:620px){.rpb{flex:1 1 100%}}
 </style>
+<details class="report nolist" id="nolist"><summary>Words your game didn't accept <span id="nocnt"></span></summary>
+<p>These won't be suggested again on this device. Tap one to put it back.</p><div class="chips" id="nochips"></div>
+<form id="noform"><input id="noin" maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type a word" aria-label="A word your game didn't accept"><button class="btn o" type="submit">Add</button></form>
+<p id="nosend" hidden>Send them to us and we'll take them out for everyone. <a class="btn" id="nomail" href="#nolist">Send these words</a></p></details>
 <div class="report" id="report" hidden><div><b>Found a problem or have an idea?</b><p>For a problem, please attach your screenshot. You can also write to <span id="rpaddr"></span> <button id="rpcopy">Copy address</button></p></div><span class="rpb"><a class="btn" id="rpgo" href="#report">Report a problem</a><a class="btn o" id="rpidea" href="#report">Suggest an improvement</a></span></div>
 <div class="report" id="winst" hidden><div><b>Use WordWise like an app</b><p>Open it from your home screen, even without internet.<span id="wios" hidden> Tap your browser's Share button, then <b style="display:inline;font-size:inherit">Add to Home Screen</b>.</span></p></div><span class="rpb"><button class="btn" id="wadd" hidden>Install</button></span></div>
 </section>
@@ -618,9 +629,10 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <dialog id="crop" aria-labelledby="ctitle"><h3 id="ctitle">Select the puzzle</h3><p>Put the box around the letters and the word list.</p>
 <div id="cwrap"><div id="cstage"><img id="cimg" alt="Your screenshot" draggable="false"><div id="cbox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
 <div class="cbtns"><button class="btn o" id="ccancel">Cancel</button><button class="btn o" id="creset">Reset box</button><button class="btn" id="cgo">Scan this part</button></div></dialog>
+<div id="nosay" role="status" hidden></div>
 <div id="fly" hidden><p id="flymsg" role="status" hidden></p><div class="flyb"><label for="flyf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="flyt">Screenshot</span><input type="file" id="flyf" accept="image/*"></label><button type="button" id="flyl" hidden>Last one</button><button type="button" id="flyp" hidden>Paste</button></div></div>
 <button id="totop" aria-label="Back to the top" title="Back to the top">↑</button>
-<script src="ocr.js?v=30"></script>
+<script src="ocr.js?v=31"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -808,6 +820,21 @@ dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');scan(e.dataTransfer
 // ---- slide words ----
 const LS=store('ll-solver2')||{cols:['RFTD','IAE','VDCR','IOT','FNTA','NUEG','DLT'],found:'DIVINED DIVING',len:7};
 let CW=null,RW=null,CL=[],RL=[],loading=false;
+// words the game turned down. They're never suggested again on this device. Wordle has its own list, because it's a different game
+const NO=(x=>({g:x.g||[],wl:x.wl||[]}))(store('ww-no')||{});
+let ALLW=null,ALL5=null,no5='';
+function noApply(){
+ if(ALLW){const s=new Set(NO.g),f=w=>!s.has(w);[CL,RL]=ALLW.map(l=>s.size?l.filter(f):l);CW=new Set(CL);RW=new Set(RL)}
+ if(ALL5){const l=GS.wl?NO.wl:NO.g,s=new Set(l),f=w=>!s.has(w);no5=l.join();[GC5,GR5]=ALL5.map(l=>s.size?l.filter(f):l);GALL=new Set([...GC5,...GR5])}}
+const noDraw=()=>{noApply();if(CW){jlDraw();for(const[k,f]of[[2,lsolve],[3,csolve],[4,dsolve]])if(solved.has(k))f()}if(ALL5)gwRender();noList()};
+const noKey=()=>TAB===5&&GS.wl?'wl':'g';
+function noAdd(w,k=noKey()){w=w.toUpperCase();if(!/^[A-Z]{2,15}$/.test(w)||NO[k].includes(w))return;NO[k].push(w);store('ww-no',NO);noDraw();
+ noSay(`<b>${w}</b> won't be suggested again.`,'Undo',()=>{noDel(w,k);noSay('')})}
+function noDel(w,k){NO[k]=NO[k].filter(x=>x!==w);store('ww-no',NO);noDraw()}
+let noT=0;function noSay(h,btn,go){const e=$('nosay');e.hidden=!h;clearTimeout(noT);if(!h)return;e.innerHTML=`<span>${h}</span><button type="button">${btn}</button>`;e.lastChild.onclick=go;noT=setTimeout(()=>noSay(''),9000)}
+const noAsk=w=>noSay(`Did your game turn down <b>${w}</b>?`,'Not accepted',()=>noAdd(w));
+const noBtn=w=>`<button type="button" class="nob" data-no="${w}" aria-label="${w} was not accepted">Not accepted</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-no]');if(!b)return;if(b.dataset.undo)undo();noAdd(b.dataset.no)});
 const LEX=JSON.stringify(['RFTD','IAE','VDCR','IOT','FNTA','NUEG','DLT']),isEx=()=>JSON.stringify(LS.cols)===LEX;
 const lsave=()=>{store('ll-solver2',LS);$('lex').hidden=!isEx()};
 // undo: each step knows how to put itself back
@@ -847,16 +874,17 @@ const json=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()});
 const solved=new Set(),ready=()=>{const m=TAB;if(!CW||solved.has(m))return;solved.add(m);setTimeout(()=>({2:lsolve,3:csolve,4:dsolve})[m](),30)};
 function loadDict(){
  if(CW||loading)return;loading=true;
- json('dict.json').then(([c,r])=>{CL=unpack(c);RL=unpack(r);CW=new Set(CL);RW=new Set(RL);if(TAB>1&&TAB<5)ready();if(DMODE==='letters')jlDraw()}).catch(()=>{loading=false;$('cst').textContent=$('dst').textContent=$('lst').textContent='The dictionary did not load. Tap the tab again to retry.'});
+ json('dict.json').then(([c,r])=>{ALLW=[unpack(c),unpack(r)];noApply();if(TAB>1&&TAB<5)ready();if(DMODE==='letters')jlDraw()}).catch(()=>{loading=false;$('cst').textContent=$('dst').textContent=$('lst').textContent='The dictionary did not load. Tap the tab again to retry.'});
 }
 let loading5=false;
 function load5(){
  if(GC5||loading5)return;loading5=true;
- json('words5.json').then(([c,r])=>{GC5=c.split(' ');GR5=r.split(' ');GALL=new Set([...GC5,...GR5]);gwSolve()}).catch(()=>{loading5=false;$('gwhead').textContent='The words did not load. Tap Guess word again to retry.'});
+ json('words5.json').then(([c,r])=>{ALL5=[c.split(' '),r.split(' ')];noApply();gwSolve()}).catch(()=>{loading5=false;$('gwhead').textContent='The words did not load. Tap Guess word again to retry.'});
 }
 $('rounds').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;LS.len=+b.dataset.l;lsave();lsolve()};
 $('lout').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const w=b.dataset.w;LS.found=(LS.found.trim()+' '+w).trim();$('fnd').value=LS.found;lsave();lsolve();
- lundo(()=>{LS.found=LS.found.split(/[^A-Za-z]+/).filter(x=>x&&x.toUpperCase()!==w).join(' ')})};
+ lundo(()=>{LS.found=LS.found.split(/[^A-Za-z]+/).filter(x=>x&&x.toUpperCase()!==w).join(' ')});
+ noSay(`<b>${w}</b> is marked as found.`,'Not accepted',()=>{LS.found=LS.found.split(/[^A-Za-z]+/).filter(x=>x&&x.toUpperCase()!==w).join(' ');$('fnd').value=LS.found;lsave();noAdd(w)})};
 $('fnd').value=LS.found;$('fnd').oninput=()=>{LS.found=$('fnd').value;lsave();lsolve()};
 $('add').onclick=()=>{if(LS.cols.length>=12)return;LS.cols.push('');LS.len=LS.cols.length;drawCols();lsave();lsolve();$('c'+(LS.cols.length-1)).focus()};
 $('del').onclick=()=>{if(!LS.cols.length)return;const c=LS.cols.pop(),n=LS.len;lundo(()=>{LS.cols.push(c);LS.len=n});LS.len=Math.min(LS.len,LS.cols.length);drawCols();lsave();lsolve()};
@@ -1129,7 +1157,7 @@ function dsolve(){
   const bf=all.find(x=>x.full),nf=all.filter(x=>x.full).length;bestFull[i]=bf?bf.t:-1;
   for(const x of all)ALL.push({...x,L,i});
   const list=all.slice(0,shown('w'+i));if(bf&&!list.includes(bf))list.push(bf);
-  return`<tbody class="gb${GOPEN.has('w'+i)?'':' shut'}" data-g="w${i}"><tr class="grp"><th colspan="4">${gtog('w'+i)}Row ${i+1} · ${L} squares${row.some(Boolean)?' · '+row.map((b,j)=>b?b+' on '+(j+1):'').filter(Boolean).join(', '):''}${openRows.length>1?`<span class="pmove">${L>=HARD&&!bf?'fill as soon as you can':planMove[i]===kNow?'best played now':'best on move '+planMove[i]}</span>`:''}<span class="cnt">${all.length} words · ${nf} fill the row</span></th></tr>${list.length?list.map((x,n)=>`<tr${n===0?' class="top"':''}><td>${tag(x)}</td><td class="num">${x.t}${x.bonus?`<small class="incl">incl. +${x.bonus}</small>`:''}</td><td>${x.full?'<span class="yes">Yes</span>':'<span class="no2">No</span>'}</td><td class="pc">${playBtn(x,i)}</td></tr>`).join('')+more('w'+i,all.length,4)+(bf?'':'<tr><td colspan="4" class="nt">No word fills this whole row with these letters.</td></tr>'):'<tr><td colspan="4" class="nt">No word fits this row with these letters.</td></tr>'}</tbody>`}).join('');
+  return`<tbody class="gb${GOPEN.has('w'+i)?'':' shut'}" data-g="w${i}"><tr class="grp"><th colspan="4">${gtog('w'+i)}Row ${i+1} · ${L} squares${row.some(Boolean)?' · '+row.map((b,j)=>b?b+' on '+(j+1):'').filter(Boolean).join(', '):''}${openRows.length>1?`<span class="pmove">${L>=HARD&&!bf?'fill as soon as you can':planMove[i]===kNow?'best played now':'best on move '+planMove[i]}</span>`:''}<span class="cnt">${all.length} words · ${nf} fill the row</span></th></tr>${list.length?list.map((x,n)=>`<tr${n===0?' class="top"':''}><td>${tag(x)}${noBtn(esc(x.w))}</td><td class="num">${x.t}${x.bonus?`<small class="incl">incl. +${x.bonus}</small>`:''}</td><td>${x.full?'<span class="yes">Yes</span>':'<span class="no2">No</span>'}</td><td class="pc">${playBtn(x,i)}</td></tr>`).join('')+more('w'+i,all.length,4)+(bf?'':'<tr><td colspan="4" class="nt">No word fills this whole row with these letters.</td></tr>'):'<tr><td colspan="4" class="nt">No word fits this row with these letters.</td></tr>'}</tbody>`}).join('');
  ALL.sort((a,b)=>b.t-a.t||b.full-a.full||a.rare-b.rare);
  const fv={};for(const i of openRows){const rest=openRows.filter(j=>j!==i).map(j=>DS.rows[j]),fp=futurePts(rest,kNow+1);fv[i]=[fp+expBonus(F,rest),fp+expBonus(F+1,rest)]}
  for(const x of ALL)x.sv=x.s+fv[x.i][x.full?1:0];
@@ -1201,7 +1229,7 @@ function dsolve(){
  if(!open){$('dst').textContent='';$('dout').innerHTML=prog+'<div class="best">Every row is played. Tap <b>Edit board</b> and <b>Start a new game</b> for the next one.</div>';return}
  $('dst').textContent=DS.rack.length<3?'Roll your dice, then scan a screenshot or type at least 3 letters.':'';
  if(DS.rack.length<3){$('dout').innerHTML=prog;return}
- const card=(cls,title,x,why)=>x?`<div class="pick ${cls}"><span class="pt">${title}</span><b class="pw">${esc(x.w)}</b><span class="pr">Row ${x.i+1} · ${x.L} squares${x.rare?' · rare':''}</span><span class="pp">${x.t} <small>pts</small>${x.bonus?`<small class="incl">incl. +${x.bonus} bonus</small>`:''}</span><span class="py">${why}</span>${playBtn(x,x.i,'Play this')}</div>`:'';
+ const card=(cls,title,x,why)=>x?`<div class="pick ${cls}"><span class="pt">${title}</span><b class="pw">${esc(x.w)}</b><span class="pr">Row ${x.i+1} · ${x.L} squares${x.rare?' · rare':''}</span><span class="pp">${x.t} <small>pts</small>${x.bonus?`<small class="incl">incl. +${x.bonus} bonus</small>`:''}</span><span class="py">${why}</span>${playBtn(x,x.i,'Play this')}<span class="pn">${noBtn(esc(x.w))}</span></div>`:'';
  const open7=openRows.filter(i=>DS.rows[i].length>=HARD&&!(smart&&smart.i===i&&smart.full));
  if(smart&&DS.rl>0&&open7.length&&kNow>=2&&kNow<DS.rows.length){const i7=open7[0],g=seven7[i7];
   smartWhy+=` Tip: row ${i7+1} needs a 7-letter word, which is hard to get. Before you play, try a re-roll for it${g?`: re-roll ${rr(g)} hoping for ${g.miss.join(' + ')} to make ${g.ws[0].w} (${chance(g)[0]} ${overN()})`:''}.`}
@@ -1220,7 +1248,7 @@ function dsolve(){
   for(const x of ideas){const seenR=new Set();x.eg=[];
    for(const g of x.gs.map(g=>{const b=g.ws.slice().sort((a,b)=>a.rare-b.rare||b.t-a.t)[0];return{g,b,e:b.t*hit(g.miss,x.n,RLn())*(b.rare?.4:1)}}).sort((a,b)=>b.e-a.e)){const k=g.g.miss.join('');if(seenR.has(k))continue;seenR.add(k);x.eg.push(g);if(x.eg.length>=3)break}}
   const fb=smart;
-  rollCard=`<div class="pick sm roll"><span class="pt">Smart pick · roll first</span><b class="pw">Roll</b><span class="py">No word fills a row with these dice, and a part-filled row can never be filled later, so you'd lose its share of the +25 / +50 / +100 bonus. Re-roll first.${DS.rl?'':` <b>Your 2 free re-rolls are used up.</b> You can roll again by watching a video (free) or paying coins.`} Your chance to fill a row ${overN()}:</span><div class="rl">${ideas.map(x=>{const c=chance(x,.5,.25);return`<div>Re-roll <b>${esc(rr(x))}</b> <span class="ch ${c[1]}">${c[0]}</span><small>Best hopes: ${x.eg.map(({g,b})=>`<b>${g.miss.map(esc).join(' + ')}</b> → ${esc(b.w)} (row ${g.i+1}, ${b.t} pts)`).join(' · ')}</small></div>`}).join('')||'<div>Re-roll your least useful dice and scan again.</div>'}</div>${fb?`<span class="py">If the re-rolls don't help, play <b>${esc(fb.w)}</b> in row ${fb.i+1} for ${fb.t} pts.</span>${playBtn(fb,fb.i,'Play '+esc(fb.w))}`:''}</div>`}
+  rollCard=`<div class="pick sm roll"><span class="pt">Smart pick · roll first</span><b class="pw">Roll</b><span class="py">No word fills a row with these dice, and a part-filled row can never be filled later, so you'd lose its share of the +25 / +50 / +100 bonus. Re-roll first.${DS.rl?'':` <b>Your 2 free re-rolls are used up.</b> You can roll again by watching a video (free) or paying coins.`} Your chance to fill a row ${overN()}:</span><div class="rl">${ideas.map(x=>{const c=chance(x,.5,.25);return`<div>Re-roll <b>${esc(rr(x))}</b> <span class="ch ${c[1]}">${c[0]}</span><small>Best hopes: ${x.eg.map(({g,b})=>`<b>${g.miss.map(esc).join(' + ')}</b> → ${esc(b.w)} (row ${g.i+1}, ${b.t} pts)`).join(' · ')}</small></div>`}).join('')||'<div>Re-roll your least useful dice and scan again.</div>'}</div>${fb?`<span class="py">If the re-rolls don't help, play <b>${esc(fb.w)}</b> in row ${fb.i+1} for ${fb.t} pts.</span>${playBtn(fb,fb.i,'Play '+esc(fb.w))} ${noBtn(esc(fb.w))}`:''}</div>`}
  const picks=[rollCard||card('sm',vsOn?'Smart pick · best chance to win':'Smart pick · best for the game',smart,smartWhy),
   card('hi','Highest score right now',hi,hi&&hi.full?'Fills the row too, but uses a row worth more later.':"Most points this move, but it doesn't think ahead."),
   card('fi','Fills the row',fill,'Counts toward the +25 / +50 / +100 bar.'),
@@ -1246,7 +1274,7 @@ function play(i,w){
  reset();dsave();drawDice();dsolve();
  const left=DS.used.filter(u=>!u).length;
  $('dscan').textContent='';$('dscan').classList.remove('warn');
- $('dplay').hidden=false;$('dplay').innerHTML=`Played <b>${esc(w)}</b> in row ${i+1} (${full?'filled the row':'partly filled'}). ${left?`Now tap <b>Roll</b> in the game for move ${mult()}, then scan your screenshot or type the new letters.`:'That was your last row.'} <button class="chip" data-undo="1">Undo</button>`;
+ $('dplay').hidden=false;$('dplay').innerHTML=`Played <b>${esc(w)}</b> in row ${i+1} (${full?'filled the row':'partly filled'}). ${left?`Now tap <b>Roll</b> in the game for move ${mult()}, then scan your screenshot or type the new letters.`:'That was your last row.'} <button class="chip" data-undo="1">Undo</button> <button class="chip" data-no="${esc(w)}" data-undo="1">Not accepted</button>`;
  $('dplay').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function undo(){const h=DS.hist.pop();if(!h)return;
@@ -1259,7 +1287,7 @@ $('dout').addEventListener('click',e=>{const pb=e.target.closest('.play');if(pb)
  else if(d){DN=+d.dataset.dn;dsolve()}
  else if(ln){LEN=+ln.dataset.len;try{localStorage.setItem('ww-dlen',LEN)}catch(e){}if(LEN)DS.rows.forEach((r,i)=>{if(r.length===LEN&&!DS.used[i])GOPEN.add('r'+i)});dsolve()}});
 $('dout').addEventListener('change',e=>{if(e.target.id==='beat'){BEAT=e.target.checked;dsolve()}});
-$('dplay').addEventListener('click',e=>{if(e.target.closest('[data-undo]'))undo()});
+$('dplay').addEventListener('click',e=>{if(e.target.closest('[data-undo]:not([data-no])'))undo()});
 $('undo').onclick=undo;
 $('rolls').onclick=e=>{const b=e.target.closest('[data-rl]');if(!b)return;DS.rl=+b.dataset.rl;reset();dsave();drawDice();dsolve()};
 $('sme').oninput=e=>{const v=e.target.value;DS.me=v===''?null:Math.max(0,+v);dsave();dsolve()};
@@ -1309,12 +1337,12 @@ function jlDraw(){const v=$('jlin').value,msg=$('jlmsg'),out=$('jlout'),lc=$('jl
  const run=(L,rare)=>{for(const w of L){if(w.length<2||w.length>v.length)continue;left.fill(0);let miss=0,p=0;for(const c of w){const k=c.charCodeAt(0)-65;if(++left[k]>(have[c]||0)){if(++miss>bl)break}else p+=VAL[c]}if(miss>bl)continue;if(!by.has(w.length))by.set(w.length,[]);by.get(w.length).push([w,p,rare])}};
  run(CL,0);run(RL,1);const lens=[...by.keys()].sort((a,b)=>b-a),n=[...by.values()].reduce((s,x)=>s+x.length,0),on=lens.includes(JLEN)?JLEN:0;
  lc.hidden=lens.length<2;lc.innerHTML='<span>Word length:</span>'+[0,...lens].map(k=>`<button type="button" class="chip" data-jl="${k}" aria-pressed="${on===k}">${k||'All'}</button>`).join('');
- msg.textContent=!n?'No words with these letters.':(JLEN&&!on?`No ${JLEN}-letter words with these letters, so here are all of them. `:'')+'Best points first, before any bonus squares. Lighter words are less common.';
+ msg.textContent=!n?'No words with these letters.':(JLEN&&!on?`No ${JLEN}-letter words with these letters, so here are all of them. `:'')+'Best points first, before any bonus squares. Lighter words are less common. If the game turns one down, tap it here.';
  out.innerHTML=(on?[on]:lens).map(k=>{const L=by.get(k).sort((a,b)=>b[1]-a[1]||a[2]-b[2]||(a[0]<b[0]?-1:1)),lim=jlAll.has(k)?L.length:on?60:12;
   return`<h3>${k} letters <span style="color:var(--mute);font-weight:700">(${L.length})</span></h3><div class="jlw">${L.slice(0,lim).map(([w,p,q])=>`<span${q?' class="rare"':''}>${w}<small>${p}</small></span>`).join('')}${L.length>lim?`<button type="button" class="chip" data-jlall="${k}">Show all ${L.length}</button>`:''}</div>`}).join('')}
 $('jlin').oninput=()=>{const e=$('jlin'),v=e.value.toUpperCase().replace(/[^A-Z?]/g,''),b=v.split('?').length-1;e.value=b>2?v.replace(/\?/g,(m,i)=>v.slice(0,i).split('?').length<3?m:''):v;jlAll.clear();jlDraw()};
 $('jlclr').onclick=()=>{$('jlin').value='';jlAll.clear();jlDraw();$('jlin').focus()};
-$('jl').addEventListener('click',e=>{const l=e.target.closest('[data-jl]'),a=e.target.closest('[data-jlall]');if(l){JLEN=+l.dataset.jl;try{localStorage.setItem('dice-jlen',JLEN)}catch(x){}jlAll.clear();jlDraw()}else if(a){jlAll.add(+a.dataset.jlall);jlDraw()}});
+$('jl').addEventListener('click',e=>{const sw=e.target.closest('.jlw span');if(sw){noAsk(sw.firstChild.textContent);return}const l=e.target.closest('[data-jl]'),a=e.target.closest('[data-jlall]');if(l){JLEN=+l.dataset.jl;try{localStorage.setItem('dice-jlen',JLEN)}catch(x){}jlAll.clear();jlDraw()}else if(a){jlAll.add(+a.dataset.jlall);jlDraw()}});
 $('sz2').onclick=e=>{const a=e.target.closest('[data-row]');if(a){const d=+a.dataset.row;if(d>0&&DS.rows.length<7){DS.rows.push(Array(Math.min(7,(DS.rows[DS.rows.length-1]||[]).length+1)||3).fill(''));DS.used.push(0);DS.played.push('')}else if(d<0&&DS.rows.length>2){DS.rows.pop();DS.used.pop();DS.played.pop()}reset();dsave();drawDice();dsolve();return}$('sz').onclick(e)};
 $('sz').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const r=DS.rows[+b.dataset.sz];if(+b.dataset.d>0){if(r.length<7)r.push('')}else if(r.length>2)r.pop();reset();dsave();drawDice();dsolve()};
 $('newgame').onclick=()=>{const was=DS.hist.length||DS.rack||DS.used.some(Boolean)?JSON.stringify(DS):'';DS.rl=ROLLS;DS.me=null;DS.opp=null;DS.om=null;DS.oppRows=null;DS.used=DS.rows.map(()=>0);DS.played=DS.rows.map(()=>'');DS.hist=was?[{all:was}]:[];DS.rack='';$('rack').value='';$('dplay').hidden=true;EDIT=false;reset();dsave();drawDice();dsolve();$('ddrop').scrollIntoView({behavior:'smooth',block:'center'})};
@@ -1461,6 +1489,7 @@ function gwEnd(c,r,b3){const wl=GS.wl,GC=wl&&!GWSAFE?WLCOST:GWCOST,base=wl?(c.le
  $('gwpick').hidden=false;$('gwpick').innerHTML=`<b>Try next: ${x}</b><br>`+t;return true}
 function gwSolve(){
  if(!GC5){$('gwhead').textContent='Loading words…';return}
+ if(no5!==(GS.wl?NO.wl:NO.g).join())noApply();
  const my=++gwJob,ok=gwRule();
  let c=GC5.filter(ok),r=GS.rare?GR5.filter(ok):[];
  // Guess the Word picks its answers much like Wordle: of 112 real ones, 3 were plain plurals or past tenses, though 1 in 3 everyday words is
@@ -1643,8 +1672,8 @@ function gwQDraw(){const el=$('gwqa'),p=$('gwpick'),n=GS.r.length;if(!el)return;
   if(r.length)t+=` ${r.length>1?'Less common words that':'A less common word that'} also score${r.length>1?'':'s'} it: ${r.join(', ')}.`;t=`<p>${esc(t)}</p>`;const e=eyeTip(L.ch.includes(x)?L.ch:L.rare);if(e)t+=`<p>${e.replace('<br>','')}</p>`}
  else{const c=p.cloneNode(true);c.querySelectorAll('button,.gwsug').forEach(e=>e.remove());const b=c.querySelector('b');if(b)b.remove();t=`<p>${c.innerHTML.replace(/^(\s*<br>)+/,'').replace(/ Other good picks:\s*$/,'').replace(/ Want one that could be the answer\? Try:\s*$/,()=>{const o=[...p.querySelectorAll('.gwsug span')].map(e=>e.textContent);return o.length?` Want one that could be the answer? Try ${o.length>1?o.slice(0,-1).join(', ')+' or '+o[o.length-1]:o[0]}.`:''})}</p>`;
   if(n<2&&!GS.wl)t+=`<p>Next time, play your 2nd word first: a screenshot just before your 3rd guess tells WordWise the most.</p>`}
- el.innerHTML=`<small>Play this ${n===2?'3rd':n===1?'2nd':n+1+'th'}</small><b>${esc(x)}</b>${t}${n<5?`<p>Not it? Read one more screenshot after your guess.</p>`:''}`;el.hidden=false}
-new MutationObserver(()=>{gwStyDraw();gwQDraw()}).observe($('gwpick'),{childList:true,attributes:true,attributeFilter:['hidden']});
+ el.innerHTML=`<small>Play this ${n===2?'3rd':n===1?'2nd':n+1+'th'}</small><b>${esc(x)}</b>${t}${n<5?`<p>Not it? Read one more screenshot after your guess.</p>`:''}${noBtn(x)}`;el.hidden=false}
+new MutationObserver(()=>{const p=$('gwpick'),b=p.querySelector('b'),w=!p.hidden&&!p.querySelector('.nob')&&b&&/^(Try next|Play this).*?([A-Z]{5})$/.exec(b.textContent);if(w){p.insertAdjacentHTML('beforeend','<div>'+noBtn(w[2])+'</div>');return}gwStyDraw();gwQDraw()}).observe($('gwpick'),{childList:true,attributes:true,attributeFilter:['hidden']});
 $('gq1').onclick=()=>setGQ(true);$('gq2').onclick=$('gwtostep').onclick=()=>setGQ(false);
 // the caution opens until it's been read; after Got it, it stays as one line that can be opened again
 $('gwgot').onclick=()=>{$('gwcau').open=false;try{localStorage.setItem('gw-caution','1')}catch(e){}};
@@ -1749,6 +1778,12 @@ const reportMail=()=>{const t=document.querySelector('#mtabs [aria-selected=true
 const ideaMail=()=>{const t=document.querySelector('#mtabs [aria-selected=true]'),game=t?t.textContent:'WordWise';
  const body=`What would you like WordWise to do, or do better?\n\n\n\nWhich game or app is it for? (optional)\n\n\n---\nGame open at the time: ${game}`;
  return`mailto:${FEEDBACK}?subject=${encodeURIComponent('WordWise idea')}&body=${encodeURIComponent(body.replace(/\n/g,'\r\n'))}`};
+function noList(){const all=[...NO.g.map(w=>[w,'g']),...NO.wl.map(w=>[w,'wl'])];$('nocnt').textContent=all.length?`(${all.length})`:'';
+ $('nochips').innerHTML=all.map(([w,k])=>`<button type="button" class="chip" data-nw="${w}" data-k="${k}" aria-label="Put ${w} back">${w}${k==='wl'?' <small>Wordle</small>':''} ✕</button>`).join('');$('nosend').hidden=!all.length||!FEEDBACK;
+ const body=`My game did not accept these words:\n${[NO.g.length?'Words With Friends: '+NO.g.join(', '):'',NO.wl.length?'Wordle: '+NO.wl.join(', '):''].filter(Boolean).join('\n')}\n\nIf you have a screenshot of the game with the word in place, please attach it.`;
+ $('nomail').href=`mailto:${FEEDBACK}?subject=${encodeURIComponent('WordWise: words not accepted')}&body=${encodeURIComponent(body.replace(/\n/g,'\r\n'))}`}
+$('nochips').onclick=e=>{const b=e.target.closest('[data-nw]');if(b)noDel(b.dataset.nw,b.dataset.k)};
+$('noform').onsubmit=e=>{e.preventDefault();const w=$('noin').value.toUpperCase().replace(/[^A-Z]/g,'');$('noin').value='';if(w.length>1)noAdd(w)};noList();
 if(FEEDBACK){$('report').hidden=false;$('rpaddr').textContent=FEEDBACK;$('rpgo').href=reportMail();$('rpidea').href=ideaMail();
  // refresh the details at the moment of the tap
  $('rpgo').addEventListener('click',()=>{$('rpgo').href=reportMail()});

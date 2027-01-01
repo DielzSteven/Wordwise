@@ -6,6 +6,17 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.90 · 1 Jan 2027: a "Not accepted" button, and scores that lost a digit
+The Smart pick in Letter dice was HOWF, and the game turned it down.
+- **Added** a "Not accepted" button on every suggested word in Letter dice and Guess word. Tap it and the word is never suggested again on that device, and the picks are worked out again straight away. There's an Undo.
+- If you'd already tapped Play this, the same button takes the move back first, so your score and letters are right again.
+- In Slide words, the button shows when you tap a word. In Just letters, tap the word.
+- **Added** a list at the bottom of the page, "Words your game didn't accept". You can type words in, tap one to put it back, or send the list to us so we can take them out for everyone.
+- Wordle keeps its own list, because it's a different game with different words.
+- **Removed** HOWF and HOWFS for everyone.
+- **Fixed** Letter dice reading a score of 15 as 5. The reader drew its digits with the phone's own fonts, and on some phones the 1 looks so different that it was skipped. Now it has the game's real digits. If a digit still can't be read, it asks you for the score and doesn't guess.
+- **Checked** 28 Letter dice screenshots with five different phone fonts: every score is right in all of them. On one of those fonts, the old version got only 10 right.
+
 ## 0.89 · 28 Dec 2026: a U read as a V, and an easier way to fix a wrong letter
 From a player's screenshot: YOUNG was read as YOVNG, and there was no clear way to correct it.
 - **Fixed** in Guess word: a word game with rounded letters was hard to read, because its U and V look a lot alike. WordWise now knows that game's whole alphabet. YOUNG, LEASH and CLASP, which came out as YOVNG, LEASB and CLASF, are right.
