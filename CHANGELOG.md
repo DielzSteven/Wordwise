@@ -6,6 +6,9 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.94 · 1 Jan 2027: no word list on the Sudoku tab
+- **Removed** "Words your game didn't accept" from the Sudoku tab. Sudoku is numbers, not words. The list is still there on the other five tabs.
+
 ## 0.93 · 1 Jan 2027: Sudoku says which steps a puzzle needs
 - **Changed** the Sudoku label from Easy, Medium and so on to the kind of step the puzzle needs: "Only simple steps needed", "Needs pointing", "Needs pairs", "Needs an X-Wing" or "Needs trial and error". Your Expert puzzle from the game showed as "Easy", which clashed with the game's own rating. The game seems to judge by how few numbers you start with and how hard the moves are to spot. WordWise only looked at which kind of step is needed, so now it says that.
 - **Checked** on your Expert screenshot: all 30 numbers read right, and Next step solved it all the way, every step matching the answer.

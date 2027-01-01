@@ -719,7 +719,7 @@ $('faqs').innerHTML=[['How does the screenshot scan work?','WordWise finds the l
 // mode tabs
 const tabs=(a,b,pa,pb,on)=>{$(a).setAttribute('aria-selected',on);$(b).setAttribute('aria-selected',!on);if(pa)$(pa).hidden=!on;if(pb)$(pb).hidden=on};
 let TAB=5;
-const mode=m=>{['m1','m2','m3','m4','m5','m6'].forEach((t,i)=>$(t).setAttribute('aria-selected',i+1===m));$('ws').hidden=m!==1;$('ll').hidden=m!==2;$('cw').hidden=m!==3;$('dc').hidden=m!==4;$('gw').hidden=m!==5;$('sd').hidden=m!==6;TAB=m;if(m===5)load5();else if(m===6)sdDraw();else if(m>1){loadDict();ready()}};
+const mode=m=>{['m1','m2','m3','m4','m5','m6'].forEach((t,i)=>$(t).setAttribute('aria-selected',i+1===m));$('ws').hidden=m!==1;$('ll').hidden=m!==2;$('cw').hidden=m!==3;$('dc').hidden=m!==4;$('gw').hidden=m!==5;$('sd').hidden=m!==6;$('nolist').hidden=m===6;TAB=m;if(m===5)load5();else if(m===6)sdDraw();else if(m>1){loadDict();ready()}};
 $('m1').onclick=()=>mode(1);$('m2').onclick=()=>mode(2);$('m3').onclick=()=>mode(3);$('m4').onclick=()=>mode(4);$('m5').onclick=()=>mode(5);$('m6').onclick=()=>mode(6);
 $('w1').onclick=()=>{tabs('w1','w2',null,null,true);$('drop').hidden=false;$('edit').hidden=true};
 $('w2').onclick=()=>{tabs('w1','w2',null,null,false);$('drop').hidden=true;$('edit').hidden=false};
