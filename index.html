@@ -567,7 +567,7 @@ details.sect .sbody{padding:0 12px 12px}
 #sd details.paste{width:min(100%,460px);margin:14px auto 0}#sd details.paste textarea{width:100%;min-height:70px;font:600 15px ui-monospace,monospace;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink)}
 </style>
 <label class="drop dropx" id="sddrop" style="margin:0 auto 12px;width:min(100%,460px)"><span class="dtext"><b>Scan a Sudoku screenshot</b><span class="ok">✓ The whole grid showing</span><span class="ok">✓ A screenshot, not a camera photo</span></span><input type="file" id="sdfile" accept="image/*"></label>
-<div class="sdtop"><p class="note">Or tap a square, then a number.</p><span class="note" id="sdlev"></span></div>
+<div class="sdtop"><p class="note">Or type it in row by row. After each number it moves to the next square. Use 0, a space or Blank for an empty square. Tap any square to jump there.</p><span class="note" id="sdlev"></span></div>
 <div class="sdg" id="sdg" role="grid" aria-label="Sudoku grid"></div>
 <div class="sdpad" id="sdpad" aria-label="Numbers"></div>
 <div class="sdbar">
@@ -1959,18 +1959,21 @@ function sdDraw(){const g=SDK.g,bad=sdClash(g),c=sdNotes?sdCands(g,null):null,st
   let inner=d||'';if(!d&&c){const el=st&&st.elim?new Set(st.elim.filter(e=>e[0]===i).map(e=>e[1])):null;inner=`<span class="sdn">${[1,2,3,4,5,6,7,8,9].map(n=>`<i${el&&el.has(n)?' class="x"':''}>${(c[i]&~SDK.x[i])>>n&1||el&&el.has(n)?n:''}</i>`).join('')}</span>`}
   return`<button type="button" class="${k.join(' ')}" data-i="${i}" role="gridcell" aria-label="${cellName(i)}: ${d?d+(SDK.f[i]?', filled in by WordWise':''):'empty'}"${i===(sel<0?0:sel)?'':' tabindex="-1"'}>${inner}</button>`}).join('');
  const used=[0,0,0,0,0,0,0,0,0,0];for(const d of g)used[d]++;
- $('sdpad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" data-d="${d}" aria-label="${d}, ${9-used[d]} left"${used[d]>=9?' disabled':''}>${d}<small>${9-used[d]>0?9-used[d]:''}</small></button>`).join('')+'<button type="button" class="er" data-d="0">Erase</button>';
+ $('sdpad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" data-d="${d}" aria-label="${d}, ${9-used[d]} left"${used[d]>=9?' disabled':''}>${d}<small>${9-used[d]>0?9-used[d]:''}</small></button>`).join('')+'<button type="button" class="er" data-d="0" aria-label="Blank: leave this square empty and move on">Blank</button>';
  $('sdnotes').setAttribute('aria-pressed',sdNotes);$('sdundo').disabled=!sdHist.length;
  const n=g.filter(Boolean).length;$('sdlev').textContent=n>=17&&n<81&&!bad.size?['','Only simple steps needed','Needs pointing','Needs pairs','Needs an X-Wing','Needs trial and error'][sdLevel(g)]:'';
  if(bad.size)sdSay('Two squares clash (shown in red): the same number twice in a row, column or box.');
  const h=$('sdhint');if(!st){h.hidden=true;return}h.hidden=false;
  h.innerHTML=`<b class="k">${st.kind}</b><p>${st.text}</p>${st.bad?'':`<div class="sdbar" style="justify-content:flex-start;margin:0"><button type="button" class="chip go" id="sddo">${st.place?`Put ${st.place[1]} in`:'Cross them out'}</button><button type="button" class="chip" id="sdhide">Hide</button></div>`}`}
 $('sdg').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;sdSel=+b.dataset.i;sdStep=null;sdSay('');sdDraw();$('sdg').querySelector(`[data-i="${sdSel}"]`).focus()});
+// typing a number (or 0, space or a dot for an empty square) fills the square and moves to the next one, row by row
+function sdType(d){if(sdSel<0)sdSel=0;const i=sdSel;sdSet(i,d,false);if(i<80)sdSel=i+1;sdDraw();const c=$('sdg').querySelector(`[data-i="${sdSel}"]`);if(c&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#sdg'))c.focus()}
 $('sdg').addEventListener('keydown',e=>{if(sdSel<0)sdSel=0;const k=e.key,mv={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[k];
+ if(/^[0-9]$/.test(k)||k===' '||k==='.'){e.preventDefault();sdType(/^[1-9]$/.test(k)?+k:0);$('sdg').querySelector(`[data-i="${sdSel}"]`).focus();return}
+ if(k==='Backspace'){e.preventDefault();if(!SDK.g[sdSel]&&sdSel>0)sdSel--;sdSet(sdSel,0,false);$('sdg').querySelector(`[data-i="${sdSel}"]`).focus();return}
  if(mv){e.preventDefault();const n=sdSel+mv;if(n>=0&&n<81&&!(mv===1&&n%9===0)&&!(mv===-1&&sdSel%9===0))sdSel=n;sdStep=null;sdDraw();$('sdg').querySelector(`[data-i="${sdSel}"]`).focus();return}
- if(/^[1-9]$/.test(k)){e.preventDefault();sdSet(sdSel,+k,false);$('sdg').querySelector(`[data-i="${sdSel}"]`).focus()}
- else if(k==='Backspace'||k==='Delete'||k==='0'||k===' '){e.preventDefault();sdSet(sdSel,0,false);$('sdg').querySelector(`[data-i="${sdSel}"]`).focus()}});
-$('sdpad').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;if(sdSel<0){sdSay('Tap a square first.');return}sdSay('');sdSet(sdSel,+b.dataset.d,false)};
+ if(k==='Delete'){e.preventDefault();sdSet(sdSel,0,false);$('sdg').querySelector(`[data-i="${sdSel}"]`).focus()}});
+$('sdpad').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sdSay('');sdType(+b.dataset.d)};
 $('sdnotes').onclick=()=>{sdNotes=!sdNotes;store('sudoku-notes',sdNotes);sdDraw()};
 $('sdundo').onclick=()=>{const h=sdHist.pop();if(!h)return;Object.assign(SDK,JSON.parse(h));sdStep=null;sdMark.clear();sdSave();sdSay('');sdDraw()};
 $('sdclear').onclick=()=>{if(!SDK.g.some(Boolean))return;sdPush();SDK.g.fill(0);SDK.f.fill(0);SDK.x.fill(0);sdStep=null;sdMark.clear();sdSel=-1;sdSave();sdSay('Cleared. Undo brings it back.');sdDraw()};

@@ -6,6 +6,13 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.95 · 1 Jan 2027: type a Sudoku straight through
+- **Changed** typing in the Sudoku grid: after each number it moves to the next square, row by row, so you can type the whole puzzle without tapping each square.
+  - 0, a space or a dot leaves a square empty and moves on. On the number pad that's the new **Blank** button (it was Erase).
+  - Backspace clears the square you just typed and steps back. Delete clears the square you're on. Arrow keys still move around.
+  - Tap any square to jump there and carry on typing from that point.
+- **Checked** by typing your first puzzle straight through, once with 0s and once with spaces, and a row on the number pad: everything landed in the right squares.
+
 ## 0.94 · 1 Jan 2027: no word list on the Sudoku tab
 - **Removed** "Words your game didn't accept" from the Sudoku tab. Sudoku is numbers, not words. The list is still there on the other five tabs.
 
