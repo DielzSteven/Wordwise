@@ -520,7 +520,33 @@ function readTarget(L,W,H,y0,y1){
  const nums=groups.filter(g=>g.length>=1&&g.length<=3&&g.every(c=>c.dist<60&&Math.abs(c.h-g[0].h)<.15*g[0].h)).map(g=>({v:+g.map(c=>c.d).join(''),cx:(g[0].x+g[g.length-1].x+g[g.length-1].w)/2,h:g[0].h}))
   .filter(n=>n.cx>.3*W&&n.cx<.68*W&&n.v>=10);
  if(!nums.length)return null;nums.sort((a,b)=>Math.abs(a.cx-.48*W)-Math.abs(b.cx-.48*W));return nums[0].v}
-return{read,readDice,readGuess};
+// Gold Word: one row of big squares (light blue, or a bonus colour; bigger than Letter dice squares) and 7 tiles under it. Returns the row, or null when the picture has no such row
+async function goldRow(file){
+ await templates();
+ const img=await createImageBitmap(file);
+ const sc=Math.min(1,1200/img.width),W=Math.round(img.width*sc),H=Math.round(img.height*sc);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,W,H);
+ const D=cx.getImageData(0,0,W,H).data,N=W*H;
+ const P=[[196,222,247,''],[176,203,110,'TL'],[171,193,112,'TL'],[98,164,216,'DL'],[129,198,190,'QL'],[210,131,195,'QW'],[225,119,103,'DW'],[235,147,97,'TW'],[240,165,80,'TW']];
+ const m=new Uint8Array(N);for(let i=0;i<N;i++){const r=D[i*4],g=D[i*4+1],b=D[i*4+2];for(const c of P)if(Math.abs(r-c[0])+Math.abs(g-c[1])+Math.abs(b-c[2])<40){m[i]=1;break}}
+ const sq=comps(m,W,H,0,Math.round(.3*H),W,Math.round(.9*H)).out.filter(c=>c.w>.1*W&&c.w<.17*W&&c.w/c.h>.8&&c.w/c.h<1.25&&c.n>.38*c.w*c.h);
+ // the row: the most squares of the same size side by side
+ let best=null;for(const a of sq){const row=sq.filter(c=>Math.abs(c.y+c.h/2-a.y-a.h/2)<.25*a.h&&Math.abs(c.w-a.w)<.15*a.w).sort((p,q)=>p.x-q.x);if(row.length>=4&&(!best||row.length>best.length))best=row}
+ if(!best)return null;
+ const gaps=best.slice(1).map((c,i)=>c.x-best[i].x),pitch=median(gaps);if(gaps.some(g=>Math.abs(g-pitch)>.2*pitch))return null;
+ const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]};
+ const row=best.map(c=>{const rr=[],gg=[],bb=[];for(let y=c.y+Math.round(.15*c.h);y<c.y+.85*c.h;y+=2)for(let x=c.x+Math.round(.15*c.w);x<c.x+.85*c.w;x+=2){const p=(y*W+x)*4;rr.push(D[p]);gg.push(D[p+1]);bb.push(D[p+2])}
+  const mc=[med(rr),med(gg),med(bb)],nr=P.map(q=>[Math.hypot(q[0]-mc[0],q[1]-mc[1],q[2]-mc[2]),q[3]]).sort((p,q)=>p[0]-q[0]);let k=nr[0][1];
+  // DW and TW are close in colour: read the first letter of the label
+  if(k==='TW'||k==='DW'){const Wt=new Float32Array(N).fill(255);let any=0;for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++){const p=y*W+x;if(D[p*4]>225&&D[p*4+1]>215&&D[p*4+2]>205){Wt[p]=0;any=1}}
+   if(any){const qx=new Array(W).fill(0);for(let y=c.y;y<c.y+c.h;y++)for(let x=c.x;x<c.x+c.w;x++)if(Wt[y*W+x]<128)qx[x]++;
+    const ch=runs(qx,0).map(z=>({...z,bb:bbox(Wt,W,z.a,c.y,z.b+1,c.y+c.h,128)})).filter(z=>z.bb&&z.bb.h>.2*c.h&&z.bb.h<.7*c.h);
+    if(ch.length>=2){const f=classify(norm(Wt,W,ch[0].bb,128),'DTQ');if(f==='D'||f==='T'||f==='Q')k=f+'W'}}}
+  return k});
+ return row}
+// the whole Gold Word screen: the row, and the tiles (read like the dice)
+async function readGold(file){const row=await goldRow(file);if(!row)return null;let rack='',rackSoft=[];try{const o=await readDice(file);rack=o.rack||'';rackSoft=o.rackSoft||[]}catch(e){}return{row,rack,rackSoft}}
+return{read,readDice,readGuess,goldRow,readGold};
 })();
 if(!PAGE)onmessage=async e=>{try{postMessage({ok:await OCR.read(e.data)})}catch(err){postMessage({err:err.message})}};
 else{

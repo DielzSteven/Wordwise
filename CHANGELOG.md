@@ -6,6 +6,16 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.91 · 1 Jan 2027: Gold Word, inside Letter dice
+Words With Friends has a new one-row game, Gold Word: 7 tiles, one row of squares with a bonus or two, and the highest score gets gold.
+- **Added** a **Gold Word** sub-tab in Letter dice, next to Just letters. Type your tiles (or scan), set the row, and it shows the Gold word with its score and where it goes on the row. Under it are the next best words and the best word of each length.
+  - A word doesn't have to fill the row, and it can start on any square. Every word is tried in every spot, so a short word on the bonus squares wins when it scores more.
+  - Tap a square to change its bonus (none, DL, TL, DW, TW, QL, QW). Use − and + for a different number of squares.
+  - "Not accepted" works here too.
+- **Added** reading a Gold Word screenshot: the row and its bonus squares, and your tiles. A Gold Word screenshot in the normal Letter dice scan, or from the Android app, goes to Gold Word by itself. A Letter dice screenshot still goes to the dice game.
+- **Checked** on your 1 January puzzle. Round 1 (W I T S T R L, TW on square 1, TL on square 3) gives WILTS for 39, and round 2 (M J S I F S A, TL on square 3) gives JAMS for 36, starting on square 3. Those are the game's own Gold words. The screenshot reads the row and all 7 tiles right, and three Letter dice screenshots aren't mistaken for Gold Word.
+- **Removed** JISM and JISMS for everyone: the game doesn't take them (they beat JAMS, and the game's Gold word was still JAMS).
+
 ## 0.90 · 1 Jan 2027: a "Not accepted" button, and scores that lost a digit
 The Smart pick in Letter dice was HOWF, and the game turned it down.
 - **Added** a "Not accepted" button on every suggested word in Letter dice and Guess word. Tap it and the word is never suggested again on that device, and the picks are worked out again straight away. There's an Undo.
