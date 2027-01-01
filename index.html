@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WordWise puzzle solver</title>
-<meta name="claude:search" content="A product website for a word puzzle solver app, with the working solvers built in. Upload a screenshot of a word search to find every word, solve sliding-letter rounds, find crossword words from a pattern of known letters, get the highest-scoring word for a letter-dice board with bonus squares, or find five-letter words from green, yellow and grey letters in a guess-the-word puzzle. Light, friendly landing page with features, how it works, a free beta note and FAQ, like a SaaS or app landing page.">
+<meta name="claude:search" content="A product website for a word puzzle solver app, with the working solvers built in. Upload a screenshot of a word search to find every word, solve sliding-letter rounds, find crossword words from a pattern of known letters, get the highest-scoring word for a letter-dice board with bonus squares, find five-letter words from green, yellow and grey letters in a guess-the-word puzzle, or solve a Sudoku step by step with each move explained. Light, friendly landing page with features, how it works, a free beta note and FAQ, like a SaaS or app landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#111019);--ink:light-dark(#17162a,#f1effa);--mute:light-dark(#5d5b72,#aaa7c2);--card:light-dark(#fff,#1b1a28);--line:light-dark(#ebe8f2,#2c2a40);--acc:#5b4bff;--acc2:#ff7a2f;--soft:light-dark(#efecff,#24214a)}
@@ -44,7 +44,7 @@ nav .btn{min-height:40px;padding:0 18px;font-size:15px}
 .seg button{min-height:44px;border:0;border-radius:22px;background:none;font-weight:800;cursor:pointer;color:var(--mute);font-size:15px;line-height:1.2;padding:0 6px}
 .seg button[aria-selected=true]{background:var(--acc);color:#fff}
 .seg.sm button[aria-selected=true]{background:var(--card);color:var(--acc);box-shadow:0 2px 6px rgba(0,0,0,.08)}
-#mtabs{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:620px){#mtabs{display:flex;flex-wrap:wrap;justify-content:center}#mtabs button{flex:0 0 calc(33.33% - 3px);font-size:13px;white-space:nowrap;padding:0 2px}}
+#mtabs{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:620px){#mtabs{display:flex;flex-wrap:wrap;justify-content:center}#mtabs button{flex:0 0 calc(33.33% - 3px);font-size:13px;white-space:nowrap;padding:0 2px}}
 .seg button:focus-visible{outline:3px solid var(--acc2)}
 [hidden]{display:none!important}
 .pane{margin-top:18px}
@@ -92,7 +92,7 @@ textarea:focus,.app input:focus{outline:3px solid var(--acc);outline-offset:1px}
 <div class="c"><h1 class="stitle">Which game are you playing?</h1><p class="slead">Pick one, then scan a screenshot or type the letters. Free, no account, nothing uploaded.</p></div>
 <div class="app">
 <div class="wfresh" id="wfresh" role="status" hidden><span>It's been a while, so I cleared your last puzzle.</span><button type="button" id="wback">Bring it back</button><button type="button" id="wfx" aria-label="Close this message">✕</button></div>
-<div class="seg" id="mtabs" role="tablist"><button role="tab" id="m5" aria-selected="true">Guess word</button><button role="tab" id="m4" aria-selected="false">Letter dice</button><button role="tab" id="m1" aria-selected="false">Word search</button><button role="tab" id="m2" aria-selected="false">Slide words</button><button role="tab" id="m3" aria-selected="false">Crossword</button></div>
+<div class="seg" id="mtabs" role="tablist"><button role="tab" id="m5" aria-selected="true">Guess word</button><button role="tab" id="m4" aria-selected="false">Letter dice</button><button role="tab" id="m1" aria-selected="false">Word search</button><button role="tab" id="m2" aria-selected="false">Slide words</button><button role="tab" id="m3" aria-selected="false">Crossword</button><button role="tab" id="m6" aria-selected="false">Sudoku</button></div>
 
 <div class="pane" id="ws" hidden>
 <style>
@@ -547,6 +547,59 @@ details.sect .sbody{padding:0 12px 12px}
 <li>Pick your game at the top: Words With Friends or Wordle. Reading a screenshot picks it for you.</li><li>Read a screenshot works with Words With Friends' Guess the Word and Wordle. It reads your guesses and their colours. In Words With Friends it also reads the next row's TL and DL squares and the 3-star target, and fills in Score check.</li><li>Type each word you guessed and tap Add. Tap its letters until they match the game's colours: grey, then yellow, then green.</li><li>Repeated letters work too. If a word has two E's and only one turns green, leave the other grey: that means the answer has just one E.</li><li>The Try next box names the word that rules out the most possibilities. When lots of words still fit, playing it usually gets you there faster than guessing an answer.</li><li>Bold words are common words, the likeliest answers. Green letters in the list are ones you placed, and gold ones are in the word but not yet placed.</li><li>Fine-tune lets you type letters directly, for example if you only know a few of them.</li><li>Score check is for Words With Friends' Guess the Word only: there, the answer's points on row 3 equal the 3-star target, so the word that scores exactly the target is the answer.</li>
 </ul></details>
 </div>
+<div class="pane" id="sd" hidden>
+<style>
+.sdg{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:min(100%,460px);margin:4px auto 0;border:2.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--ink);gap:1px;touch-action:manipulation}
+.sdc{position:relative;aspect-ratio:1;border:0;padding:0;background:var(--card);color:var(--ink);font:800 clamp(18px,5.6vw,26px)/1 inherit;cursor:pointer;display:grid;place-items:center}
+.sdc:nth-child(9n+4),.sdc:nth-child(9n+7){box-shadow:inset 2px 0 0 var(--ink)}
+.sdc.r3{border-top:2px solid var(--ink)}
+.sdc.f{color:var(--acc)}.sdc.peer{background:color-mix(in srgb,var(--acc) 7%,var(--card))}.sdc.same{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.sdc.sel{background:color-mix(in srgb,var(--acc) 34%,var(--card));outline:none}.sdc:focus-visible{outline:3px solid var(--acc2);outline-offset:-3px;z-index:1}
+.sdc.hh{background:color-mix(in srgb,#f0b429 22%,var(--card))}.sdc.hl{background:color-mix(in srgb,#f0b429 48%,var(--card))}.sdc.tg{background:#f0b429;color:#2a1700}
+.sdc.bad{background:color-mix(in srgb,#e5484d 30%,var(--card));color:#c2262b}
+.sdn{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(8px,2.2vw,11px);font-weight:700;color:var(--mute);line-height:1}.sdn i{font-style:normal;display:grid;place-items:center}.sdn i.x{color:#e5484d;text-decoration:line-through;font-weight:800}
+.sdpad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(100%,460px);margin:12px auto 0}
+.sdpad button{min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:800 22px inherit;cursor:pointer;position:relative}.sdpad button small{position:absolute;top:3px;right:6px;font-size:10px;color:var(--mute);font-weight:700}.sdpad button.er{font-size:14px}.sdpad button:disabled{opacity:.35}
+.sdbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(100%,460px);margin:12px auto 0}.sdbar .chip{min-height:44px}.sdbar .go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sdhint{width:min(100%,460px);margin:12px auto 0;padding:14px;border-radius:16px;background:color-mix(in srgb,#f0b429 16%,var(--card));border:2px solid #f0b429}.sdhint[hidden]{display:none}.sdhint b.k{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}.sdhint p{margin:0 0 10px}
+.sdtop{display:flex;justify-content:space-between;align-items:center;gap:8px;width:min(100%,460px);margin:0 auto 6px;flex-wrap:wrap}.sdtop .note{margin:0}
+#sd .status{text-align:center}
+#sd details.paste{width:min(100%,460px);margin:14px auto 0}#sd details.paste textarea{width:100%;min-height:70px;font:600 15px ui-monospace,monospace;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink)}
+</style>
+<label class="drop dropx" id="sddrop" style="margin:0 auto 12px;width:min(100%,460px)"><span class="dtext"><b>Scan a Sudoku screenshot</b><span class="ok">✓ The whole grid showing</span><span class="ok">✓ A screenshot, not a camera photo</span></span><input type="file" id="sdfile" accept="image/*"></label>
+<div class="sdtop"><p class="note">Or tap a square, then a number.</p><span class="note" id="sdlev"></span></div>
+<div class="sdg" id="sdg" role="grid" aria-label="Sudoku grid"></div>
+<div class="sdpad" id="sdpad" aria-label="Numbers"></div>
+<div class="sdbar">
+<button type="button" class="chip go" id="sdnext">Next step</button>
+<button type="button" class="chip" id="sdone">Show this square</button>
+<button type="button" class="chip" id="sdsolve">Solve it</button>
+<button type="button" class="chip" id="sdcheck">Check</button>
+<button type="button" class="chip" id="sdnotes" aria-pressed="false">Notes</button>
+<button type="button" class="chip" id="sdundo" disabled>Undo</button>
+<button type="button" class="chip" id="sdclear">Clear</button>
+</div>
+<p class="status" id="sdst" role="status"></p>
+<div class="sdhint" id="sdhint" hidden></div>
+<details class="paste"><summary class="note" style="cursor:pointer">Type or paste the whole puzzle at once</summary>
+<p class="note">81 numbers, row by row, with 0 or a dot for an empty square. Spaces and new lines are fine.</p>
+<textarea id="sdline" spellcheck="false" placeholder="530070000600195000098000060..."></textarea>
+<div class="sdbar" style="justify-content:flex-start"><button type="button" class="chip" id="sdput">Put it in the grid</button><button type="button" class="chip" id="sdex">Try an example</button></div></details>
+<details class="how"><summary><span class="i">i</span> How to solve a Sudoku</summary>
+<p>Every row, every column and every 3 by 3 box has to end up with 1 to 9, each number once. Here's how people get there without guessing, easiest first. Next step uses these same ideas, in this order, and tells you which one it used.</p>
+<ul>
+<li><b>Only one place for a number.</b> Pick a box and a number it's missing, say 7. Look along the rows and columns that cross the box: every 7 there rules out squares. If only one square is left, the 7 goes there. Do the same for rows and columns. Most easy puzzles need nothing else.</li>
+<li><b>Only one number fits.</b> Look at one empty square and list what its row, column and box already have. If eight numbers are taken, the ninth goes in.</li>
+<li><b>Notes.</b> When that runs out, write the numbers that could go in each empty square (tap Notes to see them). The harder ideas below work by crossing notes out.</li>
+<li><b>Pointing.</b> If a box's 4s can only be in one row, that row's 4 must be in this box, so cross 4 out of the rest of that row. It works the other way too: if a row's 4s all sit in one box, cross 4 out of the rest of that box.</li>
+<li><b>Pairs and triples.</b> Two squares in a row that can only be 3 or 8 will take the 3 and the 8 between them, so no other square in that row can be 3 or 8. Three squares sharing three numbers work the same way.</li>
+<li><b>Hidden pairs.</b> If 2 and 6 can only go in the same two squares of a box, those squares are the 2 and the 6, so cross every other note out of them.</li>
+<li><b>X-Wing.</b> If a number can only go in two squares in each of two rows, and those squares line up in the same two columns, the number takes one square in each column either way. Cross it out of the rest of those two columns.</li>
+<li><b>Stuck?</b> Very hard puzzles need trial and error. Show this square gives you the answer for the square you picked, and Solve it fills in the rest.</li>
+</ul>
+<p>Rows are counted from the top, columns from the left, and boxes 1 to 9 like reading a page (box 1 top left, box 9 bottom right).</p>
+</details>
+</div>
 
 </div>
 </div>
@@ -666,8 +719,8 @@ $('faqs').innerHTML=[['How does the screenshot scan work?','WordWise finds the l
 // mode tabs
 const tabs=(a,b,pa,pb,on)=>{$(a).setAttribute('aria-selected',on);$(b).setAttribute('aria-selected',!on);if(pa)$(pa).hidden=!on;if(pb)$(pb).hidden=on};
 let TAB=5;
-const mode=m=>{['m1','m2','m3','m4','m5'].forEach((t,i)=>$(t).setAttribute('aria-selected',i+1===m));$('ws').hidden=m!==1;$('ll').hidden=m!==2;$('cw').hidden=m!==3;$('dc').hidden=m!==4;$('gw').hidden=m!==5;TAB=m;if(m===5)load5();else if(m>1){loadDict();ready()}};
-$('m1').onclick=()=>mode(1);$('m2').onclick=()=>mode(2);$('m3').onclick=()=>mode(3);$('m4').onclick=()=>mode(4);$('m5').onclick=()=>mode(5);
+const mode=m=>{['m1','m2','m3','m4','m5','m6'].forEach((t,i)=>$(t).setAttribute('aria-selected',i+1===m));$('ws').hidden=m!==1;$('ll').hidden=m!==2;$('cw').hidden=m!==3;$('dc').hidden=m!==4;$('gw').hidden=m!==5;$('sd').hidden=m!==6;TAB=m;if(m===5)load5();else if(m===6)sdDraw();else if(m>1){loadDict();ready()}};
+$('m1').onclick=()=>mode(1);$('m2').onclick=()=>mode(2);$('m3').onclick=()=>mode(3);$('m4').onclick=()=>mode(4);$('m5').onclick=()=>mode(5);$('m6').onclick=()=>mode(6);
 $('w1').onclick=()=>{tabs('w1','w2',null,null,true);$('drop').hidden=false;$('edit').hidden=true};
 $('w2').onclick=()=>{tabs('w1','w2',null,null,false);$('drop').hidden=true;$('edit').hidden=false};
 
@@ -1768,7 +1821,7 @@ async function gwScan(f){if(!f)return;if(GMODE!=='scan')setGMode('scan');const s
   st.textContent=m;if(ask){$('gwask').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('gwaskin').focus({preventScroll:true}),400)}else(GSOFT.length?$('gwfix'):GQ&&!$('gwqa').hidden?$('gwqa'):$('gwgrid')).scrollIntoView({behavior:'smooth',block:'center'})
  }catch(err){st.classList.add('warn');st.textContent="Couldn't find any guesses in that picture. If it's a photo of the screen taken with a camera, use a screenshot instead (Android: press power and volume-down together. iPhone: side button and volume-up, or side button and Home on older models). Use a full, uncropped screenshot of Words With Friends' Guess the Word or Wordle, or "+(GQ?'tap Step by step to type your guesses.':'type your guesses below.')}}
 // the floating Screenshot and Paste buttons, and Ctrl+V anywhere: whatever game is open reads the picture. Crossword has no reader yet, so they hide there
-const FLY={1:{drop:'drop',at:'wst',ready:()=>$('w1').click(),go:f=>scan(f)},2:{drop:'ldrop',at:'lscan',ready:()=>setLMode('scan'),go:f=>slideScan(f)},4:{drop:'ddrop',at:'dscan',ready:()=>{if(DMODE!=='scan')setDMode('scan')},go:f=>dscan(f)},5:{drop:'gwdrop',at:'gwscan',ready:()=>{if(!GQ&&GMODE!=='scan')setGMode('scan')},go:f=>gwScan(f)}};
+const FLY={1:{drop:'drop',at:'wst',ready:()=>$('w1').click(),go:f=>scan(f)},2:{drop:'ldrop',at:'lscan',ready:()=>setLMode('scan'),go:f=>slideScan(f)},4:{drop:'ddrop',at:'dscan',ready:()=>{if(DMODE!=='scan')setDMode('scan')},go:f=>dscan(f)},5:{drop:'gwdrop',at:'gwscan',ready:()=>{if(!GQ&&GMODE!=='scan')setGMode('scan')},go:f=>gwScan(f)},6:{drop:'sddrop',at:'sdst',ready:()=>{},go:f=>sdScan(f)}};
 let flyT=0;const flySay=t=>{$('flymsg').textContent=t;$('flymsg').hidden=!t;clearTimeout(flyT);if(t)flyT=setTimeout(()=>flySay(''),6000)};
 // jumps there at once: a long smooth scroll from the bottom of the page is slow on phones, and may never arrive
 const flyTo=id=>{const e=$(id);if(e)scrollTo({top:e.getBoundingClientRect().top+scrollY-84,behavior:'instant'})};
@@ -1788,7 +1841,7 @@ else if(navigator.clipboard&&navigator.clipboard.read){$('flyp').hidden=false;
   for(const it of items){const t=it.types.find(t=>/^image\//.test(t));if(t){flyRead(await it.getType(t));return}}
   flySay("There's no picture to paste. Copy your screenshot first, or tap Screenshot to choose it.")}}
 // hidden while the normal screenshot box is on screen, while someone is typing (the phone's keyboard needs the room), and in Crossword
-{let typing=false,raf=0;const flyDraw=()=>{raf=0;const g=FLY[TAB];let on=!!g&&!typing;if(on){const d=$(g.drop),r=d.hidden?null:d.getBoundingClientRect();if(r&&r.height&&r.bottom>150&&r.top<innerHeight-90)on=false;const fx=TAB===5&&!$('gwfix').hidden?$('gwfix').getBoundingClientRect():null;if(fx&&fx.bottom>60&&fx.top<innerHeight)on=false} // nor over a letter that needs checking
+{let typing=false,raf=0;const flyDraw=()=>{raf=0;const g=FLY[TAB];let on=!!g&&!typing;if(on){const d=$(g.drop),r=d.hidden?null:d.getBoundingClientRect();if(r&&r.height&&r.bottom>150&&r.top<innerHeight-90)on=false;const fx=TAB===5&&!$('gwfix').hidden?$('gwfix').getBoundingClientRect():null;if(fx&&fx.bottom>60&&fx.top<innerHeight)on=false;const sh=TAB===6&&!$('sdhint').hidden?$('sdhint').getBoundingClientRect():null;if(sh&&sh.bottom>60&&sh.top<innerHeight)on=false} // nor over a letter that needs checking, or a Sudoku hint
  $('fly').hidden=!on},ask=()=>{if(!raf)raf=requestAnimationFrame(flyDraw)};
  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);document.addEventListener('click',()=>setTimeout(ask,60));
  const box=e=>e&&(e.tagName==='TEXTAREA'||e.tagName==='INPUT'&&!/^(file|checkbox|radio|button)$/.test(e.type));
@@ -1843,11 +1896,176 @@ if(FEEDBACK){$('report').hidden=false;$('rpaddr').textContent=FEEDBACK;$('rpgo')
  $('rpcopy').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText(FEEDBACK)}catch(e){ok=0;const r=document.createRange();r.selectNodeContents($('rpaddr'));const z=getSelection();z.removeAllRanges();z.addRange(r)}
   $('rpcopy').textContent=ok?'Copied':'Selected, now copy';setTimeout(()=>{$('rpcopy').textContent='Copy address'},2500)}}
 
+// ---- Sudoku: type a puzzle in, get the next step explained, or the whole answer ----
+// g: the digits, f: 1 where WordWise filled the square in, x: notes crossed out (one bit per digit)
+const SDK=(v=>v&&v.g&&v.g.length===81?v:{g:Array(81).fill(0),f:Array(81).fill(0),x:Array(81).fill(0)})(store('sudoku'));
+let sdSel=-1,sdNotes=!!store('sudoku-notes'),sdHist=[],sdStep=null,sdMark=new Set();
+const sdSave=()=>store('sudoku',SDK);
+const N9=[0,1,2,3,4,5,6,7,8],rowOf=i=>i/9|0,colOf=i=>i%9,boxOf=i=>(rowOf(i)/3|0)*3+(colOf(i)/3|0);
+const HOUSES=[...N9.map(r=>N9.map(c=>r*9+c)),...N9.map(c=>N9.map(r=>r*9+c)),...N9.map(b=>N9.map(k=>((b/3|0)*3+(k/3|0))*9+(b%3)*3+k%3))];
+const HNAME=h=>h<9?`row ${h+1}`:h<18?`column ${h-8}`:`box ${h-17}`;
+const PEERS=Array.from({length:81},(_,i)=>[...new Set(HOUSES.filter(h=>h.includes(i)).flat())].filter(j=>j!==i));
+const cellName=i=>`row ${rowOf(i)+1}, column ${colOf(i)+1}`,cellsName=a=>a.length===1?cellName(a[0]):a.slice(0,-1).map(cellName).join('; ')+' and '+cellName(a[a.length-1]);
+const dbits=m=>{const o=[];for(let d=1;d<=9;d++)if(m>>d&1)o.push(d);return o},pop=m=>{let n=0;while(m){m&=m-1;n++}return n};
+const an=d=>(d===8?'an ':'a ')+d,andList=a=>a.length<2?String(a[0]):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const combos=(a,k)=>{const o=[],go=(s,c)=>{if(c.length===k){o.push(c);return}for(let i=s;i<a.length;i++)go(i+1,[...c,a[i]])};go(0,[]);return o};
+function sdCands(g,x){const c=new Array(81).fill(0);for(let i=0;i<81;i++){if(g[i])continue;let m=1022;for(const j of PEERS[i])if(g[j])m&=~(1<<g[j]);c[i]=m&~(x?x[i]:0)}return c}
+function sdClash(g){const bad=new Set();for(const h of HOUSES){const seen={};for(const i of h)if(g[i]){if(seen[g[i]]!==undefined){bad.add(i);bad.add(seen[g[i]])}else seen[g[i]]=i}}return bad}
+// the answer, by trying numbers in the square with the fewest options first. Stops once it knows whether there are 0, 1 or more answers
+function sdSolve(g0){const g=g0.slice();let sol=null,n=0,work=0;
+ const go=()=>{if(n>1||++work>2e6)return;let best=-1,bm=0,bc=10;for(let i=0;i<81;i++)if(!g[i]){let m=1022;for(const j of PEERS[i])if(g[j])m&=~(1<<g[j]);const k=pop(m);if(k<bc){bc=k;best=i;bm=m;if(k<2)break}}
+  if(best<0){n++;if(!sol)sol=g.slice();return}if(!bc)return;
+  for(const d of dbits(bm)){g[best]=d;go();g[best]=0;if(n>1)return}};
+ if(sdClash(g).size)return[null,0];go();return[sol,n]}
+// the next step a person could take, easiest kind first. Returns {kind,text,place:[square,digit]} or {kind,text,elim:[[square,digit]...]}, plus the squares to light up
+function sdNext(g,x){const c=sdCands(g,x),E=i=>!g[i];
+ for(let i=0;i<81;i++)if(E(i)&&!c[i])return{kind:'Something is wrong',text:`No number can go in ${cellName(i)}: its row, column and box already use every number, or the ones left were crossed out. A number typed in earlier must be wrong.`,cells:[i],bad:1};
+ // only one place for a number: boxes first, as people look at them first, then rows and columns
+ for(const h of[...N9.map(b=>18+b),...N9,...N9.map(k=>9+k)])for(let d=1;d<=9;d++){if(HOUSES[h].some(i=>g[i]===d))continue;const sp=HOUSES[h].filter(i=>E(i)&&c[i]>>d&1);
+  if(!sp.length)return{kind:'Something is wrong',text:`${d} has nowhere to go in ${HNAME(h)}. A number typed in earlier must be wrong.`,cells:HOUSES[h],bad:1};
+  if(sp.length===1)return{kind:'Only one place for a number',place:[sp[0],d],cells:[sp[0]],house:HOUSES[h],text:`${HNAME(h)[0].toUpperCase()+HNAME(h).slice(1)} still needs ${an(d)}, and only one square in it can take one: ${cellName(sp[0])}. Each of the other empty squares shares a row, column or box with ${an(d)} already.`}}
+ for(let i=0;i<81;i++)if(E(i)&&pop(c[i])===1){const d=dbits(c[i])[0];return{kind:'Only one number fits',place:[i,d],cells:[i],house:PEERS[i],text:`Look at ${cellName(i)}. Its row, column and box already have every number except ${d}, so it must be ${d}.`}}
+ // pointing: a box's d all in one line, or a line's d all in one box
+ for(let b=0;b<9;b++)for(let d=1;d<=9;d++){const sp=HOUSES[18+b].filter(i=>E(i)&&c[i]>>d&1);if(sp.length<2)continue;
+  for(const[k,f]of[[0,rowOf],[9,colOf]]){const ln=new Set(sp.map(f));if(ln.size!==1)continue;const h=k+[...ln][0],el=HOUSES[h].filter(i=>E(i)&&boxOf(i)!==b&&c[i]>>d&1);
+   if(el.length)return{kind:'Pointing',elim:el.map(i=>[i,d]),cells:sp,house:HOUSES[18+b],text:`In box ${b+1}, ${d} can only go in ${HNAME(h)}. So ${HNAME(h)} gets its ${d} inside box ${b+1}, and ${d} can't go anywhere else in ${HNAME(h)}. Cross ${d} out of ${cellsName(el)}.`}}}
+ for(let h=0;h<18;h++)for(let d=1;d<=9;d++){const sp=HOUSES[h].filter(i=>E(i)&&c[i]>>d&1);if(sp.length<2)continue;const bs=new Set(sp.map(boxOf));if(bs.size!==1)continue;const b=[...bs][0],el=HOUSES[18+b].filter(i=>E(i)&&!HOUSES[h].includes(i)&&c[i]>>d&1);
+  if(el.length)return{kind:'Pointing',elim:el.map(i=>[i,d]),cells:sp,house:HOUSES[h],text:`In ${HNAME(h)}, ${d} can only go inside box ${b+1}. So box ${b+1} gets its ${d} in ${HNAME(h)}, and ${d} can't go anywhere else in the box. Cross ${d} out of ${cellsName(el)}.`}}
+ // pairs and triples: n squares that share n numbers between them
+ for(const n of[2,3])for(let h=0;h<27;h++){const em=HOUSES[h].filter(i=>E(i)&&pop(c[i])>=2&&pop(c[i])<=n);if(em.length<n)continue;
+  for(const cs of combos(em,n)){const u=cs.reduce((m,i)=>m|c[i],0);if(pop(u)!==n)continue;const el=HOUSES[h].filter(i=>E(i)&&!cs.includes(i)&&c[i]&u);
+   if(el.length)return{kind:n===2?'A pair':'A triple',elim:el.flatMap(i=>dbits(c[i]&u).map(d=>[i,d])),cells:cs,house:HOUSES[h],text:`In ${HNAME(h)}, ${cellsName(cs)} can only hold ${andList(dbits(u))} between them, so ${n===2?'those two squares':'those three squares'} will take ${n===2?'both':'all three'} numbers. Cross ${andList(dbits(u))} out of the other squares in ${HNAME(h)}: ${cellsName(el)}.`}}}
+ // hidden pairs: two numbers that fit in the same two squares only
+ for(let h=0;h<27;h++){const ds=[1,2,3,4,5,6,7,8,9].filter(d=>!HOUSES[h].some(i=>g[i]===d)),where=d=>HOUSES[h].filter(i=>E(i)&&c[i]>>d&1);
+  for(const[a,b]of combos(ds,2)){const wa=where(a),wb=where(b);if(wa.length!==2||wb.length!==2||wa[0]!==wb[0]||wa[1]!==wb[1])continue;const keep=(1<<a)|(1<<b),el=wa.flatMap(i=>dbits(c[i]&~keep).map(d=>[i,d]));
+   if(el.length)return{kind:'A hidden pair',elim:el,cells:wa,house:HOUSES[h],text:`In ${HNAME(h)}, ${a} and ${b} can only go in ${cellsName(wa)}. So those two squares are the ${a} and the ${b}, and nothing else can go in them. Cross out ${andList([...new Set(el.map(e=>e[1]))].sort())} there.`}}}
+ // X-Wing
+ for(let d=1;d<=9;d++)for(const[A,B,an,bn]of[[0,9,'rows','columns'],[9,0,'columns','rows']]){const pos=N9.map(k=>HOUSES[A+k].filter(i=>E(i)&&c[i]>>d&1));
+  for(let p=0;p<9;p++)for(let q=p+1;q<9;q++){if(pos[p].length!==2||pos[q].length!==2)continue;const o=i=>A?rowOf(i):colOf(i),lp=pos[p].map(o),lq=pos[q].map(o);if(lp[0]!==lq[0]||lp[1]!==lq[1])continue;
+   const cs=[...pos[p],...pos[q]],el=lp.flatMap(l=>HOUSES[B+l].filter(i=>E(i)&&!cs.includes(i)&&c[i]>>d&1));
+   if(el.length)return{kind:'X-Wing',elim:el.map(i=>[i,d]),cells:cs,house:[...HOUSES[A+p],...HOUSES[A+q]],text:`${d} can only go in two squares in ${an} ${p+1} and ${q+1}, and those squares line up in ${bn} ${lp[0]+1} and ${lp[1]+1}. Either way round, ${bn} ${lp[0]+1} and ${lp[1]+1} each get their ${d} in ${an} ${p+1} and ${q+1}. Cross ${d} out of the rest of those ${bn}: ${cellsName(el)}.`}}}
+ return null}
+// how hard: the hardest kind of step needed to finish it
+const SDLEV={'Only one place for a number':1,'Only one number fits':1,'Pointing':2,'A pair':3,'A triple':3,'A hidden pair':3,'X-Wing':4};
+function sdLevel(g0){const g=g0.slice(),x=new Array(81).fill(0);let top=1;for(let k=0;k<400;k++){if(g.every(Boolean))return top;const st=sdNext(g,x);if(!st||st.bad)return 5;top=Math.max(top,SDLEV[st.kind]||1);if(st.place)g[st.place[0]]=st.place[1];else for(const[i,d]of st.elim)x[i]|=1<<d}return 5}
+function sdPush(){sdHist.push(JSON.stringify(SDK));if(sdHist.length>200)sdHist.shift();$('sdundo').disabled=false}
+function sdSet(i,d,filled){if(i<0)return;sdPush();SDK.g[i]=d;SDK.f[i]=d&&filled?1:0;SDK.x[i]=0;sdStep=null;sdMark.clear();sdSave();sdDraw()}
+function sdSay(t){$('sdst').textContent=t}
+function sdDraw(){const g=SDK.g,bad=sdClash(g),c=sdNotes?sdCands(g,null):null,st=sdStep,sel=sdSel,sv=sel>=0?g[sel]:0,hs=st?new Set(st.house||[]):null,cs=st?new Set(st.cells):null,tg=st&&st.place?st.place[0]:-1;
+ $('sdg').innerHTML=g.map((d,i)=>{const k=['sdc'];if(rowOf(i)%3===0&&i>8)k.push('r3');if(SDK.f[i])k.push('f');
+  if(st){if(i===tg)k.push('tg');else if(cs.has(i))k.push('hl');else if(hs.has(i))k.push('hh')}
+  if(i===sel)k.push('sel');else if(!st&&sv&&d===sv)k.push('same');else if(!st&&sel>=0&&PEERS[sel].includes(i))k.push('peer');
+  if(bad.has(i)||sdMark.has(i))k.push('bad');
+  let inner=d||'';if(!d&&c){const el=st&&st.elim?new Set(st.elim.filter(e=>e[0]===i).map(e=>e[1])):null;inner=`<span class="sdn">${[1,2,3,4,5,6,7,8,9].map(n=>`<i${el&&el.has(n)?' class="x"':''}>${(c[i]&~SDK.x[i])>>n&1||el&&el.has(n)?n:''}</i>`).join('')}</span>`}
+  return`<button type="button" class="${k.join(' ')}" data-i="${i}" role="gridcell" aria-label="${cellName(i)}: ${d?d+(SDK.f[i]?', filled in by WordWise':''):'empty'}"${i===(sel<0?0:sel)?'':' tabindex="-1"'}>${inner}</button>`}).join('');
+ const used=[0,0,0,0,0,0,0,0,0,0];for(const d of g)used[d]++;
+ $('sdpad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" data-d="${d}" aria-label="${d}, ${9-used[d]} left"${used[d]>=9?' disabled':''}>${d}<small>${9-used[d]>0?9-used[d]:''}</small></button>`).join('')+'<button type="button" class="er" data-d="0">Erase</button>';
+ $('sdnotes').setAttribute('aria-pressed',sdNotes);$('sdundo').disabled=!sdHist.length;
+ const n=g.filter(Boolean).length;$('sdlev').textContent=n>=17&&n<81&&!bad.size?['','Easy','Medium','Hard','Very hard','Needs trial and error'][sdLevel(g)]:'';
+ if(bad.size)sdSay('Two squares clash (shown in red): the same number twice in a row, column or box.');
+ const h=$('sdhint');if(!st){h.hidden=true;return}h.hidden=false;
+ h.innerHTML=`<b class="k">${st.kind}</b><p>${st.text}</p>${st.bad?'':`<div class="sdbar" style="justify-content:flex-start;margin:0"><button type="button" class="chip go" id="sddo">${st.place?`Put ${st.place[1]} in`:'Cross them out'}</button><button type="button" class="chip" id="sdhide">Hide</button></div>`}`}
+$('sdg').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;sdSel=+b.dataset.i;sdStep=null;sdSay('');sdDraw();$('sdg').querySelector(`[data-i="${sdSel}"]`).focus()});
+$('sdg').addEventListener('keydown',e=>{if(sdSel<0)sdSel=0;const k=e.key,mv={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[k];
+ if(mv){e.preventDefault();const n=sdSel+mv;if(n>=0&&n<81&&!(mv===1&&n%9===0)&&!(mv===-1&&sdSel%9===0))sdSel=n;sdStep=null;sdDraw();$('sdg').querySelector(`[data-i="${sdSel}"]`).focus();return}
+ if(/^[1-9]$/.test(k)){e.preventDefault();sdSet(sdSel,+k,false);$('sdg').querySelector(`[data-i="${sdSel}"]`).focus()}
+ else if(k==='Backspace'||k==='Delete'||k==='0'||k===' '){e.preventDefault();sdSet(sdSel,0,false);$('sdg').querySelector(`[data-i="${sdSel}"]`).focus()}});
+$('sdpad').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;if(sdSel<0){sdSay('Tap a square first.');return}sdSay('');sdSet(sdSel,+b.dataset.d,false)};
+$('sdnotes').onclick=()=>{sdNotes=!sdNotes;store('sudoku-notes',sdNotes);sdDraw()};
+$('sdundo').onclick=()=>{const h=sdHist.pop();if(!h)return;Object.assign(SDK,JSON.parse(h));sdStep=null;sdMark.clear();sdSave();sdSay('');sdDraw()};
+$('sdclear').onclick=()=>{if(!SDK.g.some(Boolean))return;sdPush();SDK.g.fill(0);SDK.f.fill(0);SDK.x.fill(0);sdStep=null;sdMark.clear();sdSel=-1;sdSave();sdSay('Cleared. Undo brings it back.');sdDraw()};
+function sdReady(){const g=SDK.g,n=g.filter(Boolean).length;if(sdClash(g).size){sdDraw();return null}
+ if(n===81){sdSay('The grid is full. Tap Check to see if it\'s right.');return null}if(n<17){sdSay(`Only ${n} number${n===1?'':'s'} in so far. A Sudoku starts with at least 17, so type in the rest of the puzzle first.`);return null}
+ const[sol,k]=sdSolve(g);if(!sol){const sus=sdSuspects(g);sdMark=new Set(sus);sdSay(sus.length?`These numbers have no answer, so one is wrong. It's one of the ${sus.length} in red: check ${sus.length===1?'it':'them'} against your game.`:'These numbers have no answer, so one of them is wrong. Check the grid against your game.');sdDraw();return null}return{sol,k}}
+// which single number, taken out, would leave a puzzle with an answer: one of those was typed wrong
+function sdSuspects(g){const out=[];for(let i=0;i<81;i++){if(!g[i])continue;const h=g.slice();h[i]=0;if(sdSolve(h)[0])out.push(i)}return out.length<20?out:[]}
+$('sdnext').onclick=()=>{sdMark.clear();const ok=sdReady();if(!ok)return;
+ // a number that's against the answer is worth knowing before anything else
+ const wrong=SDK.g.map((d,i)=>d&&d!==ok.sol[i]?i:-1).filter(i=>i>=0);if(ok.k===1&&wrong.length){sdMark=new Set(wrong);sdSay('');sdDraw();return}
+ const st=sdNext(SDK.g,SDK.x);
+ if(!st){sdStep=null;sdSay('No step left that doesn\'t need trial and error. Pick a square and tap Show this square, or Solve it for the whole answer.');sdDraw();return}
+ if(st.elim&&!sdNotes){sdNotes=true;store('sudoku-notes',true)}
+ sdSay(ok.k>1?'Careful: this puzzle has more than one answer, so a number may be missing from what you typed.':'');sdStep=st;sdSel=st.place?st.place[0]:-1;sdDraw()};
+$('sdhint').addEventListener('click',e=>{if(e.target.id==='sdhide'){sdStep=null;sdDraw();return}if(e.target.id!=='sddo'||!sdStep)return;const st=sdStep;
+ if(st.place){sdSet(st.place[0],st.place[1],true);sdSay(`${st.place[1]} is in. Tap Next step for the next one.`)}
+ else{sdPush();for(const[i,d]of st.elim)SDK.x[i]|=1<<d;sdStep=null;sdSave();sdSay('Crossed out. Tap Next step for the next one.');sdDraw()}});
+$('sdone').onclick=()=>{sdMark.clear();const ok=sdReady();if(!ok)return;let i=sdSel;
+ if(i<0||SDK.g[i]){const c=sdCands(SDK.g,SDK.x);i=-1;let bc=10;for(let j=0;j<81;j++)if(!SDK.g[j]&&pop(c[j])<bc){bc=pop(c[j]);i=j}}
+ if(i<0)return;sdSel=i;sdSet(i,ok.sol[i],true);sdSay(`${cellName(i)} is ${ok.sol[i]}.`)};
+$('sdsolve').onclick=()=>{sdMark.clear();const ok=sdReady();if(!ok)return;sdPush();ok.sol.forEach((d,i)=>{if(!SDK.g[i]){SDK.g[i]=d;SDK.f[i]=1}});SDK.x.fill(0);sdStep=null;sdSave();
+ sdSay(ok.k>1?'Solved. This puzzle has more than one answer, and this is one of them, so check that every number from your game is in.':'Solved. The numbers WordWise filled in are in colour.');sdDraw()};
+$('sdcheck').onclick=()=>{sdStep=null;sdMark.clear();const g=SDK.g,bad=sdClash(g);if(bad.size){sdDraw();return}const n=g.filter(Boolean).length;
+ if(!n){sdSay('The grid is empty.');return}const[sol,k]=sdSolve(g);
+ if(!sol){const sus=sdSuspects(g);sdMark=new Set(sus);sdSay(sus.length?`Something is wrong: these numbers have no answer. It's one of the ${sus.length} in red.`:'Something is wrong: these numbers have no answer. If you filled squares in yourself, Undo back or check them against your game.')}
+ else if(n===81)sdSay('All done, and every number is right.');
+ else sdSay(`No mistakes so far: ${81-n} square${81-n===1?'':'s'} to go.${k>1?' (The puzzle has more than one answer as it is.)':''}`);sdDraw()};
+const sdLoad=t=>{const v=t.replace(/[.]/g,'0').replace(/[^0-9]/g,'');if(v.length!==81){sdSay(`That's ${v.length} numbers. It needs 81: nine rows of nine, with 0 or a dot for an empty square.`);return}
+ sdPush();SDK.g=[...v].map(Number);SDK.f.fill(0);SDK.x.fill(0);sdStep=null;sdMark.clear();sdSel=-1;sdSave();sdSay('In the grid. Tap Next step when you\'re ready.');sdDraw()};
+$('sdput').onclick=()=>sdLoad($('sdline').value);
+// ---- reading a Sudoku screenshot: find the grid by its thick lines, then read each square.
+// Digits look different in every app, so first the squares with the same digit are grouped by shape,
+// then each group gets the number that fits its shape best, as long as the whole grid still has exactly one answer
+let sdTpl=null;
+function sdGlyph(L,W,x0,y0,x1,y1,ink){let a=1e9,b=1e9,c=-1,d=-1,n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(ink(L,y*W+x)){n++;if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}
+ if(n<(x1-x0)*(y1-y0)*.02||d-b<(y1-y0)*.3)return null;
+ const h=d-b+1,w=h*.75,cx=(a+c+1)/2,v=new Float32Array(15*20);
+ for(let j=0;j<20;j++)for(let i=0;i<15;i++){let s=0,t=0;const ya=b+j*h/20,xa=cx-w/2+i*w/15;for(let yy=0;yy<3;yy++)for(let xx=0;xx<3;xx++){const X=Math.floor(xa+(xx+.5)*w/45),Y=Math.floor(ya+(yy+.5)*h/60);t++;if(X>=x0&&X<x1&&Y>=y0&&Y<y1&&ink(L,Y*W+X))s++}v[j*15+i]=s/t}
+ return v}
+function sdTemplates(){if(sdTpl)return sdTpl;sdTpl=[];const cv=document.createElement('canvas');cv.width=cv.height=120;const c=cv.getContext('2d',{willReadFrequently:true});
+ for(const f of['Roboto','"Helvetica Neue"','Helvetica','Arial','"SF Pro Text"','system-ui','sans-serif','"DejaVu Sans"'])for(const wt of['400','500'])for(let d=1;d<=9;d++){
+  c.fillStyle='#fff';c.fillRect(0,0,120,120);c.fillStyle='#000';c.font=`${wt} 80px ${f}`;c.textAlign='center';c.textBaseline='middle';c.fillText(String(d),60,62);
+  const D=c.getImageData(0,0,120,120).data,L=new Uint8Array(14400);for(let i=0;i<14400;i++)L[i]=D[i*4];const v=sdGlyph(L,120,0,0,120,120,(L,p)=>L[p]<128);if(v)sdTpl.push([d,v])}
+ return sdTpl}
+const sdDist=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length};
+async function sdRead(file){const img=await createImageBitmap(file),sc=Math.min(1,900/img.width),W=Math.round(img.width*sc),H=Math.round(img.height*sc);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,W,H);
+ const D=cx.getImageData(0,0,W,H).data,N=W*H,L=new Uint8Array(N),B=new Uint8Array(N);let sum=0,lit=0;for(let i=0;i<N;i++){L[i]=(.299*D[i*4]+.587*D[i*4+1]+.114*D[i*4+2])|0;B[i]=Math.max(0,D[i*4+2]-D[i*4])>50?1:0;sum+=L[i];if(L[i]>45)lit++}
+ // a blocked screenshot is black all over (a dark-mode Sudoku still has its lines and digits)
+ if(lit<N*.004)return{err:'black'};
+ const dark=sum/N<110,line=dark?(p=>L[p]>85):(p=>L[p]<150);
+ // the four thick lines each way, evenly spaced
+ const find=(len,cnt,span)=>{const pr=new Array(len).fill(0);cnt(pr);const mx=Math.max(...pr),rs=[];let s=-1;for(let k=0;k<=len;k++){const on=k<len&&pr[k]>.75*mx&&pr[k]>.5*span;if(on&&s<0)s=k;if(!on&&s>=0){rs.push((s+k-1)/2);s=-1}}
+  let best=null;for(let a=0;a<rs.length;a++)for(let b=a+1;b<rs.length;b++){const st=(rs[b]-rs[a])/3;if(st<.15*W)continue;const q=[1,2].map(k=>rs.find(r=>Math.abs(r-(rs[a]+k*st))<.04*st));if(q.every(v=>v!==undefined)&&(!best||rs[b]-rs[a]>best[1]-best[0]))best=[rs[a],rs[b]]}return best};
+ const ys=find(H,pr=>{for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)if(line(y*W+x))n++;pr[y]=n}},W);if(!ys)return{err:'grid'};
+ const xs=find(W,pr=>{for(let x=0;x<W;x++){let n=0;for(let y=Math.floor(ys[0]);y<=ys[1];y++)if(line(y*W+x))n++;pr[x]=n}},ys[1]-ys[0]);if(!xs)return{err:'grid'};
+ const cw=(xs[1]-xs[0])/9,ch=(ys[1]-ys[0])/9;if(Math.abs(cw-ch)>.08*cw)return{err:'grid'};
+ // digits: dark on a light square (or light on dark), or coloured ones the player put in
+ const glyphs=[];for(let i=0;i<81;i++){const x0=Math.round(xs[0]+(i%9+.16)*cw),x1=Math.round(xs[0]+(i%9+.84)*cw),y0=Math.round(ys[0]+((i/9|0)+.12)*ch),y1=Math.round(ys[0]+((i/9|0)+.88)*ch);
+  const bg=[];for(let y=y0;y<y1;y+=3)for(let x=x0;x<x1;x+=3)bg.push(L[y*W+x]);bg.sort((a,b)=>a-b);const bl=bg[bg.length>>1];
+  const v=sdGlyph(L,W,x0,y0,x1,y1,bl<110?((L,p)=>L[p]>bl+70):((L,p)=>L[p]<bl-70||(B[p]&&L[p]<bl-35)));glyphs.push(v)}
+ // group the same shapes together
+ const groups=[];glyphs.forEach((v,i)=>{if(!v)return;let g=groups.find(g=>sdDist(g.v,v)<.09);if(g)g.cells.push(i);else groups.push({v,cells:[i]})});
+ // more than nine shapes: the same digit was split in two somewhere, so join the closest groups
+ while(groups.length>9){let bi=0,bj=1,bd=9;for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++){const d=sdDist(groups[i].v,groups[j].v);if(d<bd){bd=d;bi=i;bj=j}}groups[bi].cells.push(...groups[bj].cells);groups.splice(bj,1)}
+ const T=sdTemplates(),score=groups.map(g=>{const s=new Array(10).fill(9);for(const[d,t]of T)s[d]=Math.min(s[d],sdDist(g.v,t));return s});
+ // give each group a different number, best fit first, keeping the grid legal; the first full grid with exactly one answer wins
+ const order=groups.map((g,k)=>k).sort((a,b)=>groups[b].cells.length-groups[a].cells.length),gr=new Array(81).fill(0);let best=null,work=0;
+ if(groups.length<=9){const lb=k=>order.slice(k).reduce((t,q)=>t+Math.min(...score[q].slice(1)),0);
+  const go=(k,tot,used)=>{if(++work>60000||best&&tot+lb(k)>=best.tot)return;if(k===order.length){if(sdClash(gr).size)return;const[sol,n]=sdSolve(gr);if(sol&&n===1)best={tot,g:gr.slice()};return}
+   const q=order[k],ds=[1,2,3,4,5,6,7,8,9].filter(d=>!(used>>d&1)).sort((a,b)=>score[q][a]-score[q][b]);
+   for(const d of ds){for(const i of groups[q].cells)gr[i]=d;if(!groups[q].cells.some(i=>PEERS[i].some(j=>gr[j]===d)))go(k+1,tot+score[q][d],used|1<<d);for(const i of groups[q].cells)gr[i]=0}};
+  go(0,0,0)}
+ if(best)return{g:best.g,sure:true};
+ // no legal reading: take each square's closest number, and say so
+ const g=new Array(81).fill(0);groups.forEach((G,k)=>{const d=score[k].indexOf(Math.min(...score[k].slice(1)),1);for(const i of G.cells)g[i]=d});
+ const[sol,n]=sdSolve(g);return{g,sure:!!sol&&n===1}}
+async function sdScan(f){if(!f)return;sdSay('Reading your screenshot…');await new Promise(r=>setTimeout(r,30));
+ try{const o=await sdRead(f);
+  if(o.err==='black'){sdSay('That screenshot is all black. Some Sudoku apps block screenshots. For those, type the puzzle in: tap a square, then a number.');return}
+  if(o.err){sdSay("Couldn't find a Sudoku grid in that picture. Use a screenshot of the whole puzzle, or type it in.");return}
+  sdPush();SDK.g=o.g;SDK.f.fill(0);SDK.x.fill(0);sdStep=null;sdMark.clear();sdSel=-1;sdSave();
+  const n=o.g.filter(Boolean).length;sdSay(o.sure?`Read ${n} numbers. Check them against your game, then tap Next step. To fix one, tap its square and a number.`:`Read ${n} numbers, but some may be wrong: as read, the puzzle has no single answer. Check them against your game and fix any that differ.`);sdDraw()}
+ catch(e){sdSay("Couldn't read that screenshot. Type the puzzle in instead.")}}
+$('sdfile').onchange=e=>{sdScan(e.target.files[0]);e.target.value=''};
+{const z=$('sddrop');z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');sdScan(e.dataTransfer.files[0])}}
+
+$('sdex').onclick=()=>{const ex='000260701680070090190004500820100040004602900050003028009300074040050036703018000';$('sdline').value=ex;sdLoad(ex)};
+
 // left and right arrow keys move between the games
 $('mtabs').addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;const t=[...$('mtabs').children],n=t[(t.indexOf(document.activeElement)+d+t.length)%t.length];e.preventDefault();n.focus();n.click()});
 // new visitors start on Guess word. After that, the page opens on the game used last
 $('mtabs').addEventListener('click',()=>store('ww-tab',TAB));
-{const t=store('ww-tab');if([1,2,3,4].includes(t))$('m'+t).click();else mode(5)}
+{const t=store('ww-tab');if([1,2,3,4,6].includes(t))$('m'+t).click();else mode(5)}
 
 // ---- installed app: works offline, and takes screenshots shared from other apps ----
 // a page left open in a tab keeps running the old version: when someone comes back to it, check whether a newer one is live and offer to reload

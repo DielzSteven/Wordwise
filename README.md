@@ -9,6 +9,7 @@ A free word puzzle solver that runs in the browser.
 - **Word search**: scan a screenshot or type the grid and word list, and every word is highlighted in all 8 directions.
 - **Slide words**: solve sliding-column rounds from 3 to 7 letters.
 - **Crossword**: fill in the letters you know, or type a pattern like `C_O_S_O_D`, to find every word that fits.
+- **Sudoku**: scan a screenshot or type the puzzle in. Next step shows the next move and explains it, or Solve it fills in the answer.
 
 Screenshots are read on the device. Nothing is uploaded.
 

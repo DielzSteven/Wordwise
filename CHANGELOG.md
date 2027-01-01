@@ -6,6 +6,21 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.92 · 1 Jan 2027: a Sudoku tab
+- **Added** a Sudoku tab, after Crossword. Scan a screenshot, or tap a square and a number (the keyboard works too, and there's a box to paste all 81 numbers at once).
+  - **Next step** finds the next move a person could make, lights up the squares involved and says why it works, in plain words. "Put 2 in" (or "Cross them out") does it for you.
+  - The steps go easiest first: only one place for a number, only one number fits, pointing, pairs and triples, hidden pairs, X-Wing. When none of those works, it says the puzzle needs trial and error.
+  - **Show this square** gives the answer for the square you picked. **Solve it** fills in the whole answer, in colour so you can tell it apart. **Check** says if everything so far is right.
+  - **Notes** shows the numbers that could go in each empty square. Crossed-out ones show in red when a step removes them.
+  - It says how hard the puzzle is (Easy to Needs trial and error), warns if a puzzle has more than one answer, and Undo takes back any change.
+  - If a number is wrong and the puzzle has no answer, it marks the few squares that could be the wrong one.
+  - A **How to solve a Sudoku** guide explains each kind of step.
+- **Added** reading a Sudoku screenshot. It finds the grid by its thick lines and reads each square. Digits look different in every app, so it groups the squares that have the same digit, then picks the numbers that give the grid exactly one answer.
+  - Tested on your two screenshots from two different apps: every number read right (37 and 38). Also tested on dark-mode copies, a smaller phone size and blue player digits, all right.
+  - Some apps block screenshots, and the phone saves a black picture. The scan says so and asks you to type the puzzle in. WordWise doesn't try to get around apps that block or detect screenshots.
+- **Checked** the steps on your two puzzles and seven harder test puzzles. Every number a step put in matched the answer, and no crossed-out note was ever the right one.
+- Works with the floating Screenshot and Paste buttons and the Android app, like the other tabs. The buttons hide while a hint is open, so they don't cover it.
+
 ## 0.91 · 1 Jan 2027: Gold Word, inside Letter dice
 Words With Friends has a new one-row game, Gold Word: 7 tiles, one row of squares with a bonus or two, and the highest score gets gold.
 - **Added** a **Gold Word** sub-tab in Letter dice, next to Just letters. Type your tiles (or scan), set the row, and it shows the Gold word with its score and where it goes on the row. Under it are the next best words and the best word of each length.
