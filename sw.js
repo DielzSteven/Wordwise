@@ -6,7 +6,9 @@ const CACHE = 'wordwise',
   BASE = new URL('./', self.location).href,
   SHARED = BASE + 'shared-screenshot';
 // the page and the files that only work with the same version of it. They're saved together, never one at a time
-const PARTS = ['./', 'style.css', 'shapes.js', 'ocr.js', 'app.js', 'words5.json'].map(f => new URL(f, BASE).href);
+const PARTS = ['./', 'style.css', 'shapes.js', 'ocr.js', 'app.js', 'words5.json'].map(
+  f => new URL(f, BASE).href,
+);
 // pages opened from the saved copy: the rest of their parts must come from there too
 const fromSaved = new Set();
 const keyOf = url => {
