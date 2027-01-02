@@ -17,18 +17,23 @@ Screenshots are read on the device. Nothing is uploaded.
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole site: layout, styles and solver logic |
-| `ocr.js` | Reads word search grids and dice boards from screenshots |
+| `index.html` | The page itself |
+| `style.css` | How it looks, one section per game |
+| `app.js` | The games and their solvers |
+| `ocr.js` | Reads word searches, dice boards and guesses from screenshots |
+| `shapes.js` | What letters and digits look like in the games, one shape per line. `ocr.js` compares with these |
 | `CHANGELOG.md` | Every change to WordWise, newest first |
 | `words.json` | Word list (ENABLE, public domain, about 168,000 words, with slurs removed) |
 | `dict.json`, `words5.json` | Smaller files the site loads, made from `words.json` by `node build-dict.js` |
 | `manifest.webmanifest`, `icons/` | Name and icons for installing WordWise on a phone or computer |
 | `android/` | The Android app: shows the live site and adds the "Last one" button. GitHub builds and tests it when this folder changes. `beta-key.jks` is a public key for test versions only: the Play Store version needs its own private one |
-| `sw.js` | Makes the installed app work offline and receive shared screenshots. It needs no changes when the site is updated |
+| `sw.js` | Makes the installed app work offline and receive shared screenshots. It needs no changes when the site is updated, unless a new file has to match the page: add that to `PARTS` |
 
 ## Run it
 
 Open the site through a web server, not by double-clicking `index.html`. Browsers block loading the word files from a local file.
+
+The code is laid out by [Prettier](https://prettier.io). Run `npx prettier --write .` before a commit, so a change shows up as just the lines you changed.
 
 After changing `words.json`, run `node build-dict.js` to rebuild the two smaller files.
 

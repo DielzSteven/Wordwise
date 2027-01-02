@@ -6,6 +6,14 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.98 · 2 Jan 2027: code that's easier to change
+Nothing changes in what the site does or how it looks.
+- index.html held the page, its styles and all the code in 307 KB. It's now the page alone (58 KB), with style.css, app.js and shapes.js beside it. ocr.js goes from 155 KB to 84 KB, because the letter and digit shapes are in shapes.js, one per line.
+- The code is laid out with Prettier, one step per line. That commit has layout only, and .git-blame-ignore-revs keeps it out of GitHub's blame view.
+- **Changed** sw.js, so the split can't cause trouble. The page and its files are fetched and saved as one set. Without that, a page opened soon after a release could run the previous release's code, because browsers reuse files for 10 minutes. On a slow connection the saved version still opens after 5 seconds, and the new one is ready next time.
+- **Changed** the "There's a newer WordWise" bar to notice a change in any of the files.
+- **Checked:** before and after the layout change, the code is the same program with the same comments. All 361 shapes are identical. All 678 style rules are the same, and 60,084 elements look the same across the six games, four screen sizes, light and dark. 110 pictures, each read as every game, gave identical answers. Updating from 0.97, slow and dropped connections, and offline use were all tried.
+
 ## 0.97 · 2 Jan 2027: installing works on any address
 - **Fixed:** installing, working offline and taking a shared screenshot, and the "There's a newer WordWise" bar, only worked on a github.io address. On your own domain they would have been missing, with no message. Now the page asks for its offline file (sw.js) and sets these up if it loads.
 - The copy on Claude still leaves these out, because a page shown inside another page can't be installed. The visitor counter still only counts dielzsteven.github.io, so other people's copies aren't counted as visits.
