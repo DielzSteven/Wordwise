@@ -2095,15 +2095,18 @@ $('mtabs').addEventListener('click',()=>store('ww-tab',TAB));
 
 // ---- installed app: works offline, and takes screenshots shared from other apps ----
 // a page left open in a tab keeps running the old version: when someone comes back to it, check whether a newer one is live and offer to reload
-if(/^(dielzsteven\.github\.io|localhost)$/.test(location.hostname)){let last=0;const mine=Date.parse(document.lastModified);
+// (not in a copy shown inside another page, like the one in Claude: it has no newer version to reload to, and can't be installed)
+if(self===top){let last=0;const mine=Date.parse(document.lastModified);
  const look=async()=>{if(document.hidden||!$('wnew').hidden||Date.now()-last<3e5)return;last=Date.now();
   try{const r=await fetch('./',{method:'HEAD',cache:'no-store'}),live=Date.parse(r.headers.get('last-modified')||'');if(r.ok&&live-mine>6e4)$('wnew').hidden=false}catch(e){}};
  document.addEventListener('visibilitychange',look);addEventListener('pageshow',look);setTimeout(look,4000);
  $('wnew').onclick=()=>location.reload()}
-if('serviceWorker'in navigator&&/^(dielzsteven\.github\.io|localhost)$/.test(location.hostname)){
+// sw.js only loads on a secure site that has it, so installing works on any address and is never offered where it can't
+if('serviceWorker'in navigator&&self===top)navigator.serviceWorker.register('sw.js').then(installable,()=>{});
+function installable(){
  const link=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)},app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
  link('manifest','manifest.webmanifest');link('apple-touch-icon','icons/apple-180.png');
- navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{if(app)r.active.postMessage('all')}).catch(()=>{});
+ navigator.serviceWorker.ready.then(r=>{if(app)r.active.postMessage('all')}).catch(()=>{});
  let ask=null;
  if(!app&&ios){$('wios').hidden=false;$('winst').hidden=false}
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('wadd').hidden=false;$('winst').hidden=false});

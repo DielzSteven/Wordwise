@@ -6,6 +6,11 @@ Live site: https://dielzsteven.github.io/Wordwise/
 
 ---
 
+## 0.97 · 2 Jan 2027: installing works on any address
+- **Fixed:** installing, working offline and taking a shared screenshot, and the "There's a newer WordWise" bar, only worked on a github.io address. On your own domain they would have been missing, with no message. Now the page asks for its offline file (sw.js) and sets these up if it loads.
+- The copy on Claude still leaves these out, because a page shown inside another page can't be installed. The visitor counter still only counts dielzsteven.github.io, so other people's copies aren't counted as visits.
+- **Checked** in Chrome on a made-up domain, on localhost, inside a frame and on a copy without sw.js. On the made-up domain it can be installed, opens offline and reads a shared screenshot. Before, none of those worked there.
+
 ## 0.96 · 1 Jan 2027: a backspace key, and help with the Sudoku buttons
 - **Added** a ⌫ key on the Sudoku number pad. It deletes the last number you typed and steps back, so a mistake is one tap to fix. The keyboard's Backspace does the same.
 - **Added** "What the buttons do" under the Sudoku buttons: one line each for Next step, Show this square, Solve it, Check, Notes, Undo, Clear, Blank and ⌫. It's open the first time, and stays open or closed after that, however you left it.

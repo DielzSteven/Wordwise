@@ -36,3 +36,7 @@ After changing `words.json`, run `node build-dict.js` to rebuild the two smaller
 - **On a computer:** run `python3 -m http.server` in this folder, then open http://localhost:8000.
 
 Not affiliated with any game publisher.
+
+## Moving to your own domain
+
+Installing, offline use and shared screenshots work on any https address. Two things still name `dielzsteven.github.io` and need the new one: the visitor counter at the end of `index.html`, and `HOST` and `PATH` in `android/MainActivity.java`.
